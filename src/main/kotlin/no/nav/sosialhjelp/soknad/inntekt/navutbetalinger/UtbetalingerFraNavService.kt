@@ -28,7 +28,7 @@ class UtbetalingerFraNavService(
             .filter { it.utbetalingsdato?.utbetaltSiste40Dager() ?: false }
             .flatMap { utbetaling ->
                 utbetaling.ytelseListe
-                    .filter { it.isUtbetaltBruker(utbetaling.utbetaltTil?.navn) }
+                    .filter { it.isUtbetaltBruker(utbetaling.utbetaltTil.navn) }
                     .map { it.toUtbetalingMedKomponent(utbetaling.utbetalingsdato, orgNavn) }
             }
     }
@@ -65,7 +65,7 @@ private fun Ytelse.toUtbetalingMedKomponent(
 private fun Ytelseskomponent.toKomponent() =
     Komponent(
         type = ytelseskomponenttype,
-        belop = ytelseskomponentbeloep?.toDouble(),
+        belop = ytelseskomponentbeloep.toDouble(),
         satsType = satstype,
         satsBelop = satsbeloep?.toDouble(),
         satsAntall = satsantall,
