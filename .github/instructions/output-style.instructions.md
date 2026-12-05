@@ -46,8 +46,9 @@ Resume the compact style once the warning or sequence is done.
 The AI-marker lists live in the `klarsprak` skill: puffery, opening and closing
 formulas, rhetorical patterns and structural tells, with the rewrite for each.
 **Load `klarsprak` before writing or editing prose a human will read**:
-documentation, README, ADR, commit message, PR description, issue, review comment,
-and any chat answer longer than a couple of paragraphs. The lists are written in
+documentation, README, ADR, commit message, PR description, issue and review
+comment. Chat answers are exempt; the skill covers text that ends up in a file or
+is published. The lists are written in
 Norwegian, but the markers are the same in English. Scrub both. Norwegian spelling
 and compound-word minimums live in `norwegian-text.instructions.md`.
 
@@ -61,7 +62,7 @@ full wash:
 
 **Punctuation:**
 
-- No em dashes (—) in prose. Use a colon, comma, parentheses, or a second sentence.
+- No em dashes (—) in prose a person reads: docs, READMEs, page text, CLI messages. Use a colon, comma, parentheses, or a second sentence. Code, tables and generated files are exempt.
 - Headings never end with a colon.
 - A colon in every bullet is a tell. Vary the structure.
 - No exclamation marks in technical text.

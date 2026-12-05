@@ -1,16 +1,30 @@
 ---
 name: ktor-scaffold
-description: Scaffold eit nytt Ktor-prosjekt med Kotliquery, Flyway, Koin og Nais-konfigurasjon
+description: Scaffold et nytt Ktor-prosjekt med database, migreringer, DI og Nais-konfigurasjon
 license: MIT
 compatibility: Kotlin with Ktor on Nais
 metadata:
   domain: backend
-  tags: kotlin ktor scaffold nais kotliquery
+  tags: kotlin ktor scaffold nais
 ---
 
 # Ktor Project Scaffold
 
-Scaffold a new Kotlin/Ktor service following Nav's standard patterns. This skill composes patterns from existing Nav skills and instructions.
+Scaffold a new Kotlin/Ktor service on Nais. This skill composes patterns from existing Nav skills and instructions.
+
+## Choose the libraries first
+
+Nav has no standard for database access, DI, test tools or config. Before generating files, check the team's other repos or ask:
+
+- **Database:** Kotliquery or Exposed (both with HikariCP)
+- **Migrations:** Flyway or the team's own tool (versioned SQL either way)
+- **DI:** constructor injection, Koin or Ktor DI (`ktor-server-di`)
+
+The files below use Kotliquery, Flyway and Koin. Use that default only for an empty new repo where the team has no preference; otherwise swap in the team's choice (see `instructions/kotlin.instructions.md` for Exposed and Ktor DI examples).
+
+For Kotlin test structure, assertions, Kafka events, database and authentication tests, see [Kotlin testing examples](references/kotlin-testing-examples.md). Use the team's test tools; the libraries in the Gradle example below are options.
+
+The Nais requirements stay fixed: Texas/TokenX, probes, JSON logging without personal data, SIGTERM shutdown, secrets from env and a minimal image.
 
 ## Related Skills
 
@@ -61,7 +75,7 @@ my-service/
 
 ```toml
 [versions]
-kotlin = "2.3.20"
+kotlin = "2.4.21"
 ktor = "3.4.2"
 kotliquery = "1.9.1"
 hikaricp = "7.0.2"
@@ -102,7 +116,8 @@ micrometer-prometheus = { module = "io.micrometer:micrometer-registry-prometheus
 kotest-runner = { module = "io.kotest:kotest-runner-junit5", version.ref = "kotest" }
 kotest-assertions = { module = "io.kotest:kotest-assertions-core", version.ref = "kotest" }
 mockk = { module = "io.mockk:mockk", version.ref = "mockk" }
-testcontainers-postgres = { module = "org.testcontainers:postgresql", version.ref = "testcontainers" }
+testcontainers-postgres = { module = "org.testcontainers:testcontainers-postgresql", version.ref = "testcontainers" }
+testcontainers-junit-jupiter = { module = "org.testcontainers:testcontainers-junit-jupiter", version.ref = "testcontainers" }
 mock-oauth2-server = { module = "no.nav.security:mock-oauth2-server", version.ref = "mockOAuth2" }
 ```
 
@@ -110,7 +125,7 @@ mock-oauth2-server = { module = "no.nav.security:mock-oauth2-server", version.re
 
 ```kotlin
 plugins {
-    kotlin("jvm") version "2.1.10"
+    kotlin("jvm") version "2.4.21"
     id("com.gradleup.shadow") version "9.0.0-beta6"
 }
 
@@ -145,6 +160,7 @@ dependencies {
     testImplementation(libs.kotest.assertions)
     testImplementation(libs.mockk)
     testImplementation(libs.testcontainers.postgres)
+    testImplementation(libs.testcontainers.junit.jupiter)
     testImplementation(libs.mock.oauth2.server)
 }
 
@@ -241,7 +257,7 @@ object Database {
         jdbcUrl = config.url
         username = config.username
         password = config.password
-        maximumPoolSize = 10
+        maximumPoolSize = 5 // Start low: max replicas (HPA max + rollout surge) × pool size < max_connections, with margin
         minimumIdle = 2
     }
 
