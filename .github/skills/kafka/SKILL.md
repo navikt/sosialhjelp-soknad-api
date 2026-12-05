@@ -23,15 +23,25 @@ Patterns, templates, and procedures for building event-driven systems with Kafka
 ## Commands
 
 ```bash
-# Check Kafka env vars are present (names only, not values)
-kubectl exec -it <pod> -n <namespace> -- env | grep -o '^KAFKA[^=]*'
+# Nav images are minimal (Chainguard/distroless) and usually have no shell, env or ls,
+# so read from the pod spec and the secret instead of exec'ing into the container.
 
-# Verify Kafka credentials are mounted
-kubectl exec -it <pod> -n <namespace> -- ls -la /var/run/secrets/nais.io/kafka/
+# Find the Kafka secret the pod uses (env comes from it via envFrom)
+kubectl get pod <pod> -n <namespace> \
+  -o jsonpath='{range .spec.containers[*].envFrom[*]}{.secretRef.name}{"\n"}{end}'
+
+# List the secret's key names only, never values
+kubectl get secret <secret> -n <namespace> \
+  -o go-template='{{range $k, $v := .data}}{{$k}}{{"\n"}}{{end}}' | grep '^KAFKA'
+
+# Verify Kafka credentials are mounted (see Volumes and Mounts)
+kubectl describe pod <pod> -n <namespace> | grep -i -A2 kafka
 
 # View pod logs for Kafka events
 kubectl logs -n <namespace> <pod> --tail=50 | grep -i "event\|kafka\|river"
 ```
+
+`kafka-console-consumer` and `kafka-topics` are not in the pod. Install the Kafka CLI tools locally to use them.
 
 ## Setting Up Kafka
 
@@ -118,7 +128,7 @@ class UserCreatedRiver(
         val userId = packet["user_id"].asText()
         val email = packet["email"].asText()
         val name = packet["name"].asText()
-        val createdAt = packet["created_at"].asLocalDateTime()
+        val createdAt = packet["@created_at"].asLocalDateTime()
 
         userRepository.save(User(id = userId, email = email, name = name, createdAt = createdAt))
     }
@@ -150,7 +160,9 @@ validate { packet ->
     packet.requireKey("transaction_id", "amount")
     packet.require("amount", JsonNode::asDouble)
     packet.require("processed_at", JsonNode::asLocalDateTime)
-    packet.requireAny("user_id", "session_id")
+    packet.requireKey("user_id", "first_name", "last_name") // every key must exist
+    packet.requireAny("channel", listOf("web", "app")) // value must be one of these
+    packet.requireAll("roles", listOf("reader", "writer")) // array must contain every value
     packet.interestedIn("metadata", "correlation_id")
 }
 ```
@@ -172,6 +184,21 @@ fun publishUserCreatedEvent(user: User, context: MessageContext) {
     )
     context.publish(event.toJson())
 }
+```
+
+### Sending a Need
+
+A Need asks other services on the rapid to answer with data. A service that can solve the need adds the answer and publishes the message again. `newNeed` sets `@event_name` to `behov` and the needs to `@behov`, so do not put `@event_name` in the map.
+
+```kotlin
+context.publish(
+    JsonMessage.newNeed(
+        listOf("user_permissions"),
+        mapOf(
+            "user_id" to userId
+        )
+    ).toJson()
+)
 ```
 
 ### Event Metadata
@@ -205,6 +232,11 @@ Always include standard metadata:
 // Option 2: Version field
 "@event_name" to "user_created",
 "@version" to 2
+
+// Accept both versions while consumers migrate
+precondition { packet ->
+    packet.requireAny("@event_name", listOf("user_created", "user_created_v2"))
+}
 ```
 
 ## Testing with TestRapid
@@ -241,11 +273,29 @@ class UserCreatedRiverTest {
     }
 
     @Test
-    fun `publishes downstream event`() {
-        testRapid.sendTestMessage(/* ... */)
+    fun `ignores events without user_id`() {
+        testRapid.sendTestMessage("""{"@event_name": "user_created", "email": "user@nav.no"}""")
+
+        assertEquals(0, userRepository.count())
+    }
+
+    @Test
+    fun `publishes need for user permissions`() {
+        testRapid.sendTestMessage(/* valid user_created event as above */)
 
         val published = testRapid.inspektør.message(0)
-        assertEquals("need_user_permissions", published["@event_name"].asText())
+        assertEquals("behov", published["@event_name"].asText())
+        assertEquals("user_permissions", published["@behov"][0].asText())
+        assertEquals("12345", published["user_id"].asText())
+    }
+
+    @Test
+    fun `rethrows when the database fails`() {
+        UserCreatedRiver(testRapid, FailingUserRepository())
+
+        assertThrows<Exception> {
+            testRapid.sendTestMessage(/* valid user_created event as above */)
+        }
     }
 }
 ```
@@ -259,13 +309,18 @@ override fun onPacket(packet: JsonMessage, context: MessageContext) {
     try {
         processEvent(packet)
     } catch (e: TemporaryException) {
-        throw e // Let Kafka retry
+        throw e // Pod restarts and re-reads the message
     } catch (e: PermanentException) {
         logger.error("Permanent error processing event", e)
         dlqProducer.send(eventName = "user_created", originalMessage = packet.toJson(), error = e.message)
     }
 }
 ```
+
+Rapids & Rivers has no in-process retry. `River` catches only `MessageProblems.MessageException` (parse and validation errors); any other exception from `onPacket` propagates. `KafkaRapid` commits offsets up to the last successful record, rethrows, closes the consumer and stops the rapid. The pod restarts and re-reads the failed message.
+
+- Temporary errors: rethrow. The pod restarts and re-reads, so handlers must be idempotent.
+- Permanent errors: do not rethrow. Send to a DLQ, or log and skip. A message that always fails crash-loops the pod.
 
 ### Idempotency
 
@@ -295,6 +350,10 @@ override fun onPacket(packet: JsonMessage, context: MessageContext) {
 }
 ```
 
+## Common Patterns
+
+Enrichment (add data and publish a new event) and aggregation (publish when a threshold is reached): see [references/patterns.md](references/patterns.md).
+
 ## Gotchas
 
 - Changing `KAFKA_CONSUMER_GROUP_ID` causes reprocessing of all messages
@@ -321,6 +380,7 @@ override fun onPacket(packet: JsonMessage, context: MessageContext) {
 - Changing consumer group IDs
 - Publishing high-volume events (> 1000/sec)
 - Modifying event schemas (breaking changes)
+- Adding new fields to existing events
 
 ### 🚫 Never
 
@@ -329,3 +389,8 @@ override fun onPacket(packet: JsonMessage, context: MessageContext) {
 - Change consumer group without migration plan
 - Publish PII in event payloads without encryption
 - Ignore `onError` handler in Rivers
+
+## See Also
+
+- `nais`: Kafka pool configuration in the Nais manifest
+- `observability-setup`: consumer lag monitoring and event metrics
