@@ -59,7 +59,7 @@ class SlettSoknaderMottattAvFagsystemJobTest : AbstractJobTest() {
 
             assertThat(soknadRepository.findByIdOrNull(soknadId)).isNull()
             assertThat(metadataRepository.findByIdOrNull(soknadId)!!.status).isEqualTo(SoknadStatus.MOTTATT_FSL)
-            verify(exactly = 1) { varslingService.varsleLost(soknadMetadata, "Mottatt av fagsystem") }
+            verify(exactly = 1) { varslingService.varsleLost(match { it.soknadId == soknadId }, "Mottatt av fagsystem") }
         }
 
     @Test
