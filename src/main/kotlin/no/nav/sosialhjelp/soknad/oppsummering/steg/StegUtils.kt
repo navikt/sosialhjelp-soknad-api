@@ -57,7 +57,7 @@ object StegUtils {
 
     fun harSystemRegistrerteBarn(forsorgerplikt: JsonForsorgerplikt): Boolean {
         val harForsorgerplikt = forsorgerplikt.harForsorgerplikt
-        return harForsorgerplikt?.verdi == java.lang.Boolean.TRUE && harForsorgerplikt.kilde == JsonKilde.SYSTEM && forsorgerplikt.ansvar != null &&
+        return harForsorgerplikt?.verdi == java.lang.Boolean.TRUE && harForsorgerplikt?.kilde == JsonKilde.SYSTEM &&
             forsorgerplikt.ansvar
                 .any { it.barn?.kilde == JsonKilde.SYSTEM }
     }
