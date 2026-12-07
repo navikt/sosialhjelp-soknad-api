@@ -1,154 +1,135 @@
 [versions]
-kotlin = "2.4.21"
-spring-boot = "4.2.0"
+commons_text = "1.15.0"
 coroutines = "1.11.0"
-filformat = "1.20260929.62"
-sosialhjelp_common = "3.0.1"
-fiks_kryptering = "2.5.0"
-springdoc = "3.2.0"
-flyway = "13.13.0"
-postgres = "42.7.14"
-lettuce = "7.9.0.RELEASE"
-java_jwt = "4.6.2"
-prometheus = "0.16.0"
-micrometer_registry_prometheus = "1.18.0"
-micrometer_context_propagation = "1.2.1"
-jackson = "3.3.0"
 fasterxml_jackson = "2.23.0"
+fiks_kryptering = "2.5.0"
+filformat = "1.20260929.62"
+flyway = "13.13.0"
+jackson = "3.3.0"
+jakarta_servlet = "6.1.0"
+java_jwt = "4.6.2"
+jsonassert = "1.5.3"
+kotlin = "2.4.21"
+lettuce = "7.9.0.RELEASE"
 logback = "1.6.8"
 logstash = "9.0"
-pdfbox = "3.0.8"
-jakarta_servlet = "6.1.0"
-unleash_client = "12.3.2"
-tika = "4.2.0"
-commons_text = "1.15.0"
-ktlint = "1.2.1"
+micrometer_context_propagation = "1.2.1"
+micrometer_registry_prometheus = "1.18.0"
+mock-oauth2-server = "7.0.1"
 mockk = "1.14.12"
-versions = "0.67.0"
-spotless = "8.11.0"
+netty = "4.2.21.Final"
+ninja-springmockk = "5.0.1"
+okhttp3 = "5.5.1"
 opentelemetry = "1.68.0"
 opentelemetry-logback = "2.34.0-alpha"
+pdfbox = "3.0.8"
+postgres = "42.7.14"
+prometheus = "0.16.0"
+sosialhjelp_common = "3.0.1"
+spotless = "8.11.0"
+spring-boot = "4.2.0"
+springdoc = "3.2.0"
 testcontainers = "1.21.4"
-ninja-springmockk = "5.0.1"
-jsonassert = "1.5.3"
-netty = "4.2.21.Final"
-okhttp3 = "5.5.1"
-mock-oauth2-server = "7.0.1"
+tika = "4.2.0"
+unleash_client = "12.3.2"
+versions = "0.67.0"
+ktlint = "1.8.0"
 
 [libraries]
+commons-text = { module = "org.apache.commons:commons-text", version.ref = "commons_text" }
+fasterxml_bom = { module = "com.fasterxml.jackson:jackson-bom", version.ref = "fasterxml_jackson" }
+fasterxml_jackson-module-kotlin-compat = { module = "com.fasterxml.jackson.module:jackson-module-kotlin", version.ref = "fasterxml_jackson" }
+flyway-core = { module = "org.flywaydb:flyway-core", version.ref = "flyway" }
+flyway-database-postgres = { module = "org.flywaydb:flyway-database-postgresql", version.ref = "flyway" }
+jackson-module-kotlin = { module = "tools.jackson.module:jackson-module-kotlin", version.ref = "jackson" }
+jakarta-servlet-api = { module = "jakarta.servlet:jakarta.servlet-api", version.ref = "jakarta_servlet" }
+java-jwt = { module = "com.auth0:java-jwt", version.ref = "java_jwt" }
+jsonassert = { module = "org.skyscreamer:jsonassert", version.ref = "jsonassert" }
+kotlinx-coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "coroutines" }
+kotlinx-coroutines-reactor = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-reactor", version.ref = "coroutines" }
+kotlinx-coroutines-slf4j = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-slf4j", version.ref = "coroutines" }
+kotlinx-coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test", version.ref = "coroutines" }
+kryptering = { module = "no.ks.fiks:kryptering", version.ref = "fiks_kryptering" }
+lettuce-core = { module = "io.lettuce:lettuce-core", version.ref = "lettuce" }
+logback-classic = { module = "ch.qos.logback:logback-classic", version.ref = "logback" }
+logstash-logback-encoder = { module = "net.logstash.logback:logstash-logback-encoder", version.ref = "logstash" }
+micrometer-context-propagation = { module = "io.micrometer:context-propagation", version.ref = "micrometer_context_propagation" }
+micrometer-registry-prometheus = { module = "io.micrometer:micrometer-registry-prometheus", version.ref = "micrometer_registry_prometheus" }
+mock-oauth2-server = { module = "no.nav.security:mock-oauth2-server", version.ref = "mock-oauth2-server" }
+mockk = { module = "io.mockk:mockk", version.ref = "mockk" }
+mockk-jvm = { module = "io.mockk:mockk-jvm", version.ref = "mockk" }
+mockwebserver = { module = "com.squareup.okhttp3:mockwebserver", version.ref = "okhttp3" }
+netty-bom = { module = "io.netty:netty-bom", version.ref = "netty" }
+ninja-springmockk = { module = "com.ninja-squad:springmockk", version.ref = "ninja-springmockk" }
+opentelemetry-api = { module = "io.opentelemetry:opentelemetry-api" }
+opentelemetry-bom = { module = "io.opentelemetry:opentelemetry-bom", version.ref = "opentelemetry" }
+opentelemetry-instrumentation-logback = { module = "io.opentelemetry.instrumentation:opentelemetry-logback-mdc-1.0", version.ref = "opentelemetry-logback" }
+pdfbox = { module = "org.apache.pdfbox:pdfbox", version.ref = "pdfbox" }
+pdfbox-io = { module = "org.apache.pdfbox:pdfbox-io", version.ref = "pdfbox" }
+postgres = { module = "org.postgresql:postgresql", version.ref = "postgres" }
+preflight = { module = "org.apache.pdfbox:preflight", version.ref = "pdfbox" }
+simpleclient = { module = "io.prometheus:simpleclient", version.ref = "prometheus" }
+soknadsosialhjelp-filformat = { module = "no.nav.sbl.dialogarena:soknadsosialhjelp-filformat", version.ref = "filformat" }
+sosialhjelp-common-api = { module = "no.nav.sosialhjelp:sosialhjelp-common-api", version.ref = "sosialhjelp_common" }
+spring-boot-oauth2-resource-server = { module = "org.springframework.boot:spring-boot-starter-oauth2-resource-server", version.ref = "spring-boot" }
 spring-boot-starter-actuator = { module = "org.springframework.boot:spring-boot-starter-actuator", version.ref = "spring-boot" }
 spring-boot-starter-aspectj = { module = "org.springframework.boot:spring-boot-starter-aspectj", version.ref = "spring-boot" }
 spring-boot-starter-cache = { module = "org.springframework.boot:spring-boot-starter-cache", version.ref = "spring-boot" }
+spring-boot-starter-cache-test = { module = "org.springframework.boot:spring-boot-starter-cache-test", version.ref = "spring-boot" }
 spring-boot-starter-data-jdbc = { module = "org.springframework.boot:spring-boot-starter-data-jdbc", version.ref = "spring-boot" }
+spring-boot-starter-data-jdbc-test = { module = "org.springframework.boot:spring-boot-starter-data-jdbc-test", version.ref = "spring-boot" }
 spring-boot-starter-data-redis = { module = "org.springframework.boot:spring-boot-starter-data-redis", version.ref = "spring-boot" }
+spring-boot-starter-data-redis-test = { module = "org.springframework.boot:spring-boot-starter-data-redis-test", version.ref = "spring-boot" }
+spring-boot-starter-flyway = { module = "org.springframework.boot:spring-boot-starter-flyway", version.ref = "spring-boot" }
+spring-boot-starter-test = { module = "org.springframework.boot:spring-boot-starter-test", version.ref = "spring-boot" }
 spring-boot-starter-validation = { module = "org.springframework.boot:spring-boot-starter-validation", version.ref = "spring-boot" }
 spring-boot-starter-web = { module = "org.springframework.boot:spring-boot-starter-web", version.ref = "spring-boot" }
-spring-boot-starter-flyway = { module = "org.springframework.boot:spring-boot-starter-flyway", version.ref = "spring-boot" }
 spring-boot-starter-webclient = { module = "org.springframework.boot:spring-boot-starter-webclient", version.ref = "spring-boot" }
-spring-boot-oauth2-resource-server = { module = "org.springframework.boot:spring-boot-starter-oauth2-resource-server", version.ref = "spring-boot" }
-
-spring-boot-starter-cache-test = { module = "org.springframework.boot:spring-boot-starter-cache-test", version.ref = "spring-boot" }
-spring-boot-starter-test = { module = "org.springframework.boot:spring-boot-starter-test", version.ref = "spring-boot" }
-spring-boot-starter-data-jdbc-test = { module = "org.springframework.boot:spring-boot-starter-data-jdbc-test", version.ref = "spring-boot" }
 spring-boot-starter-webflux-test = { module = "org.springframework.boot:spring-boot-starter-webflux-test", version.ref = "spring-boot" }
-spring-boot-starter-data-redis-test = { module = "org.springframework.boot:spring-boot-starter-data-redis-test", version.ref = "spring-boot" }
-
-netty-bom = { module = "io.netty:netty-bom", version.ref = "netty" }
-
-mockwebserver = { module = "com.squareup.okhttp3:mockwebserver", version.ref = "okhttp3" }
-
-mock-oauth2-server = { module = "no.nav.security:mock-oauth2-server", version.ref = "mock-oauth2-server" }
-
-kotlinx-coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "coroutines" }
-kotlinx-coroutines-slf4j = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-slf4j", version.ref = "coroutines" }
-kotlinx-coroutines-reactor = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-reactor", version.ref = "coroutines" }
-kotlinx-coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test", version.ref = "coroutines" }
-
-soknadsosialhjelp-filformat = { module = "no.nav.sbl.dialogarena:soknadsosialhjelp-filformat", version.ref = "filformat" }
-
-sosialhjelp-common-api = { module = "no.nav.sosialhjelp:sosialhjelp-common-api", version.ref = "sosialhjelp_common" }
-
-kryptering = { module = "no.ks.fiks:kryptering", version.ref = "fiks_kryptering" }
-
-springdoc-openapi-starter-webmvc-ui = { module = "org.springdoc:springdoc-openapi-starter-webmvc-ui", version.ref = "springdoc" }
 springdoc-openapi-starter-common = { module = "org.springdoc:springdoc-openapi-starter-common", version.ref = "springdoc" }
-
-flyway-core = { module = "org.flywaydb:flyway-core", version.ref = "flyway" }
-flyway-database-postgres = { module = "org.flywaydb:flyway-database-postgresql", version.ref = "flyway" }
-postgres = { module = "org.postgresql:postgresql", version.ref = "postgres" }
-
-lettuce-core = { module = "io.lettuce:lettuce-core", version.ref = "lettuce" }
-java-jwt = { module = "com.auth0:java-jwt", version.ref = "java_jwt" }
-simpleclient = { module = "io.prometheus:simpleclient", version.ref = "prometheus" }
-micrometer-registry-prometheus = { module = "io.micrometer:micrometer-registry-prometheus", version.ref = "micrometer_registry_prometheus" }
-micrometer-context-propagation = { module = "io.micrometer:context-propagation", version.ref = "micrometer_context_propagation" }
-
-jackson-module-kotlin = { module = "tools.jackson.module:jackson-module-kotlin", version.ref = "jackson" }
-fasterxml_jackson-module-kotlin-compat = { module = "com.fasterxml.jackson.module:jackson-module-kotlin", version.ref = "fasterxml_jackson" }
-fasterxml_bom = { module = "com.fasterxml.jackson:jackson-bom", version.ref = "fasterxml_jackson" }
-
-logback-classic = { module = "ch.qos.logback:logback-classic", version.ref = "logback" }
-logstash-logback-encoder = { module = "net.logstash.logback:logstash-logback-encoder", version.ref = "logstash" }
-jakarta-servlet-api = { module = "jakarta.servlet:jakarta.servlet-api", version.ref = "jakarta_servlet" }
-unleash-client-java = { module = "io.getunleash:unleash-client-java", version.ref = "unleash_client" }
-tika-parsers-standard = { module = "org.apache.tika:tika-parsers-standard-package", version.ref = "tika" }
-commons-text = { module = "org.apache.commons:commons-text", version.ref = "commons_text" }
-pdfbox = { module = "org.apache.pdfbox:pdfbox", version.ref = "pdfbox" }
-preflight = { module = "org.apache.pdfbox:preflight", version.ref = "pdfbox" }
-pdfbox-io = { module = "org.apache.pdfbox:pdfbox-io", version.ref = "pdfbox" }
-xmpbox = { module = "org.apache.pdfbox:xmpbox", version.ref = "pdfbox" }
-opentelemetry-bom = { module = "io.opentelemetry:opentelemetry-bom", version.ref = "opentelemetry" }
-opentelemetry-api = { module = "io.opentelemetry:opentelemetry-api" }
-opentelemetry-instrumentation-logback = { module = "io.opentelemetry.instrumentation:opentelemetry-logback-mdc-1.0", version.ref = "opentelemetry-logback" }
-
-mockk = { module = "io.mockk:mockk", version.ref = "mockk" }
-mockk-jvm = { module = "io.mockk:mockk-jvm", version.ref = "mockk" }
-
-testcontainers-postgres = { module = "org.testcontainers:postgresql", version.ref = "testcontainers" }
+springdoc-openapi-starter-webmvc-ui = { module = "org.springdoc:springdoc-openapi-starter-webmvc-ui", version.ref = "springdoc" }
 testcontainers-junit = { module = "org.testcontainers:junit-jupiter", version.ref = "testcontainers" }
-
-ninja-springmockk = { module = "com.ninja-squad:springmockk", version.ref = "ninja-springmockk" }
-jsonassert = { module = "org.skyscreamer:jsonassert", version.ref = "jsonassert" }
+testcontainers-postgres = { module = "org.testcontainers:postgresql", version.ref = "testcontainers" }
+tika-parsers-standard = { module = "org.apache.tika:tika-parsers-standard-package", version.ref = "tika" }
+unleash-client-java = { module = "io.getunleash:unleash-client-java", version.ref = "unleash_client" }
+xmpbox = { module = "org.apache.pdfbox:xmpbox", version.ref = "pdfbox" }
 
 [bundles]
-spring-boot = [
-    "spring-boot-starter-actuator",
-    "spring-boot-starter-aspectj",
-    "spring-boot-starter-cache",
-    "spring-boot-starter-data-jdbc",
-    "spring-boot-starter-data-redis",
-    "spring-boot-starter-validation",
-    "spring-boot-starter-web",
-    "spring-boot-starter-flyway",
-    "spring-boot-starter-webclient",
-    "spring-boot-oauth2-resource-server"
-]
-
-spring-boot-test = [
-    "spring-boot-starter-test",
-    "spring-boot-starter-data-jdbc-test",
-    "spring-boot-starter-webflux-test",
-    "spring-boot-starter-cache-test",
-    "spring-boot-starter-data-redis-test",
-]
-
 coroutines = [
-    "kotlinx-coroutines-slf4j",
-    "kotlinx-coroutines-reactor",
     "kotlinx-coroutines-core",
+    "kotlinx-coroutines-reactor",
+    "kotlinx-coroutines-slf4j",
     "kotlinx-coroutines-test",
 ]
-
 pdfbox = [
     "pdfbox",
     "pdfbox-io",
     "preflight",
 ]
+spring-boot = [
+    "spring-boot-oauth2-resource-server",
+    "spring-boot-starter-actuator",
+    "spring-boot-starter-aspectj",
+    "spring-boot-starter-cache",
+    "spring-boot-starter-data-jdbc",
+    "spring-boot-starter-data-redis",
+    "spring-boot-starter-flyway",
+    "spring-boot-starter-validation",
+    "spring-boot-starter-web",
+    "spring-boot-starter-webclient",
+]
+spring-boot-test = [
+    "spring-boot-starter-cache-test",
+    "spring-boot-starter-data-jdbc-test",
+    "spring-boot-starter-data-redis-test",
+    "spring-boot-starter-test",
+    "spring-boot-starter-webflux-test",
+]
 
 [plugins]
-spring-boot = { id = "org.springframework.boot", version.ref = "spring-boot" }
+flyway = { id = "org.flywaydb.flyway", version.ref = "flyway" }
 kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
 kotlin-plugin-spring = { id = "org.jetbrains.kotlin.plugin.spring", version.ref = "kotlin" }
-versions = { id = "io.github.ben-manes.versions", version.ref = "versions" }
-flyway = { id = "org.flywaydb.flyway", version.ref = "flyway" }
 spotless = { id = "com.diffplug.spotless", version.ref = "spotless" }
+spring-boot = { id = "org.springframework.boot", version.ref = "spring-boot" }
+versions = { id = "io.github.ben-manes.versions", version.ref = "versions" }
