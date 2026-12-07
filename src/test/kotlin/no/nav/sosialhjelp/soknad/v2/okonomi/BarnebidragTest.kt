@@ -33,7 +33,8 @@ class BarnebidragTest : AbstractOkonomiServiceTest() {
     @Test
     fun `Endre verdi Barnebidrag skal fjerne relevant okonomi-post og vedlegg`() {
         forsorgerService.updateForsorger(soknad.id, Barnebidrag.BEGGE, emptyMap())
-        okonomiRepository.findByIdOrNull(soknad.id)!!
+        okonomiRepository
+            .findByIdOrNull(soknad.id)!!
             .run { assertThat(inntekter).allMatch { it.type == BARNEBIDRAG_MOTTAR } }
 
         forsorgerService.updateForsorger(soknad.id, Barnebidrag.BETALER, emptyMap())
@@ -53,7 +54,8 @@ class BarnebidragTest : AbstractOkonomiServiceTest() {
     @Test
     fun `Barnebidrag lik null skal fjerne alle okonomi-poster og dokumentasjonsforventninger`() {
         forsorgerService.updateForsorger(soknad.id, Barnebidrag.BEGGE, emptyMap())
-        okonomiRepository.findByIdOrNull(soknad.id)!!
+        okonomiRepository
+            .findByIdOrNull(soknad.id)!!
             .run { assertThat(inntekter).allMatch { it.type == BARNEBIDRAG_MOTTAR } }
 
         forsorgerService.updateForsorger(soknad.id, null, emptyMap())

@@ -17,9 +17,7 @@ class FormueController(
     @GetMapping
     fun getFormue(
         @PathVariable("soknadId") soknadId: UUID,
-    ): FormueDto {
-        return formueService.getFormuer(soknadId)?.toFormueDto() ?: FormueDto()
-    }
+    ): FormueDto = formueService.getFormuer(soknadId)?.toFormueDto() ?: FormueDto()
 
     @PutMapping
     fun updateFormue(
@@ -50,8 +48,8 @@ data class FormueDto(
     val beskrivelseSparing: String? = null,
 )
 
-private fun Set<Formue>.toFormueDto(): FormueDto {
-    return FormueDto(
+private fun Set<Formue>.toFormueDto(): FormueDto =
+    FormueDto(
         hasBrukskonto = any { it.type == FormueType.FORMUE_BRUKSKONTO },
         hasSparekonto = any { it.type == FormueType.FORMUE_SPAREKONTO },
         hasBsu = any { it.type == FormueType.FORMUE_BSU },
@@ -60,7 +58,6 @@ private fun Set<Formue>.toFormueDto(): FormueDto {
         hasSparing = any { it.type == FormueType.FORMUE_ANNET },
         beskrivelseSparing = find { it.type == FormueType.FORMUE_ANNET }?.beskrivelse,
     )
-}
 
 data class FormueInput(
     val hasBrukskonto: Boolean = false,
@@ -72,18 +69,15 @@ data class FormueInput(
     val beskrivelseSparing: String? = null,
 )
 
-private fun FormueInput.toTypeSet(): Set<FormueType> {
-    return setOf(
+private fun FormueInput.toTypeSet(): Set<FormueType> =
+    setOf(
         if (hasBrukskonto) FormueType.FORMUE_BRUKSKONTO else null,
         if (hasSparekonto) FormueType.FORMUE_SPAREKONTO else null,
         if (hasBsu) FormueType.FORMUE_BSU else null,
         if (hasLivsforsikring) FormueType.FORMUE_LIVSFORSIKRING else null,
         if (hasVerdipapirer) FormueType.FORMUE_VERDIPAPIRER else null,
         if (hasBeskrivelseSparing) FormueType.FORMUE_ANNET else null,
-    )
-        .filterNotNull().toSet()
-}
+    ).filterNotNull()
+        .toSet()
 
-private fun FormueInput.isAllFalse(): Boolean {
-    return !hasBrukskonto && !hasSparekonto && !hasBsu && !hasLivsforsikring && !hasVerdipapirer && !hasBeskrivelseSparing
-}
+private fun FormueInput.isAllFalse(): Boolean = !hasBrukskonto && !hasSparekonto && !hasBsu && !hasLivsforsikring && !hasVerdipapirer && !hasBeskrivelseSparing

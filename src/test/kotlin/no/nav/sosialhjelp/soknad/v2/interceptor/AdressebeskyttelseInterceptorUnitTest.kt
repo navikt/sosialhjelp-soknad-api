@@ -163,7 +163,12 @@ class AdressebeskyttelseInterceptorUnitTest {
         val principal = CitizenPrincipal(TOKEN, claims, emptyList())
         SecurityContextHolder.getContext().authentication =
             if (useJwt) {
-                val jwt = Jwt.withTokenValue(TOKEN).header("alg", "RS256").claims { it.putAll(claims) }.build()
+                val jwt =
+                    Jwt
+                        .withTokenValue(TOKEN)
+                        .header("alg", "RS256")
+                        .claims { it.putAll(claims) }
+                        .build()
                 JwtAuthenticationToken(jwt, principal, emptyList())
             } else {
                 val token = OAuth2AccessToken(OAuth2AccessToken.TokenType.BEARER, TOKEN, null, null)

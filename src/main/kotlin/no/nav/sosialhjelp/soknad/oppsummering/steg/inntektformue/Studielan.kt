@@ -9,12 +9,11 @@ import no.nav.sosialhjelp.soknad.oppsummering.steg.inntektformue.InntektFormueUt
 import no.nav.sosialhjelp.soknad.oppsummering.steg.inntektformue.InntektFormueUtils.harBekreftelseTrue
 
 class Studielan {
-    fun getAvsnitt(opplysninger: JsonOkonomiopplysninger): Avsnitt {
-        return Avsnitt(
+    fun getAvsnitt(opplysninger: JsonOkonomiopplysninger): Avsnitt =
+        Avsnitt(
             tittel = "inntekt.studielan.tittel",
             sporsmal = studielanSporsmal(opplysninger),
         )
-    }
 
     private fun studielanSporsmal(opplysninger: JsonOkonomiopplysninger): List<Sporsmal> {
         val harUtfyltStudielanSporsmal = harBekreftelse(opplysninger, SoknadJsonTyper.STUDIELAN)

@@ -15,21 +15,21 @@ class TelefonnummerFetcher(
     override suspend fun fetchAndSave(
         soknadId: UUID,
     ) {
-        krrService.getMobilnummer()
+        krrService
+            .getMobilnummer()
             ?.let { norskTelefonnummer(it) }
             ?.also { kontaktService.updateTelefonRegister(soknadId, it) }
             ?: logger.info("Fant ikke telefonnummer i KRR-registeret")
     }
 
-    private fun norskTelefonnummer(mobiltelefonnummer: String?): String? {
-        return mobiltelefonnummer?.let { tlf ->
+    private fun norskTelefonnummer(mobiltelefonnummer: String?): String? =
+        mobiltelefonnummer?.let { tlf ->
             if (tlf.length == 8) {
                 "+47$tlf"
             } else {
                 tlf.takeIf { it.startsWith("+47") && tlf.length == 11 }
             }
         }
-    }
 
     companion object {
         private val logger by logger()

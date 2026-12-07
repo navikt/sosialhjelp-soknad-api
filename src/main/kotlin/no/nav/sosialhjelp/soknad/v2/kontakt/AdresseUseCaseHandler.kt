@@ -52,8 +52,7 @@ class AdresseUseCaseHandler(
                     if (it is SosialhjelpSoknadApiException) {
                         logger.error("Kunne ikke finne Nav-Enhet. AdresseValg: $adresseValg, GT: ${valgtAdresse?.getGtFromAdresse()}", it)
                     }
-                }
-                .getOrThrow()
+                }.getOrThrow()
 
         runCatching { adresseService.updateAdresse(soknadId, adresseValg, brukerAdresse, mottaker) }
             .onSuccess { kortSoknadUseCaseHandler.resolveKortSoknad(soknadId, currentAdresser, currentMottaker, mottaker) }
@@ -62,8 +61,8 @@ class AdresseUseCaseHandler(
     private fun getKommuneInfo(
         soknadId: UUID,
         navEnhet: NavEnhet,
-    ): RelevantKommuneInfo {
-        return navEnhet.kommunenummer
+    ): RelevantKommuneInfo =
+        navEnhet.kommunenummer
             ?.let {
                 val kommuneInfo = kommuneInfoService.hentAlleKommuneInfo()?.get(it)
 
@@ -73,17 +72,16 @@ class AdresseUseCaseHandler(
                     kommunenavn = getKommunenavn(soknadId, navEnhet.kommunenavn, it),
                 )
             } ?: error("NavEnhet ${navEnhet.enhetsnavn} mangler kommunenummer")
-    }
 
     private fun getKommunenavn(
         soknadId: UUID,
         kommunenavn: String?,
         kommunenummer: String,
-    ): String? {
-        return kommunenavn
-            ?: kodeverkService.getKommunenavn(kommunenummer)
+    ): String? =
+        kommunenavn
+            ?: kodeverkService
+                .getKommunenavn(kommunenummer)
                 ?.also { adresseService.updateKommunenavnMottaker(soknadId, it) }
-    }
 
     companion object {
         private val logger by logger()

@@ -37,8 +37,8 @@ object PersonopplysningerSteg {
         )
     }
 
-    private fun personaliaAvsnitt(personalia: JsonPersonalia): Avsnitt {
-        return Avsnitt(
+    private fun personaliaAvsnitt(personalia: JsonPersonalia): Avsnitt =
+        Avsnitt(
             tittel = "kontakt.system.personalia.sporsmal",
             sporsmal =
                 listOf(
@@ -66,7 +66,6 @@ object PersonopplysningerSteg {
                     ),
                 ),
         )
-    }
 
     private fun adresseOgNavKontorAvsnitt(personalia: JsonPersonalia): Avsnitt {
         val oppholdsadresse = requireNotNull(personalia.oppholdsadresse)
@@ -90,13 +89,12 @@ object PersonopplysningerSteg {
         )
     }
 
-    private fun adresseLabel(adresseValg: JsonAdresseValg): String {
-        return when (adresseValg) {
+    private fun adresseLabel(adresseValg: JsonAdresseValg): String =
+        when (adresseValg) {
             JsonAdresseValg.FOLKEREGISTRERT -> "kontakt.system.oppholdsadresse.folkeregistrertAdresse"
             JsonAdresseValg.MIDLERTIDIG -> "kontakt.system.oppholdsadresse.midlertidigAdresse"
             else -> "kontakt.system.oppholdsadresse.valg.soknad"
         }
-    }
 
     private fun adresseSvar(oppholdsadresse: JsonAdresse): String {
         if (oppholdsadresse.type == JsonAdresse.Type.GATEADRESSE) {

@@ -24,7 +24,8 @@ fun WebClient.Builder.configureWebClientBuilder(httpClient: HttpClient): WebClie
 
 // konfigurarer HttpClient for bruk mot tjenester i fss-miljøet
 fun createNavFssServiceHttpClient(): HttpClient =
-    HttpClient.create(fssServiceConnectionProvider)
+    HttpClient
+        .create(fssServiceConnectionProvider)
         .option(ChannelOption.CONNECT_TIMEOUT_MILLIS, Duration.ofSeconds(30).toMillis().toInt())
         .option(ChannelOption.SO_KEEPALIVE, true)
         .responseTimeout(Duration.ofMinutes(2))
@@ -32,13 +33,15 @@ fun createNavFssServiceHttpClient(): HttpClient =
 fun createDefaultHttpClient(): HttpClient = HttpClient.create(defaultConnectionProvider)
 
 fun createFiksHttpClient(): HttpClient =
-    HttpClient.create(fiksServiceConnectionProvider)
+    HttpClient
+        .create(fiksServiceConnectionProvider)
         .option(ChannelOption.CONNECT_TIMEOUT_MILLIS, Duration.ofSeconds(30).toMillis().toInt())
         .option(ChannelOption.SO_KEEPALIVE, true)
         .responseTimeout(Duration.ofMinutes(2))
 
 private val defaultConnectionProvider: ConnectionProvider =
-    ConnectionProvider.builder("default-connection-pool")
+    ConnectionProvider
+        .builder("default-connection-pool")
         .run {
             maxConnections(50)
             maxIdleTime(Duration.ofMinutes(10))
@@ -52,7 +55,8 @@ private val defaultConnectionProvider: ConnectionProvider =
 // egen Connection pool for fss-tjenester da firewall sletter idle connections etter 60 minutter
 // har potensielt skapt Connection timed out
 private val fssServiceConnectionProvider: ConnectionProvider =
-    ConnectionProvider.builder("fss-service-connection-pool")
+    ConnectionProvider
+        .builder("fss-service-connection-pool")
         .run {
             maxConnections(100)
             maxIdleTime(Duration.ofMinutes(10))
@@ -66,7 +70,8 @@ private val fssServiceConnectionProvider: ConnectionProvider =
 
 // egen connection pool mot fiks-tjenester, da vi også opplever Connection reset by peer/Closed BEFORE response mot de
 val fiksServiceConnectionProvider: ConnectionProvider =
-    ConnectionProvider.builder("fiks-service-connection-pool")
+    ConnectionProvider
+        .builder("fiks-service-connection-pool")
         .run {
             maxConnections(100)
             maxIdleTime(Duration.ofMinutes(10))

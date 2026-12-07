@@ -100,8 +100,7 @@ private fun Ektefelle.toJson() =
         personIdentifikator = personId,
     )
 
-private fun toEmptyJsonNavn() =
-    JsonNavn("", "", "")
+private fun toEmptyJsonNavn() = JsonNavn("", "", "")
 
 private fun Familie.toJsonForsorgerplikt() =
     JsonForsorgerplikt(

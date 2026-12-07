@@ -50,7 +50,9 @@ data class Ytelseskomponent(
     val ytelseskomponentbeloep: BigDecimal?,
 )
 
-data class Skatt(val skattebeloep: BigDecimal?)
+data class Skatt(
+    val skattebeloep: BigDecimal?,
+)
 
 data class Trekk(
     val trekktype: String?,

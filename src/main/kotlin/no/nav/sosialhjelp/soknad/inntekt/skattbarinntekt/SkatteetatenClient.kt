@@ -27,50 +27,53 @@ class SkatteetatenClient(
     webClientBuilder: WebClient.Builder,
 ) {
     private val skatteetatenWebClient: WebClient =
-        webClientBuilder.configureWebClientBuilder(createDefaultHttpClient())
+        webClientBuilder
+            .configureWebClientBuilder(createDefaultHttpClient())
             .baseUrl(baseurl)
             .build()
 
-    suspend fun hentSkattbarinntekt(): SkattbarInntektResponse =
-        runCatching { doHentSkattbarInntekt(createSokedata()) }.getOrElse { e -> handleError(e) }
+    suspend fun hentSkattbarinntekt(): SkattbarInntektResponse = runCatching { doHentSkattbarInntekt(createSokedata()) }.getOrElse { e -> handleError(e) }
 
-    private suspend fun doHentSkattbarInntekt(sokedata: Sokedata): SkattbarInntektResponse {
-        return skatteetatenWebClient.get()
+    private suspend fun doHentSkattbarInntekt(sokedata: Sokedata): SkattbarInntektResponse =
+        skatteetatenWebClient
+            .get()
             .uri(
                 "{personidentifikator}/inntekter?fraOgMed={fom}&tilOgMed={tom}",
                 sokedata.identifikator,
                 sokedata.fom.format(formatter),
                 sokedata.tom.format(formatter),
-            )
-            .accept(MediaType.APPLICATION_JSON)
+            ).accept(MediaType.APPLICATION_JSON)
             .header(HttpHeaders.AUTHORIZATION, BEARER + getMaskinportenToken())
             .retrieve()
             .bodyToMono<SkattbarInntekt>()
             .awaitSingleOrNull()
             ?.let { SkattbarInntektResponse.Success(it) }
             ?: error("Respons fra Skatteetaten er null?")
-    }
 
     private fun handleError(e: Throwable): SkattbarInntektResponse =
         when (e) {
-            is WebClientResponseException.NotFound -> SkattbarInntektResponse.NotFound(maskerFnr(e.responseBodyAsString) ?: "ingen feilmelding")
+            is WebClientResponseException.NotFound -> {
+                SkattbarInntektResponse.NotFound(maskerFnr(e.responseBodyAsString) ?: "ingen feilmelding")
+            }
+
             is WebClientResponseException -> {
                 val msg = "Klarer ikke hente skatteopplysninger ${maskerFnr(e.responseBodyAsString)} status ${e.statusCode}"
                 SkattbarInntektResponse.Error(msg, e)
             }
-            else -> SkattbarInntektResponse.Error("Klarer ikke hente skatteopplysninger", e)
+
+            else -> {
+                SkattbarInntektResponse.Error("Klarer ikke hente skatteopplysninger", e)
+            }
         }
 
-    private suspend fun createSokedata(): Sokedata {
-        return Sokedata(
+    private suspend fun createSokedata(): Sokedata =
+        Sokedata(
             identifikator = currentUserContext().userId,
             fom = LocalDate.now().minusMonths(if (LocalDate.now().dayOfMonth > 10) 1 else 2.toLong()),
             tom = LocalDate.now(),
         )
-    }
 
-    private fun getMaskinportenToken(): String =
-        texasService.getToken(IdentityProvider.M2M, "skatteetaten:inntekt")
+    private fun getMaskinportenToken(): String = texasService.getToken(IdentityProvider.M2M, "skatteetaten:inntekt")
 
     companion object {
         private val formatter = DateTimeFormatter.ofPattern("yyyy-MM")
@@ -78,9 +81,16 @@ class SkatteetatenClient(
 }
 
 sealed interface SkattbarInntektResponse {
-    class Success(val inntekt: SkattbarInntekt) : SkattbarInntektResponse
+    class Success(
+        val inntekt: SkattbarInntekt,
+    ) : SkattbarInntektResponse
 
-    class Error(val error: String, val cause: Throwable) : SkattbarInntektResponse
+    class Error(
+        val error: String,
+        val cause: Throwable,
+    ) : SkattbarInntektResponse
 
-    class NotFound(val message: String) : SkattbarInntektResponse
+    class NotFound(
+        val message: String,
+    ) : SkattbarInntektResponse
 }

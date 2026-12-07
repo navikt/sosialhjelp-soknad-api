@@ -57,7 +57,8 @@ class InformasjonRessurs(
         val eier = personId()
         log.debug("Henter søknadsinfo for bruker")
 
-        return personService.hasAdressebeskyttelse(eier)
+        return personService
+            .hasAdressebeskyttelse(eier)
             .also { if (it) handleHasAdressebeskyttelse() }
             .let {
                 SessionResponse(
@@ -77,17 +78,24 @@ class InformasjonRessurs(
 
     private fun hentPabegynteSoknader(isGradert: Boolean): List<PabegyntSoknad> =
         when (isGradert) {
-            true -> emptyList()
-            else ->
+            true -> {
+                emptyList()
+            }
+
+            else -> {
                 soknadService
                     .findOpenSoknadIds(personId())
                     .let { metadataService.getMetadatasForIds(it) }
                     .map { it.toPabegyntSoknad() }
+            }
         }
 
     private fun getNumRecentlySent(isGradert: Boolean): Int =
         when (isGradert) {
-            true -> 0
+            true -> {
+                0
+            }
+
             else -> {
                 metadataService.getNumberOfSoknaderSentAfter(
                     personId = personId(),

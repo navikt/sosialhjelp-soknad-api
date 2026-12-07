@@ -34,7 +34,11 @@ class OkonomiDetaljTest {
             )
 
         val json = OkonomiskeDetaljerToStringConverter<BruttoNetto>().convert(okonomiDetaljer)
-        assertThat(json).contains("50.0").contains("40.0").contains("70.0").contains("30.0")
+        assertThat(json)
+            .contains("50.0")
+            .contains("40.0")
+            .contains("70.0")
+            .contains("30.0")
 
         val okonomidetaljer2 = StringToOkonomiskeDetaljerConverter<BruttoNetto>().convert(json)
         assertThat(okonomidetaljer2.detaljer.size).isEqualTo(okonomiDetaljer.detaljer.size)
@@ -53,7 +57,11 @@ class OkonomiDetaljTest {
             )
 
         val json = OkonomiskeDetaljerToStringConverter<Utbetaling>().convert(okonomiDetaljer)
-        assertThat(json).contains("50.0").contains("40.0").contains("70.0").contains("30.0")
+        assertThat(json)
+            .contains("50.0")
+            .contains("40.0")
+            .contains("70.0")
+            .contains("30.0")
         assertThat(okonomiDetaljer.detaljer).anyMatch { (it as Utbetaling).utbetalingsdato == now }
         assertThat(okonomiDetaljer.detaljer).anyMatch { (it as Utbetaling).periodeTom == now }
 
@@ -84,7 +92,12 @@ class OkonomiDetaljTest {
             )
 
         val json = OkonomiskeDetaljerToStringConverter<UtbetalingMedKomponent>().convert(okonomiDetaljer)
-        assertThat(json).contains("50.0").contains("40.0").contains("70.0").contains("30.0").contains("Komponent 1")
+        assertThat(json)
+            .contains("50.0")
+            .contains("40.0")
+            .contains("70.0")
+            .contains("30.0")
+            .contains("Komponent 1")
 
         val okonomidetaljer2 = StringToOkonomiskeDetaljerConverter<UtbetalingMedKomponent>().convert(json)
         assertThat(okonomidetaljer2.detaljer.size).isEqualTo(okonomiDetaljer.detaljer.size)

@@ -43,7 +43,8 @@ class InntektToJsonMapperTest : AbstractOkonomiMapperTest() {
         jsonOkonomi = InntektToJsonMapper(inntekter).doMapping(jsonOkonomi)
 
         with(jsonOkonomi.opplysninger) {
-            assertThat(utbetaling).hasSize(1)
+            assertThat(utbetaling)
+                .hasSize(1)
                 .anyMatch { it.type == inntekter.first().type.getSoknadJsonTypeString() }
                 .anyMatch { it.komponenter.size == 2 }
         }
@@ -114,7 +115,8 @@ class InntektToJsonMapperTest : AbstractOkonomiMapperTest() {
         jsonOkonomi = InntektToJsonMapper(inntekter = setOf(inntekt)).doMapping(jsonOkonomi)
 
         with(jsonOkonomi.opplysninger) {
-            assertThat(utbetaling).hasSize(2)
+            assertThat(utbetaling)
+                .hasSize(2)
                 .allMatch {
                     it.type == InntektType.UTBETALING_UTBYTTE.getSoknadJsonTypeString() &&
                         it.belop != null
@@ -200,8 +202,8 @@ class InntektToJsonMapperTest : AbstractOkonomiMapperTest() {
     }
 }
 
-private fun createFullNavYtelseInntekt(): UtbetalingMedKomponent {
-    return UtbetalingMedKomponent(
+private fun createFullNavYtelseInntekt(): UtbetalingMedKomponent =
+    UtbetalingMedKomponent(
         utbetaling =
             Utbetaling(
                 brutto = 1234.00,
@@ -233,4 +235,3 @@ private fun createFullNavYtelseInntekt(): UtbetalingMedKomponent {
                 ),
             ),
     )
-}

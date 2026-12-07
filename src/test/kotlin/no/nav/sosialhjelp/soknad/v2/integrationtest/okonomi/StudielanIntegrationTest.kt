@@ -29,20 +29,19 @@ class StudielanIntegrationTest : AbstractOkonomiIntegrationTest() {
                 soknadId = soknad.id,
                 bekreftelser = setOf(Bekreftelse(type = BekreftelseType.STUDIELAN_BEKREFTELSE, verdi = true)),
                 inntekter = setOf(Inntekt(type = InntektType.STUDIELAN_INNTEKT)),
-            )
-                .also { okonomiRepository.save(it) }
+            ).also { okonomiRepository.save(it) }
 
         doGet(
             uri = getStudielanUrl(soknad.id),
             responseBodyClass = StudielanDto::class.java,
-        )
-            .also { dto ->
-                assertThat(dto.erStudent).isTrue()
-                assertThat(okonomi.bekreftelser.toList()).hasSize(1)
-                    .allMatch { it.type == BekreftelseType.STUDIELAN_BEKREFTELSE }
-                    .allMatch { it.verdi == dto.mottarStudielan }
-                assertThat(okonomi.inntekter.toList()).hasSize(1).allMatch { it.type == InntektType.STUDIELAN_INNTEKT }
-            }
+        ).also { dto ->
+            assertThat(dto.erStudent).isTrue()
+            assertThat(okonomi.bekreftelser.toList())
+                .hasSize(1)
+                .allMatch { it.type == BekreftelseType.STUDIELAN_BEKREFTELSE }
+                .allMatch { it.verdi == dto.mottarStudielan }
+            assertThat(okonomi.inntekter.toList()).hasSize(1).allMatch { it.type == InntektType.STUDIELAN_INNTEKT }
+        }
     }
 
     @Test
@@ -52,11 +51,10 @@ class StudielanIntegrationTest : AbstractOkonomiIntegrationTest() {
         doGet(
             uri = getStudielanUrl(soknad.id),
             responseBodyClass = StudielanDto::class.java,
-        )
-            .also {
-                assertThat(it.erStudent).isFalse()
-                assertThat(it.mottarStudielan).isNull()
-            }
+        ).also {
+            assertThat(it.erStudent).isFalse()
+            assertThat(it.mottarStudielan).isNull()
+        }
     }
 
     @Test
@@ -67,16 +65,17 @@ class StudielanIntegrationTest : AbstractOkonomiIntegrationTest() {
             uri = getStudielanUrl(soknad.id),
             requestBody = StudielanInput(mottarStudielan = true),
             responseBodyClass = StudielanDto::class.java,
-        )
-            .also { response ->
-                assertThat(response.erStudent).isTrue()
-                assertThat(response.mottarStudielan).isTrue()
-            }
+        ).also { response ->
+            assertThat(response.erStudent).isTrue()
+            assertThat(response.mottarStudielan).isTrue()
+        }
 
         okonomiRepository.findByIdOrNull(soknad.id)!!.also { okonomi ->
-            assertThat(okonomi.bekreftelser.toList()).hasSize(1)
+            assertThat(okonomi.bekreftelser.toList())
+                .hasSize(1)
                 .allMatch { it.type == BekreftelseType.STUDIELAN_BEKREFTELSE && it.verdi }
-            assertThat(okonomi.inntekter.toList()).hasSize(1)
+            assertThat(okonomi.inntekter.toList())
+                .hasSize(1)
                 .allMatch { it.type == InntektType.STUDIELAN_INNTEKT }
         }
 
@@ -95,11 +94,10 @@ class StudielanIntegrationTest : AbstractOkonomiIntegrationTest() {
             uri = getStudielanUrl(soknad.id),
             requestBody = StudielanInput(mottarStudielan = true),
             responseBodyClass = StudielanDto::class.java,
-        )
-            .also { response ->
-                assertThat(response.erStudent).isFalse()
-                assertThat(response.mottarStudielan).isNull()
-            }
+        ).also { response ->
+            assertThat(response.erStudent).isFalse()
+            assertThat(response.mottarStudielan).isNull()
+        }
 
         assertThat(okonomiRepository.findByIdOrNull(soknad.id)).isNull()
     }

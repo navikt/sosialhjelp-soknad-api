@@ -62,9 +62,9 @@ class KontonummerIntegrationTest : AbstractIntegrationTest() {
             ?: fail("Fant ikke brukerdata")
     }
 
-    private fun createSoknadOgEier(): UUID {
-        return soknadRepository.save(opprettSoknad(id = soknadId))
+    private fun createSoknadOgEier(): UUID =
+        soknadRepository
+            .save(opprettSoknad(id = soknadId))
             .also { eierRepository.save(opprettEier(it.id, it.eierPersonId)) }
             .id
-    }
 }

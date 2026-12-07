@@ -87,26 +87,26 @@ class LifecycleIntegrationTest : SetupLifecycleIntegrationTest() {
 
         every { uploadClient.delete(soknadId) } just runs
 
-        kontaktRepository.findByIdOrNull(soknadId)!!
+        kontaktRepository
+            .findByIdOrNull(soknadId)!!
             .run {
                 copy(
                     adresser = adresser.copy(adressevalg = AdresseValg.FOLKEREGISTRERT),
                     mottaker = createNavEnhet(),
                 )
-            }
-            .also { kontaktRepository.save(it) }
+            }.also { kontaktRepository.save(it) }
 
         doPost(
             uri = sendUri(soknadId),
             responseBodyClass = SoknadSendtDto::class.java,
-        )
-            .also { dto ->
-                assertThat(dto.digisosId).isNotEqualTo(soknadId)
-                assertThat(dto.tidspunkt.toLocalDate()).isEqualTo(nowWithMillis().toLocalDate())
-            }
+        ).also { dto ->
+            assertThat(dto.digisosId).isNotEqualTo(soknadId)
+            assertThat(dto.tidspunkt.toLocalDate()).isEqualTo(nowWithMillis().toLocalDate())
+        }
 
         assertCapturedValues()
-        metadataRepository.findByIdOrNull(soknadId)!!
+        metadataRepository
+            .findByIdOrNull(soknadId)!!
             .let { assertThat(it.status).isEqualTo(SoknadStatus.SENDT) }
     }
 
@@ -118,22 +118,25 @@ class LifecycleIntegrationTest : SetupLifecycleIntegrationTest() {
             MellomlagringDto(soknadId.toString(), emptyList())
         every { uploadClient.delete(soknadId) } throws RuntimeException("Kunne ikke slette opplastinger")
 
-        kontaktRepository.findByIdOrNull(soknadId)!!
+        kontaktRepository
+            .findByIdOrNull(soknadId)!!
             .run {
                 copy(
                     adresser = adresser.copy(adressevalg = AdresseValg.FOLKEREGISTRERT),
                     mottaker = createNavEnhet(),
                 )
-            }
-            .also { kontaktRepository.save(it) }
+            }.also { kontaktRepository.save(it) }
 
         doPostFullResponse(uri = sendUri(soknadId))
-            .expectStatus().isOk
+            .expectStatus()
+            .isOk
             .expectBody<SoknadSendtDto>()
-            .returnResult().responseBody
+            .returnResult()
+            .responseBody
             .also { assertThat(it?.digisosId).isNotNull() }
 
-        metadataRepository.findByIdOrNull(soknadId)!!
+        metadataRepository
+            .findByIdOrNull(soknadId)!!
             .let { assertThat(it.status).isEqualTo(SoknadStatus.SENDT) }
         verify(exactly = 1) { uploadClient.delete(soknadId, true) }
     }
@@ -154,7 +157,8 @@ class LifecycleIntegrationTest : SetupLifecycleIntegrationTest() {
         coEvery { personService.hentPerson() } throws IllegalArgumentException("Feil ved henting av person")
 
         doPostFullResponse(uri = createUri)
-            .expectStatus().is5xxServerError
+            .expectStatus()
+            .is5xxServerError
             .expectBody<SoknadApiError>()
 
         soknadRepository.findAll().let { assertThat(it).isEmpty() }
@@ -167,9 +171,11 @@ class LifecycleIntegrationTest : SetupLifecycleIntegrationTest() {
             SoknadLifecycleException("Feil ved opprettelse av søknad", RuntimeException("Noe feilet"), UUID.randomUUID())
 
         doPostFullResponse(uri = createUri)
-            .expectStatus().isEqualTo(HttpStatus.INTERNAL_SERVER_ERROR)
+            .expectStatus()
+            .isEqualTo(HttpStatus.INTERNAL_SERVER_ERROR)
             .expectBody<SoknadApiError>()
-            .returnResult().responseBody
+            .returnResult()
+            .responseBody
             .also { error ->
                 assertThat(error?.error).isEqualTo(SoknadApiErrorType.GeneralError)
             }
@@ -183,23 +189,23 @@ class LifecycleIntegrationTest : SetupLifecycleIntegrationTest() {
             MellomlagringDto(soknadId.toString(), emptyList())
         every { sendSoknadClient.lastOppFiler(any(), any(), any(), any(), any(), any()) } returns SendSoknadResponse.Error(RuntimeException("Noe feilet"), System.currentTimeMillis())
 
-        kontaktRepository.findByIdOrNull(soknadId)!!
+        kontaktRepository
+            .findByIdOrNull(soknadId)!!
             .run {
                 copy(
                     adresser = adresser.copy(adressevalg = AdresseValg.FOLKEREGISTRERT),
                     mottaker = createNavEnhet(),
                 )
-            }
-            .also { kontaktRepository.save(it) }
+            }.also { kontaktRepository.save(it) }
 
         doPostExpectError(
             uri = sendUri(soknadId),
             requestBody = "",
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR,
-        )
-            .also { assertThat(it.deletionDate).isNotNull() }
+        ).also { assertThat(it.deletionDate).isNotNull() }
 
-        metadataRepository.findByIdOrNull(soknadId)!!
+        metadataRepository
+            .findByIdOrNull(soknadId)!!
             .also { assertThat(it.status).isEqualTo(SoknadStatus.INNSENDING_FEILET) }
     }
 
@@ -212,23 +218,26 @@ class LifecycleIntegrationTest : SetupLifecycleIntegrationTest() {
             sendSoknadClient.lastOppFiler(any(), any(), any(), any(), any(), any())
         } returns SendSoknadResponse.Error(RuntimeException("Noe feilet"), System.currentTimeMillis())
 
-        kontaktRepository.findByIdOrNull(soknadId)!!
+        kontaktRepository
+            .findByIdOrNull(soknadId)!!
             .run {
                 copy(
                     adresser = adresser.copy(adressevalg = AdresseValg.FOLKEREGISTRERT),
                     mottaker = createNavEnhet(),
                 )
-            }
-            .also { kontaktRepository.save(it) }
+            }.also { kontaktRepository.save(it) }
 
         val innsendingFeiletError =
             doPostFullResponse(uri = sendUri(soknadId))
-                .expectStatus().is5xxServerError
+                .expectStatus()
+                .is5xxServerError
                 .expectBody<InnsendingFeiletError>()
-                .returnResult().responseBody
+                .returnResult()
+                .responseBody
 
         val deletionDate =
-            metadataRepository.findByIdOrNull(soknadId)!!
+            metadataRepository
+                .findByIdOrNull(soknadId)!!
                 .also { assertThat(it.status).isEqualTo(SoknadStatus.INNSENDING_FEILET) }
                 .tidspunkt
                 .opprettet
@@ -248,19 +257,21 @@ class LifecycleIntegrationTest : SetupLifecycleIntegrationTest() {
             sendSoknadClient.lastOppFiler(any(), any(), any(), any(), any(), soknadId)
         } returns createSendSoknadResponseFiksError(soknadId)
 
-        kontaktRepository.findByIdOrNull(soknadId)!!
+        kontaktRepository
+            .findByIdOrNull(soknadId)!!
             .run {
                 copy(
                     adresser = adresser.copy(adressevalg = AdresseValg.FOLKEREGISTRERT),
                     mottaker = createNavEnhet(),
                 )
-            }
-            .also { kontaktRepository.save(it) }
+            }.also { kontaktRepository.save(it) }
 
         doPostFullResponse(uri = sendUri(soknadId))
-            .expectStatus().isOk
+            .expectStatus()
+            .isOk
             .expectBody<SoknadSendtDto>()
-            .returnResult().responseBody
+            .returnResult()
+            .responseBody
             .also { dto ->
                 assertThat { dto?.digisosId }.isNotNull()
                 verify(exactly = 1) { sendSoknadClient.lastOppFiler(any(), any(), any(), any(), any(), soknadId) }
@@ -276,19 +287,21 @@ class LifecycleIntegrationTest : SetupLifecycleIntegrationTest() {
             sendSoknadClient.lastOppFiler(any(), any(), any(), any(), any(), soknadId)
         } returns create400ResponseFiksError(soknadId)
 
-        kontaktRepository.findByIdOrNull(soknadId)!!
+        kontaktRepository
+            .findByIdOrNull(soknadId)!!
             .run {
                 copy(
                     adresser = adresser.copy(adressevalg = AdresseValg.FOLKEREGISTRERT),
                     mottaker = createNavEnhet(),
                 )
-            }
-            .also { kontaktRepository.save(it) }
+            }.also { kontaktRepository.save(it) }
 
         doPostFullResponse(uri = sendUri(soknadId))
-            .expectStatus().isBadRequest
+            .expectStatus()
+            .isBadRequest
             .expectBody(SoknadApiError::class.java)
-            .returnResult().responseBody
+            .returnResult()
+            .responseBody
             .also { error ->
                 assertThat(error?.error).isNotNull
                 assertThat(error?.error).isEqualTo(SoknadApiErrorType.BrokenSoknad)
@@ -304,19 +317,21 @@ class LifecycleIntegrationTest : SetupLifecycleIntegrationTest() {
             sendSoknadClient.lastOppFiler(any(), any(), any(), any(), any(), soknadId)
         } returns createMottakPabegyntFiksError(soknadId)
 
-        kontaktRepository.findByIdOrNull(soknadId)!!
+        kontaktRepository
+            .findByIdOrNull(soknadId)!!
             .run {
                 copy(
                     adresser = adresser.copy(adressevalg = AdresseValg.FOLKEREGISTRERT),
                     mottaker = createNavEnhet(),
                 )
-            }
-            .also { kontaktRepository.save(it) }
+            }.also { kontaktRepository.save(it) }
 
         doPostFullResponse(uri = sendUri(soknadId))
-            .expectStatus().isBadRequest
+            .expectStatus()
+            .isBadRequest
             .expectBody<SoknadApiError>()
-            .returnResult().responseBody
+            .returnResult()
+            .responseBody
             .also { error ->
                 assertThat(error?.error).isEqualTo(SoknadApiErrorType.MottakPabegynt)
             }
@@ -327,14 +342,14 @@ class LifecycleIntegrationTest : SetupLifecycleIntegrationTest() {
         val soknadId = createNewSoknad()
         every { mellomlagringClient.hentDokumenterMetadata(any()) } returns MellomlagringDto(soknadId.toString(), emptyList())
 
-        kontaktRepository.findByIdOrNull(soknadId)!!
+        kontaktRepository
+            .findByIdOrNull(soknadId)!!
             .run {
                 copy(
                     adresser = adresser.copy(adressevalg = AdresseValg.FOLKEREGISTRERT),
                     mottaker = createNavEnhet(),
                 )
-            }
-            .also { kontaktRepository.save(it) }
+            }.also { kontaktRepository.save(it) }
 
         // første innsending - timer ut
         every {
@@ -342,15 +357,18 @@ class LifecycleIntegrationTest : SetupLifecycleIntegrationTest() {
         } returns createReadtimeoutException(soknadId)
 
         doPostFullResponse(uri = sendUri(soknadId))
-            .expectStatus().is5xxServerError
+            .expectStatus()
+            .is5xxServerError
             .expectBody<String>()
-            .returnResult().responseBody
+            .returnResult()
+            .responseBody
             .also {
                 assertThat(it).isNotNull
                 assertThat(it!!).contains("InnsendingFeiletError")
             }
 
-        metadataRepository.findByIdOrNull(soknadId)!!
+        metadataRepository
+            .findByIdOrNull(soknadId)!!
             .also {
                 assertThat(it.status).isEqualTo(SoknadStatus.INNSENDING_FEILET)
                 assertThat(it.digisosId).isNull()
@@ -365,15 +383,18 @@ class LifecycleIntegrationTest : SetupLifecycleIntegrationTest() {
 
         val responseBody =
             doPostFullResponse(uri = sendUri(soknadId))
-                .expectStatus().isOk
+                .expectStatus()
+                .isOk
                 .expectBody<SoknadSendtDto>()
-                .returnResult().responseBody
+                .returnResult()
+                .responseBody
                 .also { dto ->
                     assertThat { dto?.digisosId }.isNotNull()
                     verify(exactly = 2) { sendSoknadClient.lastOppFiler(any(), any(), any(), any(), any(), soknadId) }
                 }
 
-        metadataRepository.findByIdOrNull(soknadId)!!
+        metadataRepository
+            .findByIdOrNull(soknadId)!!
             .also {
                 assertThat(it.status).isEqualTo(SoknadStatus.SENDT)
                 assertThat(it.digisosId).isEqualTo(responseBody?.digisosId)
@@ -394,17 +415,18 @@ class LifecycleIntegrationTest : SetupLifecycleIntegrationTest() {
                 createKommuneInfoList()[0].copy(kanMottaSoknader = false, harMidlertidigDeaktivertMottak = true),
             )
 
-        kontaktRepository.findByIdOrNull(soknadId)!!
+        kontaktRepository
+            .findByIdOrNull(soknadId)!!
             .run {
                 copy(
                     adresser = adresser.copy(adressevalg = AdresseValg.FOLKEREGISTRERT),
                     mottaker = createNavEnhet(),
                 )
-            }
-            .also { kontaktRepository.save(it) }
+            }.also { kontaktRepository.save(it) }
 
         doPostFullResponse(uri = sendUri(soknadId))
-            .expectStatus().isEqualTo(503)
+            .expectStatus()
+            .isEqualTo(503)
     }
 
     @Test
@@ -419,17 +441,18 @@ class LifecycleIntegrationTest : SetupLifecycleIntegrationTest() {
                 createKommuneInfoList()[0].copy(harMidlertidigDeaktivertMottak = true),
             )
 
-        kontaktRepository.findByIdOrNull(soknadId)!!
+        kontaktRepository
+            .findByIdOrNull(soknadId)!!
             .run {
                 copy(
                     adresser = adresser.copy(adressevalg = AdresseValg.FOLKEREGISTRERT),
                     mottaker = createNavEnhet(),
                 )
-            }
-            .also { kontaktRepository.save(it) }
+            }.also { kontaktRepository.save(it) }
 
         doPostFullResponse(uri = sendUri(soknadId))
-            .expectStatus().isEqualTo(503)
+            .expectStatus()
+            .isEqualTo(503)
     }
 
     @Test
@@ -438,46 +461,42 @@ class LifecycleIntegrationTest : SetupLifecycleIntegrationTest() {
             createPersonAnswer().copy(fodselsdato = LocalDate.now().minusYears(17))
 
         doPostFullResponse(uri = createUri)
-            .expectStatus().isForbidden
+            .expectStatus()
+            .isForbidden
             .expectBody<SoknadApiError>()
-            .returnResult().responseBody
+            .returnResult()
+            .responseBody
             .also { response -> assertThat(response!!.error).isEqualTo(SoknadApiErrorType.SokerUnder18) }
     }
 
-    private fun createNewSoknad(): UUID {
-        return doPost(
+    private fun createNewSoknad(): UUID =
+        doPost(
             uri = createUri,
             responseBodyClass = StartSoknadResponseDto::class.java,
-        )
-            .soknadId
-    }
+        ).soknadId
 
-    private fun createInnsendtSoknad(): UUID {
-        return doPost(
+    private fun createInnsendtSoknad(): UUID =
+        doPost(
             uri = createUri,
             responseBodyClass = StartSoknadResponseDto::class.java,
-        )
-            .let { metadataRepository.findByIdOrNull(it.soknadId)!! }
+        ).let { metadataRepository.findByIdOrNull(it.soknadId)!! }
             .let { metadata ->
                 metadata.copy(
                     mottakerKommunenummer = "1234",
                     tidspunkt = metadata.tidspunkt.copy(sendtInn = LocalDateTime.now()),
                     digisosId = UUID.randomUUID(),
                 )
-            }
-            .let { metadataRepository.save(it) }
+            }.let { metadataRepository.save(it) }
             .soknadId
-    }
 
-    private fun createNavEnhet(): NavEnhet {
-        return NavEnhet(
+    private fun createNavEnhet(): NavEnhet =
+        NavEnhet(
             "navEnhet",
             "1234456",
             createVegadresse().kommunenummer,
             "12345678",
             "kommunen",
         )
-    }
 
     private fun assertCapturedValues() {
         with(CapturedValues) {
@@ -488,7 +507,8 @@ class LifecycleIntegrationTest : SetupLifecycleIntegrationTest() {
     }
 
     private fun CapturedValues.assertSoknadJson() {
-        objectMapper.readValue(soknadJsonSlot.captured, JsonSoknad::class.java)
+        objectMapper
+            .readValue(soknadJsonSlot.captured, JsonSoknad::class.java)
             .also { jsonSoknad ->
                 assertThat(jsonSoknad.data.personalia.personIdentifikator.verdi).isEqualTo(USER_ID)
                 assertThat(jsonSoknad.mottaker.enhetsnummer).isNotNull()
@@ -516,8 +536,8 @@ class LifecycleIntegrationTest : SetupLifecycleIntegrationTest() {
     }
 }
 
-private fun createMellomlagringDto(soknadId: UUID): MellomlagringDto {
-    return MellomlagringDto(
+private fun createMellomlagringDto(soknadId: UUID): MellomlagringDto =
+    MellomlagringDto(
         navEksternRefId = soknadId.toString(),
         mellomlagringMetadataList =
             listOf(
@@ -529,7 +549,6 @@ private fun createMellomlagringDto(soknadId: UUID): MellomlagringDto {
                 ),
             ),
     )
-}
 
 private fun createReadtimeoutException(soknadId: UUID): SendSoknadResponse.Error =
     SendSoknadResponse.Error(
@@ -542,8 +561,8 @@ private fun createReadtimeoutException(soknadId: UUID): SendSoknadResponse.Error
         startTime = System.currentTimeMillis(),
     )
 
-private fun createSendSoknadResponseFiksError(soknadId: UUID): SendSoknadResponse.FiksError {
-    return SendSoknadResponse.FiksError(
+private fun createSendSoknadResponseFiksError(soknadId: UUID): SendSoknadResponse.FiksError =
+    SendSoknadResponse.FiksError(
         errorMessage = createSoknadAlleredeMottatFiksError(soknadId, HttpStatus.BAD_REQUEST.value(), HttpStatus.BAD_REQUEST.reasonPhrase),
         e =
             createWebClientResponseException(
@@ -551,10 +570,9 @@ private fun createSendSoknadResponseFiksError(soknadId: UUID): SendSoknadRespons
             ),
         startTime = System.currentTimeMillis(),
     )
-}
 
-private fun create400ResponseFiksError(soknadId: UUID): SendSoknadResponse.FiksError {
-    return SendSoknadResponse.FiksError(
+private fun create400ResponseFiksError(soknadId: UUID): SendSoknadResponse.FiksError =
+    SendSoknadResponse.FiksError(
         errorMessage = createRandom400FiksError(soknadId, HttpStatus.BAD_REQUEST.value(), HttpStatus.BAD_REQUEST.reasonPhrase),
         e =
             createWebClientResponseException(
@@ -562,19 +580,17 @@ private fun create400ResponseFiksError(soknadId: UUID): SendSoknadResponse.FiksE
             ),
         startTime = System.currentTimeMillis(),
     )
-}
 
 private fun createWebClientResponseException(
     errorMessage: ErrorMessage,
-): WebClientResponseException {
-    return WebClientResponseException.create(
+): WebClientResponseException =
+    WebClientResponseException.create(
         HttpStatus.BAD_REQUEST.value(),
         HttpStatus.BAD_REQUEST.reasonPhrase,
         HttpHeaders.EMPTY,
         errorMessage.toJsonByteArray(),
         Charset.forName("UTF-8"),
     )
-}
 
 private fun createRandom400FiksError(
     soknadId: UUID,
@@ -637,5 +653,4 @@ private fun createMottakPabegyntFiksError(soknadId: UUID): SendSoknadResponse.Fi
     )
 }
 
-private fun ErrorMessage.toJsonByteArray(): ByteArray =
-    jacksonObjectMapper().writeValueAsString(this).toByteArray(Charset.forName("UTF-8"))
+private fun ErrorMessage.toJsonByteArray(): ByteArray = jacksonObjectMapper().writeValueAsString(this).toByteArray(Charset.forName("UTF-8"))

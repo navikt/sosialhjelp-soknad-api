@@ -18,7 +18,9 @@ class KontonummerService(
         val konto = kontonummerClient.getKontonummer()
 
         return when {
-            konto == null -> null
+            konto == null -> {
+                null
+            }
 
             konto.utenlandskKontoInfo != null -> {
                 // Dersom utenlandskKontoInfo ikke er null, vil "kontonummer" være et utenlandsk kontonummer.
@@ -26,7 +28,9 @@ class KontonummerService(
                 null
             }
 
-            else -> konto.kontonummer
+            else -> {
+                konto.kontonummer
+            }
         }
     }
 

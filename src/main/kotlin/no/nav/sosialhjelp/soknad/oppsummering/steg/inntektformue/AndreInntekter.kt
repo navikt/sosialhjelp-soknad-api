@@ -17,12 +17,11 @@ import no.nav.sosialhjelp.soknad.oppsummering.steg.inntektformue.InntektFormueUt
 import no.nav.sosialhjelp.soknad.oppsummering.steg.inntektformue.InntektFormueUtils.harBekreftelseTrue
 
 class AndreInntekter {
-    fun getAvsnitt(opplysninger: JsonOkonomiopplysninger): Avsnitt {
-        return Avsnitt(
+    fun getAvsnitt(opplysninger: JsonOkonomiopplysninger): Avsnitt =
+        Avsnitt(
             tittel = "inntekt.inntekter.tittel",
             sporsmal = andreInntekterSporsmal(opplysninger),
         )
-    }
 
     private fun andreInntekterSporsmal(opplysninger: JsonOkonomiopplysninger): List<Sporsmal> {
         val harUtfyltAndreInntekterSporsmal = harBekreftelse(opplysninger, BEKREFTELSE_UTBETALING)

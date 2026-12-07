@@ -29,18 +29,20 @@ class BoutgiftServiceImpl(
     private val okonomiService: OkonomiService,
     private val integrasjonstatusRepository: IntegrasjonstatusRepository,
 ) : BoutgiftService {
-    override fun getBoutgifter(soknadId: UUID): Set<Utgift>? {
-        return okonomiService.getBekreftelser(soknadId).find { it.type == BekreftelseType.BEKREFTELSE_BOUTGIFTER }
+    override fun getBoutgifter(soknadId: UUID): Set<Utgift>? =
+        okonomiService
+            .getBekreftelser(soknadId)
+            .find { it.type == BekreftelseType.BEKREFTELSE_BOUTGIFTER }
             ?.let { bostotteBekreftelse ->
                 if (!bostotteBekreftelse.verdi) {
                     emptySet()
                 } else {
-                    okonomiService.getUtgifter(soknadId)
+                    okonomiService
+                        .getUtgifter(soknadId)
                         .filter { boutgiftTypes.contains(it.type) }
                         .toSet()
                 }
             }
-    }
 
     override fun removeBoutgifter(soknadId: UUID) {
         okonomiService.updateBekreftelse(soknadId, BekreftelseType.BEKREFTELSE_BOUTGIFTER, verdi = false)
@@ -76,20 +78,19 @@ class BoutgiftServiceImpl(
     }
 
     private fun getBostotteRelatedBekreftelser(soknadId: UUID) =
-        okonomiService.getBekreftelser(soknadId)
+        okonomiService
+            .getBekreftelser(soknadId)
             .filter { bekreftelse -> boutgiftsRelevanteBekreftelser.contains(bekreftelse.type) }
 
-    private fun fetchBostotteFailedOrMissingSamtykke(soknadId: UUID): Boolean {
-        return integrasjonstatusRepository.findByIdOrNull(soknadId)?.feilStotteHusbanken == true ||
+    private fun fetchBostotteFailedOrMissingSamtykke(soknadId: UUID): Boolean =
+        integrasjonstatusRepository.findByIdOrNull(soknadId)?.feilStotteHusbanken == true ||
             okonomiService.getBekreftelser(soknadId).none {
                 it.type == BekreftelseType.BOSTOTTE_SAMTYKKE && it.verdi
             }
-    }
 
-    private fun trueIfNoBostottesakerOrUtbetalinger(soknadId: UUID): Boolean {
-        return okonomiService.getInntekter(soknadId).none { it.type == InntektType.UTBETALING_HUSBANKEN } &&
+    private fun trueIfNoBostottesakerOrUtbetalinger(soknadId: UUID): Boolean =
+        okonomiService.getInntekter(soknadId).none { it.type == InntektType.UTBETALING_HUSBANKEN } &&
             okonomiService.getBostotteSaker(soknadId).isEmpty()
-    }
 
     private fun List<Bekreftelse>.isBostotteBekreftelseFalseOrNull() =
         find { it.type == BekreftelseType.BOSTOTTE }

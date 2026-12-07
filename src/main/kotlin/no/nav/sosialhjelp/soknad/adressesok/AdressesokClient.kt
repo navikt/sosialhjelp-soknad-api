@@ -25,8 +25,8 @@ class AdressesokClient(
     private val texasService: TexasService,
     webClientBuilder: WebClient.Builder,
 ) : PdlClient(webClientBuilder, baseurl) {
-    fun getAdressesokResult(variables: Map<String, Any>): AdressesokResultDto? {
-        return try {
+    fun getAdressesokResult(variables: Map<String, Any>): AdressesokResultDto? =
+        try {
             val response =
                 baseRequest
                     .header(AUTHORIZATION, BEARER + azureAdToken())
@@ -45,7 +45,6 @@ class AdressesokClient(
             log.error("Kall til PDL feilet (adresseSok)", e)
             throw TjenesteUtilgjengeligException("Noe uventet feilet ved kall til PDL", e)
         }
-    }
 
     private fun azureAdToken() = texasService.getToken(IdentityProvider.ENTRA_ID, pdlScope)
 

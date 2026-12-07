@@ -30,10 +30,6 @@ private fun BostotteSak.toJsonBostotteSak() =
         vedtaksstatus?.toJsonVedtaksstatus(),
     )
 
-internal fun Vedtaksstatus.toJsonVedtaksstatus(): JsonBostotteSak.Vedtaksstatus {
-    return JsonBostotteSak.Vedtaksstatus.entries.find { it.name == this.name } ?: error("Finner ikke JsonVedtaksstatus")
-}
+internal fun Vedtaksstatus.toJsonVedtaksstatus(): JsonBostotteSak.Vedtaksstatus = JsonBostotteSak.Vedtaksstatus.entries.find { it.name == this.name } ?: error("Finner ikke JsonVedtaksstatus")
 
-private fun InntektType.toJsonInntektType(): String {
-    return OpplysningTypeMapper.getJsonVerdier(this).navn?.verdi ?: error("Finner ikke InntektType")
-}
+private fun InntektType.toJsonInntektType(): String = OpplysningTypeMapper.getJsonVerdier(this).navn?.verdi ?: error("Finner ikke InntektType")

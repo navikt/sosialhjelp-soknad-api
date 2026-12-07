@@ -56,7 +56,8 @@ object ArbeidOgUtdanning {
         pdf.addBlankLine()
 
         pdf.skrivTekstBold(pdfUtils.getTekst("dinsituasjon.studerer.sporsmal"))
-        utdanning?.erStudent
+        utdanning
+            ?.erStudent
             ?.let { pdf.skrivTekst(pdfUtils.getTekst("dinsituasjon.studerer.$it")) }
             ?: pdfUtils.skrivIkkeUtfylt(pdf)
 

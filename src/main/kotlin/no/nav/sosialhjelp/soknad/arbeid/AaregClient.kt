@@ -35,7 +35,8 @@ class AaregClient(
         request: ArbeidsforholdSokRequest,
     ): List<ArbeidsforholdDto>? =
         withContext(Dispatchers.IO) {
-            webClient.post()
+            webClient
+                .post()
                 .uri("/v2/arbeidstaker/arbeidsforhold")
                 .header(HttpHeaders.AUTHORIZATION, "Bearer ${getTokenX(currentUserContext().userToken)}")
                 .body(BodyInserters.fromValue(request))
@@ -47,7 +48,8 @@ class AaregClient(
     private suspend fun getTokenX(userToken: String) = texasService.exchangeToken(userToken, TOKENX, target = aaregAudience)
 
     private val webClient: WebClient =
-        webClientBuilder.configureWebClientBuilder(createNavFssServiceHttpClient())
+        webClientBuilder
+            .configureWebClientBuilder(createNavFssServiceHttpClient())
             .baseUrl(aaregUrl)
             .codecs { it.defaultCodecs().jacksonJsonDecoder(JacksonJsonDecoder(soknadJacksonMapper)) }
             .build()

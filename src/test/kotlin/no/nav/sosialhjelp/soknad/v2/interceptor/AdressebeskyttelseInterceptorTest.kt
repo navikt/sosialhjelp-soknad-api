@@ -103,7 +103,8 @@ class AdressebeskyttelseInterceptorTest {
                     ),
             )
         every { texasClient.validateToken(any(), any()) } returns
-            TokenResponse.ValidationResponse(true)
+            TokenResponse
+                .ValidationResponse(true)
                 .apply {
                     claims.putAll(
                         mapOf(
@@ -123,13 +124,15 @@ class AdressebeskyttelseInterceptorTest {
 
     @Test
     fun `Kall til Session skal kaste exception ved adressebeskyttelse`() {
-        webClient.doGetFullReponse(
-            uri = "/informasjon/session",
-            token = token,
-        )
-            .expectStatus().isForbidden
+        webClient
+            .doGetFullReponse(
+                uri = "/informasjon/session",
+                token = token,
+            ).expectStatus()
+            .isForbidden
             .expectBody<SoknadApiError>()
-            .returnResult().responseBody
+            .returnResult()
+            .responseBody
             .also { assertThat(it?.error).isEqualTo(SoknadApiErrorType.NoAccess) }
 
         verify(exactly = 0) { personService.onSendSoknadHasAdressebeskyttelse(any()) }
@@ -140,13 +143,15 @@ class AdressebeskyttelseInterceptorTest {
     fun `Kall til et annet endepunkt med adressebeskyttelse skal returnere FORBIDDEN`() {
         coEvery { hentPersonClient.hentAdressebeskyttelse() } returns createAdressebeskyttelseDto(STRENGT_FORTROLIG)
 
-        webClient.doPostFullResponse(
-            uri = "/soknad/create",
-            token = token,
-        )
-            .expectStatus().isForbidden
+        webClient
+            .doPostFullResponse(
+                uri = "/soknad/create",
+                token = token,
+            ).expectStatus()
+            .isForbidden
             .expectBody<SoknadApiError>()
-            .returnResult().responseBody
+            .returnResult()
+            .responseBody
             .also { soknadApiError ->
                 assertThat(soknadApiError?.error).isEqualTo(SoknadApiErrorType.NoAccess)
             }
@@ -159,13 +164,15 @@ class AdressebeskyttelseInterceptorTest {
     fun `Send soknad skal ikke hente fra cache`() {
         val uuid = UUID.randomUUID()
 
-        webClient.doPostFullResponse(
-            uri = "/soknad/$uuid/send",
-            token = token,
-        )
-            .expectStatus().isForbidden
+        webClient
+            .doPostFullResponse(
+                uri = "/soknad/$uuid/send",
+                token = token,
+            ).expectStatus()
+            .isForbidden
             .expectBody<SoknadApiError>()
-            .returnResult().responseBody
+            .returnResult()
+            .responseBody
             .also { soknadApiError ->
                 assertThat(soknadApiError?.error).isEqualTo(SoknadApiErrorType.NoAccess)
             }
@@ -189,13 +196,15 @@ class AdressebeskyttelseInterceptorTest {
 
         soknadService.findOpenSoknadIds(metadata.eierPersonId).also { assertThat(it).hasSize(1) }
 
-        webClient.doGetFullReponse(
-            uri = "/informasjon/session",
-            token = token,
-        )
-            .expectStatus().isForbidden
+        webClient
+            .doGetFullReponse(
+                uri = "/informasjon/session",
+                token = token,
+            ).expectStatus()
+            .isForbidden
             .expectBody<SoknadApiError>()
-            .returnResult().responseBody
+            .returnResult()
+            .responseBody
             .also { assertThat(it?.error).isEqualTo(SoknadApiErrorType.NoAccess) }
 
         soknadService.findOpenSoknadIds(metadata.eierPersonId).also { assertThat(it).isEmpty() }
@@ -208,8 +217,7 @@ class AdressebeskyttelseInterceptorTest {
     }
 }
 
-private fun createAdressebeskyttelseDto(gradering: Gradering = UGRADERT): PersonAdressebeskyttelseDto =
-    PersonAdressebeskyttelseDto(listOf(AdressebeskyttelseDto(gradering)))
+private fun createAdressebeskyttelseDto(gradering: Gradering = UGRADERT): PersonAdressebeskyttelseDto = PersonAdressebeskyttelseDto(listOf(AdressebeskyttelseDto(gradering)))
 
 private fun WebTestClient.doGetFullReponse(
     uri: String,
@@ -224,11 +232,10 @@ private fun WebTestClient.doGetFullReponse(
 private fun WebTestClient.doPostFullResponse(
     uri: String,
     token: SignedJWT,
-): WebTestClient.ResponseSpec {
-    return post()
+): WebTestClient.ResponseSpec =
+    post()
         .uri(uri)
         .header("Authorization", "Bearer ${token.serialize()}")
         .contentType(MediaType.APPLICATION_JSON)
         .accept(MediaType.APPLICATION_JSON)
         .exchange()
-}

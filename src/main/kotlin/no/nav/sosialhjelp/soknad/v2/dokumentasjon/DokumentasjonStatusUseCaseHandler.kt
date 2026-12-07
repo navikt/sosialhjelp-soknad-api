@@ -11,8 +11,7 @@ class DokumentasjonStatusUseCaseHandler(
     private val dokumentasjonService: DokumentasjonService,
     private val uploadClient: UploadClient,
 ) {
-    fun findForventetDokumentasjon(soknadId: UUID): List<Dokumentasjon> =
-        dokumentasjonService.findDokumentasjonForSoknad(soknadId)
+    fun findForventetDokumentasjon(soknadId: UUID): List<Dokumentasjon> = dokumentasjonService.findDokumentasjonForSoknad(soknadId)
 
     fun updateDokumentasjonStatus(
         soknadId: UUID,
@@ -31,17 +30,17 @@ class DokumentasjonStatusUseCaseHandler(
     }
 
     private fun handleHasLevert(dokumentasjon: Dokumentasjon) {
-        dokumentasjon.copy(status = LEVERT_TIDLIGERE)
+        dokumentasjon
+            .copy(status = LEVERT_TIDLIGERE)
             .also { dokumentasjonService.updateDokumentasjon(it) }
 
         uploadClient.delete(dokumentasjon.type, dokumentasjon.soknadId)
     }
 }
 
-private fun Dokumentasjon.doesntNeedUpdate(hasLevert: Boolean): Boolean {
-    return when {
+private fun Dokumentasjon.doesntNeedUpdate(hasLevert: Boolean): Boolean =
+    when {
         status == LEVERT_TIDLIGERE && hasLevert -> true
         status != LEVERT_TIDLIGERE && !hasLevert -> true
         else -> false
     }
-}

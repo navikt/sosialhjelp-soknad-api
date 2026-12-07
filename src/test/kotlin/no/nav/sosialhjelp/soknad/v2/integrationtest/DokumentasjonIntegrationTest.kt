@@ -47,9 +47,11 @@ class DokumentasjonIntegrationTest : AbstractIntegrationTest() {
         every { mellomlagringClient.hentDokument(any(), any()) } returns pdfFil.readBytes()
 
         doGetFullResponse(uri = getUrl(soknad.id, filId))
-            .expectHeader().valueMatches(HttpHeaders.CONTENT_DISPOSITION, ".*filename=\"${pdfFil.name}\".*")
+            .expectHeader()
+            .valueMatches(HttpHeaders.CONTENT_DISPOSITION, ".*filename=\"${pdfFil.name}\".*")
             .expectBody(ByteArray::class.java)
-            .returnResult().responseBody
+            .returnResult()
+            .responseBody
             .also { bytes -> assertThat(bytes).isEqualTo(pdfFil.readBytes()) }
     }
 
@@ -59,7 +61,8 @@ class DokumentasjonIntegrationTest : AbstractIntegrationTest() {
             MellomlagringDto(soknad.id.toString(), emptyList())
 
         doGetFullResponse(uri = getUrl(soknad.id, UUID.randomUUID()))
-            .expectStatus().isNotFound
+            .expectStatus()
+            .isNotFound
     }
 
     private val pdfFil = ExampleFileRepository.PDF_FILE

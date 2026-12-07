@@ -17,20 +17,36 @@ open class SosialhjelpSoknadApiException : RuntimeException {
     }
 }
 
-class IkkeFunnetException(melding: String?, e: Exception? = null) :
-    SosialhjelpSoknadApiException(melding, e)
+class IkkeFunnetException(
+    melding: String?,
+    e: Exception? = null,
+) : SosialhjelpSoknadApiException(melding, e)
 
-class SamtidigOppdateringException(message: String?) : RuntimeException(message)
+class SamtidigOppdateringException(
+    message: String?,
+) : RuntimeException(message)
 
-class SendingTilKommuneErIkkeAktivertException(message: String?) : SosialhjelpSoknadApiException(message)
+class SendingTilKommuneErIkkeAktivertException(
+    message: String?,
+) : SosialhjelpSoknadApiException(message)
 
-class SendingTilKommuneErMidlertidigUtilgjengeligException(message: String?) : SosialhjelpSoknadApiException(message), HandledException
+class SendingTilKommuneErMidlertidigUtilgjengeligException(
+    message: String?,
+) : SosialhjelpSoknadApiException(message),
+    HandledException
 
-class SendingTilKommuneUtilgjengeligException(message: String?) : SosialhjelpSoknadApiException(message), HandledException
+class SendingTilKommuneUtilgjengeligException(
+    message: String?,
+) : SosialhjelpSoknadApiException(message),
+    HandledException
 
-class SoknadenHarNedetidException(message: String?) : SosialhjelpSoknadApiException(message)
+class SoknadenHarNedetidException(
+    message: String?,
+) : SosialhjelpSoknadApiException(message)
 
-class SoknadFinnesIkkeException(val soknadId: UUID) : SosialhjelpSoknadApiException(null)
+class SoknadFinnesIkkeException(
+    val soknadId: UUID,
+) : SosialhjelpSoknadApiException(null)
 
 class AuthorizationException(
     message: String?,
@@ -42,7 +58,10 @@ class SoknadAlleredeSendtException(
     message: String?,
 ) : SosialhjelpSoknadApiException(message)
 
-class BrokenSoknadException(message: String?) : SosialhjelpSoknadApiException(message), HandledException
+class BrokenSoknadException(
+    message: String?,
+) : SosialhjelpSoknadApiException(message),
+    HandledException
 
 open class SoknadLifecycleException(
     message: String?,

@@ -39,7 +39,9 @@ interface BosituasjonService {
 class LivssituasjonServiceImpl(
     private val repository: LivssituasjonRepository,
     private val dokumentasjonService: DokumentasjonService,
-) : BosituasjonService, UtdanningService, ArbeidService {
+) : BosituasjonService,
+    UtdanningService,
+    ArbeidService {
     override fun findBosituasjon(soknadId: UUID) = repository.findByIdOrNull(soknadId)?.bosituasjon
 
     override fun updateBosituasjon(
@@ -58,8 +60,7 @@ class LivssituasjonServiceImpl(
                     oldBotype = livssituasjon.bosituasjon?.botype,
                     newBotype = botype,
                 )
-            }
-            .bosituasjon!!
+            }.bosituasjon!!
     }
 
     private fun handleDokumentasjonskrav(
@@ -84,24 +85,22 @@ class LivssituasjonServiceImpl(
         soknadId: UUID,
         erStudent: Boolean,
         studentgrad: Studentgrad?,
-    ): Utdanning {
-        return findOrCreate(soknadId)
+    ): Utdanning =
+        findOrCreate(soknadId)
             .run { copy(utdanning = Utdanning(erStudent = erStudent, studentgrad = studentgrad)) }
             .also { repository.save(it) }
             .utdanning!!
-    }
 
     override fun findArbeid(soknadId: UUID) = repository.findByIdOrNull(soknadId)?.arbeid
 
     override fun updateKommentarTilArbeid(
         soknadId: UUID,
         kommentarTilArbeidsforhold: String?,
-    ): Arbeid {
-        return findOrCreate(soknadId)
+    ): Arbeid =
+        findOrCreate(soknadId)
             .run { copy(arbeid = arbeid.copy(kommentar = kommentarTilArbeidsforhold)) }
             .let { repository.save(it) }
             .arbeid
-    }
 
     private fun findOrCreate(soknadId: UUID) =
         repository.findByIdOrNull(soknadId)
@@ -110,10 +109,9 @@ class LivssituasjonServiceImpl(
 
 private fun Botype?.hasDokumentasjon() = this == Botype.LEIER || this == Botype.KOMMUNAL
 
-private fun Botype?.toUgiftType(): AnnenDokumentasjonType {
-    return when (this) {
+private fun Botype?.toUgiftType(): AnnenDokumentasjonType =
+    when (this) {
         Botype.LEIER -> AnnenDokumentasjonType.HUSLEIEKONTRAKT
         Botype.KOMMUNAL -> AnnenDokumentasjonType.HUSLEIEKONTRAKT_KOMMUNAL
         else -> error("Botype $this har ingen tilsvarende UtgiftType")
     }
-}

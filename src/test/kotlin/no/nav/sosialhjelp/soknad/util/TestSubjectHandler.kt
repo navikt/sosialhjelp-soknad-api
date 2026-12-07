@@ -27,32 +27,29 @@ object TestSubjectHandler : SubjectHandler {
         createSecurityContext(createAuthentication(user))
     }
 
-    private fun createPrincipal(username: String): DefaultOAuth2AuthenticatedPrincipal {
-        return DefaultOAuth2AuthenticatedPrincipal(
+    private fun createPrincipal(username: String): DefaultOAuth2AuthenticatedPrincipal =
+        DefaultOAuth2AuthenticatedPrincipal(
             mapOf<String, Any>("sub" to username),
             emptyList(),
         )
-    }
 
-    private fun createToken(tokenValue: String): OAuth2AccessToken {
-        return OAuth2AccessToken(
+    private fun createToken(tokenValue: String): OAuth2AccessToken =
+        OAuth2AccessToken(
             OAuth2AccessToken.TokenType.BEARER,
             tokenValue,
             null,
             null,
         )
-    }
 
     private fun createAuthentication(
         principal: DefaultOAuth2AuthenticatedPrincipal = this.user,
         token: OAuth2AccessToken = this.token,
-    ): BearerTokenAuthentication {
-        return BearerTokenAuthentication(
+    ): BearerTokenAuthentication =
+        BearerTokenAuthentication(
             principal,
             token,
             principal.authorities,
         )
-    }
 
     private fun createSecurityContext(authentication: BearerTokenAuthentication = createAuthentication()) {
         val context = SecurityContextHolder.createEmptyContext()

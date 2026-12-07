@@ -35,16 +35,15 @@ class ForventetDokumentasjonIntegrationTest : AbstractIntegrationTest() {
         doGet(
             uri = getUrl(soknadId),
             responseBodyClass = ForventetDokumentasjonDto::class.java,
-        )
-            .also { dto ->
-                assertThat(dto.dokumentasjon)
-                    .hasSize(3)
-                    .allMatch {
-                        it.type.opplysningType == InntektType.JOBB ||
-                            it.type.opplysningType == UtgiftType.UTGIFTER_BOLIGLAN ||
-                            it.type.opplysningType == FormueType.FORMUE_BRUKSKONTO
-                    }
-            }
+        ).also { dto ->
+            assertThat(dto.dokumentasjon)
+                .hasSize(3)
+                .allMatch {
+                    it.type.opplysningType == InntektType.JOBB ||
+                        it.type.opplysningType == UtgiftType.UTGIFTER_BOLIGLAN ||
+                        it.type.opplysningType == FormueType.FORMUE_BRUKSKONTO
+                }
+        }
     }
 
     @Test
@@ -64,14 +63,14 @@ class ForventetDokumentasjonIntegrationTest : AbstractIntegrationTest() {
             uri = getUrl(soknadId),
             requestBody = DokumentasjonInput(DokumentasjonType.JOBB, true),
             responseBodyClass = ForventetDokumentasjonDto::class.java,
-        )
-            .also { dto ->
-                assertThat(dto.dokumentasjon)
-                    .hasSize(1)
-                    .allMatch { it.dokumentasjonStatus == LEVERT_TIDLIGERE }
-            }
+        ).also { dto ->
+            assertThat(dto.dokumentasjon)
+                .hasSize(1)
+                .allMatch { it.dokumentasjonStatus == LEVERT_TIDLIGERE }
+        }
 
-        dokumentasjonService.findDokumentasjonByType(soknadId, InntektType.JOBB)
+        dokumentasjonService
+            .findDokumentasjonByType(soknadId, InntektType.JOBB)
             .also {
                 assertThat(it).isNotNull()
                 assertThat(it!!.status).isEqualTo(LEVERT_TIDLIGERE)

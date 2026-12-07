@@ -16,14 +16,13 @@ class ArbeidController(
     @GetMapping
     fun getArbeid(
         @PathVariable("soknadId") soknadId: UUID,
-    ): ArbeidDto {
-        return arbeidService.findArbeid(soknadId)?.let {
+    ): ArbeidDto =
+        arbeidService.findArbeid(soknadId)?.let {
             ArbeidDto(
                 arbeidsforholdList = it.arbeidsforhold.map { list -> list.toArbeidsforholdDto() },
                 kommentar = it.kommentar,
             )
         } ?: ArbeidDto()
-    }
 
     @PutMapping
     fun updateKommentarArbeidsforhold(
@@ -33,7 +32,8 @@ class ArbeidController(
         require((input.kommentarTilArbeidsforhold?.length ?: 0) <= 500) {
             "Kommentar til arbeidsforhold må være mindre enn 500 tegn"
         }
-        return arbeidService.updateKommentarTilArbeid(soknadId, input.kommentarTilArbeidsforhold)
+        return arbeidService
+            .updateKommentarTilArbeid(soknadId, input.kommentarTilArbeidsforhold)
             .let {
                 ArbeidDto(
                     arbeidsforholdList = it.arbeidsforhold.map { list -> list.toArbeidsforholdDto() },
@@ -61,8 +61,8 @@ data class ArbeidsforholdDto(
     val harFastStilling: Boolean? = null,
 )
 
-private fun Arbeidsforhold.toArbeidsforholdDto(): ArbeidsforholdDto {
-    return ArbeidsforholdDto(
+private fun Arbeidsforhold.toArbeidsforholdDto(): ArbeidsforholdDto =
+    ArbeidsforholdDto(
         arbeidsgivernavn = arbeidsgivernavn,
         orgnummer = orgnummer,
         start = start?.toIsoString(),
@@ -70,4 +70,3 @@ private fun Arbeidsforhold.toArbeidsforholdDto(): ArbeidsforholdDto {
         fastStillingsprosent = fastStillingsprosent?.toInt(),
         harFastStilling = harFastStilling,
     )
-}

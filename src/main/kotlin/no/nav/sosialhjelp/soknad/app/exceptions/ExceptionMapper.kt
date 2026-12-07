@@ -50,6 +50,7 @@ class ExceptionMapper(
                     SoknadApiError(SoknadApiErrorType.InnsendingUtilgjengelig, e),
                 )
             }
+
             is SendingTilKommuneErMidlertidigUtilgjengeligException -> {
                 log.error(e.message, e)
                 buildError(
@@ -57,50 +58,62 @@ class ExceptionMapper(
                     SoknadApiError(SoknadApiErrorType.InnsendingMidlertidigUtilgjengelig),
                 )
             }
+
             is SendingTilKommuneErIkkeAktivertException -> {
                 log.error(e.message, e)
                 buildError(HttpStatus.SERVICE_UNAVAILABLE, SoknadApiError(SoknadApiErrorType.InnsendingIkkeAktivert))
             }
+
             is SendingTilKommuneUtilgjengeligException -> {
                 log.error(e.message, e)
                 buildError(HttpStatus.SERVICE_UNAVAILABLE, SoknadApiError(SoknadApiErrorType.InnsendingUtilgjengelig))
             }
+
             is SoknadenHarNedetidException -> {
                 log.warn(e.message, e)
                 buildError(HttpStatus.SERVICE_UNAVAILABLE, SoknadApiError(SoknadApiErrorType.PlanlagtNedetid))
             }
+
             is PdfGenereringException -> {
                 log.error(e.message, e)
                 buildError(HttpStatus.SERVICE_UNAVAILABLE, SoknadApiError(SoknadApiErrorType.PdfGenereringFeilet))
             }
+
             is PdlApiException -> {
                 log.error("Kall til PDL feilet", e)
                 buildError(HttpStatus.SERVICE_UNAVAILABLE, SoknadApiError(SoknadApiErrorType.PdlKallFeilet))
             }
+
             is OkonomiElementFinnesIkkeException -> {
                 log.error("Feil ved oppdatering av okonomi-element: ${e.message}", e)
                 buildError(HttpStatus.NOT_FOUND, SoknadApiError(SoknadApiErrorType.NotFound, e))
             }
+
             is UpdateBostotteException -> {
                 log.error("Feil ved oppdatering av Bostotte", e)
                 buildError(HttpStatus.BAD_REQUEST, SoknadApiError(SoknadApiErrorType.UgyldigInput, e))
             }
+
             is AntallSoknaderSendtException -> {
                 log.error(e.message, e)
                 buildError(HttpStatus.TOO_MANY_REQUESTS, SoknadApiError(SoknadApiErrorType.AntallSoknaderSendt, e))
             }
+
             is UgyldigTelefonnummerException -> {
                 log.error(e.message, e)
                 buildError(HttpStatus.BAD_REQUEST, SoknadApiError(SoknadApiErrorType.UgyldigInput, e))
             }
+
             is BrokenSoknadException -> {
                 log.error("Innsending feiler fordi søknaden er i en ugyldig tilstand", e)
                 buildError(HttpStatus.BAD_REQUEST, SoknadApiError(SoknadApiErrorType.BrokenSoknad))
             }
+
             is MottakPabegyntException -> {
                 log.error("Innsending feiler fordi mottak allerede er påbegynt hos FIKS", e)
                 buildError(HttpStatus.BAD_REQUEST, SoknadApiError(SoknadApiErrorType.MottakPabegynt, e))
             }
+
             else -> {
                 log.error("REST-kall feilet", e)
                 buildError(HttpStatus.INTERNAL_SERVER_ERROR, SoknadApiError(SoknadApiErrorType.GeneralError, e))
@@ -189,5 +202,4 @@ private fun <T : Any> buildError(
         .contentType(MediaType.APPLICATION_JSON)
         .body(body)
 
-private fun LocalDateTime.toDateString(): String =
-    toLocalDate().format(DateTimeFormatter.ofPattern("dd.MM.yyyy"))
+private fun LocalDateTime.toDateString(): String = toLocalDate().format(DateTimeFormatter.ofPattern("dd.MM.yyyy"))

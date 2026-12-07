@@ -59,9 +59,7 @@ object FiksUtils {
         return true
     }
 
-    fun stripVekkFnutter(tekstMedFnutt: String): String {
-        return tekstMedFnutt.replace("\"", "")
-    }
+    fun stripVekkFnutter(tekstMedFnutt: String): String = tekstMedFnutt.replace("\"", "")
 
     fun createHttpEntity(
         body: Any,
@@ -86,14 +84,14 @@ object FiksUtils {
     private val TWO_MINUTES = Duration.ofSeconds(120)
 
     private fun createFiksHttpClient(readTimeout: Duration): HttpClient =
-        HttpClient.create(fiksServiceConnectionProvider)
+        HttpClient
+            .create(fiksServiceConnectionProvider)
             .option(ChannelOption.CONNECT_TIMEOUT_MILLIS, ONE_MINUTE.toMillis().toInt())
             .doOnConnected {
                 it
                     .addHandlerLast(ReadTimeoutHandler(readTimeout.toMillis(), TimeUnit.MILLISECONDS))
                     .addHandlerLast(WriteTimeoutHandler(ONE_MINUTE.toSeconds().toInt()))
-            }
-            .responseTimeout(TWO_MINUTES)
+            }.responseTimeout(TWO_MINUTES)
 
     fun createFiksWebClient(
         webClientBuilder: WebClient.Builder,
@@ -103,13 +101,11 @@ object FiksUtils {
     ) = webClientBuilder
         .clientConnector(
             ReactorClientHttpConnector(createFiksHttpClient(readTimeout)),
-        )
-        .codecs {
+        ).codecs {
             it.defaultCodecs().maxInMemorySize(16 * 1024 * 1024)
             it.defaultCodecs().jacksonJsonEncoder(JacksonJsonEncoder(sosialhjelpJsonMapper))
             it.defaultCodecs().jacksonJsonDecoder(JacksonJsonDecoder(sosialhjelpJsonMapper))
-        }
-        .defaultHeader(Constants.HEADER_INTEGRASJON_ID, integrasjonsidFiks)
+        }.defaultHeader(Constants.HEADER_INTEGRASJON_ID, integrasjonsidFiks)
         .defaultHeader(Constants.HEADER_INTEGRASJON_PASSORD, integrasjonpassordFiks)
         .filter(MdcExchangeFilter)
         .build()

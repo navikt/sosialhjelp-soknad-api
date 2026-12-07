@@ -109,7 +109,8 @@ class DefaultSubjectHandlerTest {
     }
 
     private fun jwt(issuer: String): Jwt =
-        Jwt.withTokenValue(TEST_TOKEN)
+        Jwt
+            .withTokenValue(TEST_TOKEN)
             .header("alg", "RS256")
             .claim("iss", issuer)
             .claim("pid", "test-person")

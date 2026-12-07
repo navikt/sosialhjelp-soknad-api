@@ -11,5 +11,4 @@ class UserContextElement(
     companion object Key : CoroutineContext.Key<UserContextElement>
 }
 
-suspend fun currentUserContext(): UserContextElement =
-    currentCoroutineContext()[UserContextElement] ?: error("Fant ikke userContext")
+suspend fun currentUserContext(): UserContextElement = currentCoroutineContext()[UserContextElement] ?: error("Fant ikke userContext")

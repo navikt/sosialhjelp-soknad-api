@@ -21,19 +21,18 @@ class TexasClient(
     fun getToken(
         identityProvider: String,
         target: String,
-    ): TokenResponse {
-        return doFetchToken<TokenResponse.Success>(
+    ): TokenResponse =
+        doFetchToken<TokenResponse.Success>(
             params = TokenRequestBody.GetRequest(identityProvider, target),
             endpoint = tokenEndpoint,
         )
-    }
 
     fun exchangeToken(
         identityProvider: String,
         target: String,
         userToken: String,
-    ): TokenResponse {
-        return doFetchToken<TokenResponse.Success>(
+    ): TokenResponse =
+        doFetchToken<TokenResponse.Success>(
             params =
                 TokenRequestBody.ExchangeRequest(
                     identityProvider = identityProvider,
@@ -42,17 +41,15 @@ class TexasClient(
                 ),
             endpoint = tokenExchangeEndpoint,
         )
-    }
 
     fun validateToken(
         identityProvider: String,
         token: String,
-    ): TokenResponse {
-        return doFetchToken<TokenResponse.ValidationResponse>(
+    ): TokenResponse =
+        doFetchToken<TokenResponse.ValidationResponse>(
             params = TokenRequestBody.ValidateRequest(identityProvider, token),
             endpoint = introspectionEndpoint,
         )
-    }
 
     private inline fun <reified T : TokenResponse> doFetchToken(
         params: TokenRequestBody,

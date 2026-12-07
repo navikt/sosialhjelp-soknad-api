@@ -18,15 +18,14 @@ class MineSakerMetadataRessurs(
      * På sikt vil vi hente denne informasjonen fra Fiks (endepunkt vil da høre mer hjemme i innsyn-api)
      */
     @GetMapping(INNSENDTE_PATH)
-    fun hentInnsendteSoknaderForBruker(): List<InnsendtSoknadDto> {
-        return mineSakerService.hentInnsendteSoknader().map {
+    fun hentInnsendteSoknaderForBruker(): List<InnsendtSoknadDto> =
+        mineSakerService.hentInnsendteSoknader().map {
             InnsendtSoknadDto(
                 navn = TEMA_NAVN,
                 kode = TEMA_KODE_KOM,
                 sistEndret = it.tidspunkt.sendtInn?.toString() ?: "",
             )
         }
-    }
 
     @GetMapping("/ping")
     fun ping(): String {
@@ -35,8 +34,9 @@ class MineSakerMetadataRessurs(
     }
 
     @GetMapping("/antallSisteDogn")
-    fun hentAntallInnsendteSoknader(): AntallInnsendteSoknaderDto {
-        return mineSakerService.hentInnsendteSoknaderSisteDogn()
+    fun hentAntallInnsendteSoknader(): AntallInnsendteSoknaderDto =
+        mineSakerService
+            .hentInnsendteSoknaderSisteDogn()
             .let { (antall, innsendingTillattFra) ->
                 AntallInnsendteSoknaderDto(
                     antall = antall,
@@ -44,7 +44,6 @@ class MineSakerMetadataRessurs(
                     maxAntall = MineSakerService.MAX_ANTALL_SOKNADER,
                 )
             }
-    }
 
     companion object {
         private val log = LoggerFactory.getLogger(MineSakerMetadataRessurs::class.java)

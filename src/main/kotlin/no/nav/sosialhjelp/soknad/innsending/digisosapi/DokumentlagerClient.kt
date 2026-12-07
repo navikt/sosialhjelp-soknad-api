@@ -33,7 +33,8 @@ class DokumentlagerClient(
     private var cachedPublicKey: X509Certificate? = null
 
     private val fiksWebClient =
-        webClientBuilder.configureWebClientBuilder(createFiksHttpClient())
+        webClientBuilder
+            .configureWebClientBuilder(createFiksHttpClient())
             .baseUrl(digisosApiEndpoint)
             .codecs { it.defaultCodecs().maxInMemorySize(16 * 1024 * 1024) }
             .build()
@@ -42,7 +43,8 @@ class DokumentlagerClient(
         cachedPublicKey?.let { return it }
 
         val publicKey =
-            fiksWebClient.get()
+            fiksWebClient
+                .get()
                 .uri("/digisos/api/v1/dokumentlager-public-key")
                 .header(ACCEPT, MediaType.ALL_VALUE)
                 .header(HEADER_INTEGRASJON_ID, integrasjonsidFiks)
@@ -53,8 +55,7 @@ class DokumentlagerClient(
                 .onErrorMap(WebClientResponseException::class.java) { e ->
                     log.warn("Fiks - getDokumentlagerPublicKey feilet - ${e.statusCode} ${e.statusText}", e)
                     TjenesteUtilgjengeligException("Noe feilet ved henting av dokumentlager publickey fra Fiks - ${e.message}", e)
-                }
-                .block()
+                }.block()
 
         log.info("Hentet public key for dokumentlager")
 
@@ -67,8 +68,7 @@ class DokumentlagerClient(
         }
     }
 
-    private fun getMaskinportenToken(): String =
-        texasService.getToken(IdentityProvider.M2M, "ks:fiks")
+    private fun getMaskinportenToken(): String = texasService.getToken(IdentityProvider.M2M, "ks:fiks")
 
     companion object {
         private val log by logger()

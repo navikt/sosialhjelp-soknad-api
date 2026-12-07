@@ -9,13 +9,9 @@ import org.springframework.web.reactive.function.client.WebClient
 class LeaderElectionConfig {
     @Profile("leader-election")
     @Bean
-    fun leaderElection(webClientBuilder: WebClient.Builder): LeaderElection {
-        return LeaderElectionImpl(webClientBuilder)
-    }
+    fun leaderElection(webClientBuilder: WebClient.Builder): LeaderElection = LeaderElectionImpl(webClientBuilder)
 
     @Profile("!leader-election")
     @Bean
-    fun noLeaderElection(): LeaderElection {
-        return NoLeaderElection()
-    }
+    fun noLeaderElection(): LeaderElection = NoLeaderElection()
 }

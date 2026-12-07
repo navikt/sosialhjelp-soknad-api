@@ -93,10 +93,12 @@ class FamilieIntegrationTest : AbstractIntegrationTest() {
             SivilstandDto::class.java,
         )
 
-        familieRepository.findByIdOrNull(storedSoknad.id)!!
+        familieRepository
+            .findByIdOrNull(storedSoknad.id)!!
             .let {
                 assertThat(it.ansvar.size).isEqualTo(1)
-                it.ansvar.values.firstOrNull()!!
+                it.ansvar.values
+                    .firstOrNull()!!
                     .let { barn ->
                         assertThat(barn.personId).isEqualTo(personIdBarn)
                         assertThat(barn.deltBosted).isTrue()
@@ -131,8 +133,8 @@ class FamilieIntegrationTest : AbstractIntegrationTest() {
             ?: fail("Fant ikke familie")
     }
 
-    private fun opprettFamilieMedBarn(soknadId: UUID): String {
-        return Familie(
+    private fun opprettFamilieMedBarn(soknadId: UUID): String =
+        Familie(
             soknadId = soknadId,
             harForsorgerplikt = true,
             ansvar =
@@ -144,8 +146,10 @@ class FamilieIntegrationTest : AbstractIntegrationTest() {
                             fodselsdato = "010101",
                         ),
                 ),
-        )
-            .also { familieRepository.save(it) }
-            .let { it.ansvar.entries.first().value.personId!! }
-    }
+        ).also { familieRepository.save(it) }
+            .let {
+                it.ansvar.entries
+                    .first()
+                    .value.personId!!
+            }
 }

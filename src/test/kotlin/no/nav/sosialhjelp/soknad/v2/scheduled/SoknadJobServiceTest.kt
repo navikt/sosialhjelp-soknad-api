@@ -36,7 +36,8 @@ class SoknadJobServiceTest : AbstractJobTest() {
                 status = SoknadStatus.OPPRETTET,
             ).also { metadataRepository.save(it) }
 
-        soknadJobService.findSoknadIdsOlderThanWithStatus(nowWithMillis().minusDays(14), SoknadStatus.OPPRETTET)
+        soknadJobService
+            .findSoknadIdsOlderThanWithStatus(nowWithMillis().minusDays(14), SoknadStatus.OPPRETTET)
             .also { ids ->
                 assertThat(ids)
                     .hasSize(3)

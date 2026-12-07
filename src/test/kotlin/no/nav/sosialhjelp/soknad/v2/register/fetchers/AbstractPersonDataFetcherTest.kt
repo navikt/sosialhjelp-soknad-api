@@ -54,24 +54,23 @@ abstract class AbstractPersonDataFetcherTest : AbstractRegisterDataTest() {
         }
     }
 
-    fun createAnswerForHentPersonUgift(): PersonDto {
-        return defaultResponseFromHentPerson(sivilstandDto = null).also {
+    fun createAnswerForHentPersonUgift(): PersonDto =
+        defaultResponseFromHentPerson(sivilstandDto = null).also {
             coEvery { hentPersonClient.hentPerson(soknad.eierPersonId) } returns it
         }
-    }
 
     fun createAnswerForHentEktefelle(
         fnr: String = ektefelleFnr,
         vegAdresse: VegadresseDto? = vegadresseDto,
-    ): EktefelleDto {
-        return defaultResponseFromHentEktefelle(vegAdresse).also {
+    ): EktefelleDto =
+        defaultResponseFromHentEktefelle(vegAdresse).also {
             coEvery { hentPersonClient.hentEktefelle(fnr) } returns it
         }
-    }
 
     fun createAnswerForHentBarn(): List<BarnDto> {
         var offsetYear = 4
-        return defaultResponseHentPersonWithEktefelleOgBarn().forelderBarnRelasjon!!
+        return defaultResponseHentPersonWithEktefelleOgBarn()
+            .forelderBarnRelasjon!!
             .map {
                 val dto = defaultResponseFromHentBarn(fnr = it.relatertPersonsIdent!!, offsetYear = offsetYear)
                 coEvery { hentPersonClient.hentBarn(it.relatertPersonsIdent) } returns dto

@@ -37,14 +37,12 @@ class SlettSoknaderMottattAvFagsystemJob(
 
     // Kastes det exception her...
     // ... vil det stoppe opp oppdateringen for mange andre objekter også
-    private fun SoknadMetadata.getDigisosId(): UUID? =
-        digisosId.also { if (digisosId == null) logger.error("DigisosId er null for $soknadId") }
+    private fun SoknadMetadata.getDigisosId(): UUID? = digisosId.also { if (digisosId == null) logger.error("DigisosId er null for $soknadId") }
 
-    private fun List<SoknadMetadata>.findSoknadIdsForDigisosIds(digisosIds: List<UUID>): List<UUID> {
-        return this
+    private fun List<SoknadMetadata>.findSoknadIdsForDigisosIds(digisosIds: List<UUID>): List<UUID> =
+        this
             .filter { digisosIds.contains(it.digisosId) }
             .map { it.soknadId }
-    }
 
     private fun handleMottatteIds(mottatteIds: List<UUID>) {
         if (mottatteIds.isNotEmpty()) {

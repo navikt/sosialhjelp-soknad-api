@@ -74,7 +74,8 @@ class OkonomiService(
 
     @Transactional
     fun removeBostotteSaker(soknadId: UUID) {
-        okonomiRepository.findByIdOrNull(soknadId)
+        okonomiRepository
+            .findByIdOrNull(soknadId)
             ?.run { copy(bostotteSaker = emptyList()) }
             ?.also { okonomiRepository.save(it) }
     }
@@ -103,10 +104,12 @@ class OkonomiService(
                 okonomiRepository.deleteFormue(soknadId, opplysning.type)
                 okonomiRepository.addFormue(soknadId, opplysning.type, opplysning.beskrivelse, opplysning.formueDetaljer.toJson())
             }
+
             is Inntekt -> {
                 okonomiRepository.deleteInntekt(soknadId, opplysning.type)
                 okonomiRepository.addInntekt(soknadId, opplysning.type, opplysning.beskrivelse, opplysning.inntektDetaljer.toJson())
             }
+
             is Utgift -> {
                 okonomiRepository.deleteUtgift(soknadId, opplysning.type)
                 okonomiRepository.addUtgift(soknadId, opplysning.type, opplysning.beskrivelse, opplysning.utgiftDetaljer.toJson())
@@ -127,10 +130,12 @@ class OkonomiService(
                         inntekter.find { it.type == opplysning.type } ?: error("Opplysning finnes ikke i inntekter")
                         addElementToOkonomi(soknadId, opplysning)
                     }
+
                     is Utgift -> {
                         utgifter.find { it.type == opplysning.type } ?: error("Opplysning finnes ikke i utgifter")
                         addElementToOkonomi(soknadId, opplysning)
                     }
+
                     is Formue -> {
                         formuer.find { it.type == opplysning.type } ?: error("Opplysning finnes ikke i formuer")
                         addElementToOkonomi(soknadId, opplysning)

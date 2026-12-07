@@ -172,7 +172,9 @@ class BostotteHusbanken {
                 )
         } else {
             felter =
-                opplysninger.bostotte?.saker.orEmpty()
+                opplysninger.bostotte
+                    ?.saker
+                    .orEmpty()
                     .map {
                         val map = LinkedHashMap<String, Svar>()
                         map["inntekt.bostotte.sak.dato"] = createSvar(it.dato, SvarType.DATO)

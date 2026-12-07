@@ -156,8 +156,8 @@ class UtgiftToJsonMapperTest : AbstractOkonomiMapperTest() {
         assertThat(jsonOkonomi.opplysninger.utgift).isEmpty()
     }
 
-    private fun createUtgiftForAnnet(utgiftType: UtgiftType): Set<Utgift> {
-        return setOf(
+    private fun createUtgiftForAnnet(utgiftType: UtgiftType): Set<Utgift> =
+        setOf(
             Utgift(
                 type = utgiftType,
                 utgiftDetaljer =
@@ -169,7 +169,6 @@ class UtgiftToJsonMapperTest : AbstractOkonomiMapperTest() {
                     ),
             ),
         )
-    }
 
     companion object {
         private val belopBeskrivelse1 = Pair(4444.4, "Beskrivelse av første utgift")

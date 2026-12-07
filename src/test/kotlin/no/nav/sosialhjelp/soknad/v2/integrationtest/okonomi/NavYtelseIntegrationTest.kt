@@ -25,11 +25,10 @@ class NavYtelseIntegrationTest : AbstractOkonomiIntegrationTest() {
         doGet(
             uri = getUrl(soknad.id),
             responseBodyClass = NavYtelseDto::class.java,
-        )
-            .also {
-                assertThat(it.utbetalinger.size).isEqualTo(inntekt.inntektDetaljer.detaljer.size)
-                assertThat(it.utbetalinger).allMatch { it.type == InntektType.UTBETALING_NAVYTELSE }
-            }
+        ).also {
+            assertThat(it.utbetalinger.size).isEqualTo(inntekt.inntektDetaljer.detaljer.size)
+            assertThat(it.utbetalinger).allMatch { it.type == InntektType.UTBETALING_NAVYTELSE }
+        }
     }
 
     @Test
@@ -39,8 +38,7 @@ class NavYtelseIntegrationTest : AbstractOkonomiIntegrationTest() {
         doGet(
             uri = getUrl(soknad.id),
             responseBodyClass = NavYtelseDto::class.java,
-        )
-            .also { assertThat(it.fetchUtbetalingerFeilet).isTrue() }
+        ).also { assertThat(it.fetchUtbetalingerFeilet).isTrue() }
     }
 
     @Test
@@ -50,8 +48,7 @@ class NavYtelseIntegrationTest : AbstractOkonomiIntegrationTest() {
         doGet(
             uri = getUrl(soknad.id),
             responseBodyClass = NavYtelseDto::class.java,
-        )
-            .also { assertThat(it.utbetalinger).isEmpty() }
+        ).also { assertThat(it.utbetalinger).isEmpty() }
     }
 
     companion object {
@@ -59,8 +56,8 @@ class NavYtelseIntegrationTest : AbstractOkonomiIntegrationTest() {
     }
 }
 
-private fun createNavYtelse(): Inntekt {
-    return Inntekt(
+private fun createNavYtelse(): Inntekt =
+    Inntekt(
         type = InntektType.UTBETALING_NAVYTELSE,
         inntektDetaljer =
             OkonomiDetaljer(
@@ -85,4 +82,3 @@ private fun createNavYtelse(): Inntekt {
                     ),
             ),
     )
-}

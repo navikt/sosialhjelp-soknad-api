@@ -66,8 +66,7 @@ class LivssituasjonToJsonMapper(
     }
 }
 
-private fun Arbeid.toJsonArbeid(): JsonArbeid =
-    JsonArbeid(arbeidsforhold.map { it.toJsonArbeidsforhold() }, kommentarTilArbeidsforhold = kommentar?.let { JsonKommentarTilArbeidsforhold(JsonKildeBruker.BRUKER, it) })
+private fun Arbeid.toJsonArbeid(): JsonArbeid = JsonArbeid(arbeidsforhold.map { it.toJsonArbeidsforhold() }, kommentarTilArbeidsforhold = kommentar?.let { JsonKommentarTilArbeidsforhold(JsonKildeBruker.BRUKER, it) })
 
 private fun Utdanning.toJsonUtdanning(): JsonUtdanning =
     JsonUtdanning(

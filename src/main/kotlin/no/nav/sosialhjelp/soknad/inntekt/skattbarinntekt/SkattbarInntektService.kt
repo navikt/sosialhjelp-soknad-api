@@ -20,8 +20,14 @@ class SkattbarInntektService(
 
         val skattbarInntekt =
             when (val response = skatteetatenClient.hentSkattbarinntekt()) {
-                is SkattbarInntektResponse.Success -> response.inntekt
-                is SkattbarInntektResponse.Error -> throw SkatteetatenException(response.error, response.cause)
+                is SkattbarInntektResponse.Success -> {
+                    response.inntekt
+                }
+
+                is SkattbarInntektResponse.Error -> {
+                    throw SkatteetatenException(response.error, response.cause)
+                }
+
                 is SkattbarInntektResponse.NotFound -> {
                     logger.info("Fant ingen skattbar inntekt. Melding: ${response.message}")
                     SkattbarInntekt()
@@ -68,8 +74,8 @@ class SkattbarInntektService(
         return bruttoOrgPerMaaned
     }
 
-    private fun filtrerUtbetalingerSlikAtViFaarSisteMaanedFraHverArbeidsgiver(utbetalinger: List<Utbetaling>): List<Utbetaling> {
-        return utbetalinger
+    private fun filtrerUtbetalingerSlikAtViFaarSisteMaanedFraHverArbeidsgiver(utbetalinger: List<Utbetaling>): List<Utbetaling> =
+        utbetalinger
             .groupBy { it.orgnummer }
             .values
             .map {
@@ -78,7 +84,6 @@ class SkattbarInntektService(
                     it,
                 )[nyesteDato] ?: throw SosialhjelpSoknadApiException("Fant ingen utbetalinger for nyeste dato")
             }
-    }
 
     companion object {
         private val logger by logger()

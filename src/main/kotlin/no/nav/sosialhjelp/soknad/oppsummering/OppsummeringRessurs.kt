@@ -9,7 +9,9 @@ import java.util.UUID
 
 @RestController
 @RequestMapping("/soknader/{soknadId}/oppsummering", produces = [MediaType.APPLICATION_JSON_VALUE])
-class OppsummeringRessurs(private val oppsummeringService: OppsummeringService) {
+class OppsummeringRessurs(
+    private val oppsummeringService: OppsummeringService,
+) {
     @GetMapping
     fun getOppsummering(
         @PathVariable("soknadId") soknadId: UUID,

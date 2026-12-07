@@ -33,19 +33,19 @@ class FamilieDataHandler(
         handleForsorgerplikt(soknadId, person.barn)
     }
 
-    private fun Person.checkEktefelle(): Ektefelle? {
-        return when {
+    private fun Person.checkEktefelle(): Ektefelle? =
+        when {
             sivilstatus.isNullOrEmpty() -> null
             Sivilstatus.GIFT.name.lowercase() != sivilstatus -> null
             else -> ektefelle?.toV2Ektefelle()
         }
-    }
 
     private suspend fun handleForsorgerplikt(
         soknadId: UUID,
         barn: List<Barn>,
     ) {
-        barn.isNotEmpty()
+        barn
+            .isNotEmpty()
             .also { forsorgerplikt ->
                 if (barn.isNotEmpty()) logger.info("Oppdaterer informasjon om barn fra PDL")
 
@@ -58,8 +58,8 @@ class FamilieDataHandler(
     }
 }
 
-private fun Barn.toV2Barn(): no.nav.sosialhjelp.soknad.v2.familie.Barn {
-    return no.nav.sosialhjelp.soknad.v2.familie.Barn(
+private fun Barn.toV2Barn(): no.nav.sosialhjelp.soknad.v2.familie.Barn =
+    no.nav.sosialhjelp.soknad.v2.familie.Barn(
         personId = fnr,
         navn =
             Navn(
@@ -70,15 +70,13 @@ private fun Barn.toV2Barn(): no.nav.sosialhjelp.soknad.v2.familie.Barn {
         fodselsdato = fodselsdato?.toString(),
         folkeregistrertSammen = folkeregistrertSammen,
     )
-}
 
-private fun Person.toSivilstatus(): Sivilstatus {
-    return Sivilstatus.entries.firstOrNull { it.name == sivilstatus?.uppercase() }
+private fun Person.toSivilstatus(): Sivilstatus =
+    Sivilstatus.entries.firstOrNull { it.name == sivilstatus?.uppercase() }
         ?: Sivilstatus.TOM
-}
 
-private fun V2Ektefelle.toV2Ektefelle(): Ektefelle {
-    return if (ikkeTilgangTilEktefelle) {
+private fun V2Ektefelle.toV2Ektefelle(): Ektefelle =
+    if (ikkeTilgangTilEktefelle) {
         toSkjermetEktefelle()
     } else {
         Ektefelle(
@@ -95,14 +93,12 @@ private fun V2Ektefelle.toV2Ektefelle(): Ektefelle {
             kildeErSystem = true,
         )
     }
-}
 
-private fun toSkjermetEktefelle(): Ektefelle {
-    return Ektefelle(
+private fun toSkjermetEktefelle(): Ektefelle =
+    Ektefelle(
         navn = Navn("", "", ""),
         fodselsdato = null,
         personId = null,
         harDiskresjonskode = true,
         kildeErSystem = true,
     )
-}

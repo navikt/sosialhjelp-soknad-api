@@ -17,8 +17,7 @@ class UtbetalingerFraNavService(
     private val navUtbetalingerClient: UtbetalingerFraNavClient,
     private val orgService: OrganisasjonService,
 ) {
-    suspend fun getUtbetalingerSiste40Dager(): List<UtbetalingMedKomponent>? =
-        navUtbetalingerClient.getUtbetalingerSiste40Dager()?.toUtbetalingMedKomponent(orgNavn)
+    suspend fun getUtbetalingerSiste40Dager(): List<UtbetalingMedKomponent>? = navUtbetalingerClient.getUtbetalingerSiste40Dager()?.toUtbetalingMedKomponent(orgNavn)
 
     private fun UtbetalDataDto.toUtbetalingMedKomponent(orgNavn: String): List<UtbetalingMedKomponent>? {
         if (feilet || utbetalinger == null) return null
@@ -43,24 +42,23 @@ class UtbetalingerFraNavService(
 private fun Ytelse.toUtbetalingMedKomponent(
     utbetalingsdato: LocalDate?,
     orgNavn: String,
-) =
-    UtbetalingMedKomponent(
-        tittel = ytelsestype ?: "",
-        utbetaling =
-            Utbetaling(
-                belop = ytelseNettobeloep.toDouble(),
-                brutto = ytelseskomponentersum.toDouble(),
-                netto = ytelseNettobeloep.toDouble(),
-                skattetrekk = skattsum.toDouble(),
-                andreTrekk = trekksum.toDouble(),
-                utbetalingsdato = utbetalingsdato,
-                periodeFom = ytelsesperiode.fom,
-                periodeTom = ytelsesperiode.tom,
-                tittel = ytelsestype ?: "",
-                organisasjon = Organisasjon(orgNavn, ORGNR_NAV),
-            ),
-        komponenter = ytelseskomponentListe?.map { it.toKomponent() } ?: emptyList(),
-    )
+) = UtbetalingMedKomponent(
+    tittel = ytelsestype ?: "",
+    utbetaling =
+        Utbetaling(
+            belop = ytelseNettobeloep.toDouble(),
+            brutto = ytelseskomponentersum.toDouble(),
+            netto = ytelseNettobeloep.toDouble(),
+            skattetrekk = skattsum.toDouble(),
+            andreTrekk = trekksum.toDouble(),
+            utbetalingsdato = utbetalingsdato,
+            periodeFom = ytelsesperiode.fom,
+            periodeTom = ytelsesperiode.tom,
+            tittel = ytelsestype ?: "",
+            organisasjon = Organisasjon(orgNavn, ORGNR_NAV),
+        ),
+    komponenter = ytelseskomponentListe?.map { it.toKomponent() } ?: emptyList(),
+)
 
 private fun Ytelseskomponent.toKomponent() =
     Komponent(
@@ -73,10 +71,9 @@ private fun Ytelseskomponent.toKomponent() =
 
 private fun LocalDate.utbetaltSiste40Dager() = isAfter(LocalDate.now().minusDays(40))
 
-private fun Ytelse.isUtbetaltBruker(utbetaltTil: String?): Boolean {
-    return if (rettighetshaver.navn == null || utbetaltTil == null) {
+private fun Ytelse.isUtbetaltBruker(utbetaltTil: String?): Boolean =
+    if (rettighetshaver.navn == null || utbetaltTil == null) {
         false
     } else {
         rettighetshaver.navn.trim().equals(utbetaltTil.trim(), ignoreCase = true)
     }
-}

@@ -23,11 +23,11 @@ class OkonomiskeOpplysningerController(
     @GetMapping
     fun getOkonomiskeOpplysninger(
         @PathVariable soknadId: UUID,
-    ): OkonomiskeOpplysningerDto {
-        return okonomiskeOpplysningerService.getOkonomiskeOpplysninger(soknadId)
+    ): OkonomiskeOpplysningerDto =
+        okonomiskeOpplysningerService
+            .getOkonomiskeOpplysninger(soknadId)
             .map { it.toOkonomiskOpplysningDto() }
             .let { OkonomiskeOpplysningerDto(it) }
-    }
 
     @PutMapping
     fun updateOkonomiskOpplysning(
@@ -55,30 +55,27 @@ data class OkonomiskOpplysningDto(
     val detaljer: List<OkonomiDetaljDto>?,
 )
 
-private fun OkonomiOpplysning.toOkonomiskOpplysningDto(): OkonomiskOpplysningDto {
-    return OkonomiskOpplysningDto(
+private fun OkonomiOpplysning.toOkonomiskOpplysningDto(): OkonomiskOpplysningDto =
+    OkonomiskOpplysningDto(
         type = type.toDokumentasjonType(),
         detaljer = this.mapFromOkonomiElement(),
     )
-}
 
-private fun OkonomiOpplysning.mapFromOkonomiElement(): List<OkonomiDetaljDto> {
-    return when (this) {
+private fun OkonomiOpplysning.mapFromOkonomiElement(): List<OkonomiDetaljDto> =
+    when (this) {
         is Inntekt -> this.inntektDetaljer.detaljer.map { it.toOkonomiskDetaljDto() }
         is Utgift -> this.utgiftDetaljer.detaljer.map { it.toOkonomiskDetaljDto() }
         is Formue -> this.formueDetaljer.detaljer.map { it.toOkonomiskDetaljDto() }
     }
-}
 
-private fun OkonomiDetalj.toOkonomiskDetaljDto(): OkonomiDetaljDto {
-    return when (this) {
+private fun OkonomiDetalj.toOkonomiskDetaljDto(): OkonomiDetaljDto =
+    when (this) {
         is Belop -> BelopDto(belop = belop, beskrivelse = beskrivelse)
         is BruttoNetto -> LonnsInntektDto(brutto = brutto, netto = netto)
         is AvdragRenter -> AvdragRenterDto(avdrag = avdrag, renter = renter)
         is Utbetaling -> BelopDto(belop = belop ?: 0.0)
         is UtbetalingMedKomponent -> BelopDto(belop = utbetaling.belop ?: 0.0)
     }
-}
 
 @JsonTypeInfo(
     use = JsonTypeInfo.Id.NAME,

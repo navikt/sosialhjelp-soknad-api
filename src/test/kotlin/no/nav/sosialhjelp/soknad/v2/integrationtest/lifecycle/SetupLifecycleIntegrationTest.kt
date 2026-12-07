@@ -162,8 +162,8 @@ abstract class SetupLifecycleIntegrationTest : AbstractIntegrationTest() {
     class RedisTestConfig
 }
 
-fun createPersonAnswer(): Person {
-    return Person(
+fun createPersonAnswer(): Person =
+    Person(
         "Fornavnet",
         null,
         "Fornavnesen",
@@ -175,10 +175,9 @@ fun createPersonAnswer(): Person {
         createBostedsadresse(),
         null,
     )
-}
 
-fun createEktefelleAnswer(): Ektefelle {
-    return Ektefelle(
+fun createEktefelleAnswer(): Ektefelle =
+    Ektefelle(
         "Ektefellen",
         null,
         "Ektefellesen",
@@ -187,16 +186,13 @@ fun createEktefelleAnswer(): Ektefelle {
         true,
         false,
     )
-}
 
-fun createBostedsadresse(): Bostedsadresse {
-    return Bostedsadresse(null, createVegadresse(), null)
-}
+fun createBostedsadresse(): Bostedsadresse = Bostedsadresse(null, createVegadresse(), null)
 
 fun createVegadresse(
     kommunenummer: String = "5555",
-): Vegadresse {
-    return Vegadresse(
+): Vegadresse =
+    Vegadresse(
         adressenavn = "Adresseveien",
         husnummer = 8,
         husbokstav = null,
@@ -207,10 +203,9 @@ fun createVegadresse(
         bydelsnummer = null,
         poststed = "Poststedet",
     )
-}
 
-fun createArbeidsforholdAnswer(): List<no.nav.sosialhjelp.soknad.v2.livssituasjon.Arbeidsforhold> {
-    return listOf(
+fun createArbeidsforholdAnswer(): List<no.nav.sosialhjelp.soknad.v2.livssituasjon.Arbeidsforhold> =
+    listOf(
         no.nav.sosialhjelp.soknad.v2.livssituasjon.Arbeidsforhold(
             orgnummer = orgnr,
             arbeidsgivernavn = arbeidsgiverNavn,
@@ -220,10 +215,9 @@ fun createArbeidsforholdAnswer(): List<no.nav.sosialhjelp.soknad.v2.livssituasjo
             harFastStilling = true,
         ),
     )
-}
 
-fun createSkattbarInntektAnswer(): List<Utbetaling> {
-    return listOf(
+fun createSkattbarInntektAnswer(): List<Utbetaling> =
+    listOf(
         Utbetaling(
             type = "Lønn",
             brutto = 25000.0,
@@ -234,10 +228,9 @@ fun createSkattbarInntektAnswer(): List<Utbetaling> {
             orgnummer = orgnr,
         ),
     )
-}
 
-fun createNavUtbetaling(): List<UtbetalingMedKomponent> {
-    return listOf(
+fun createNavUtbetaling(): List<UtbetalingMedKomponent> =
+    listOf(
         UtbetalingMedKomponent(
             utbetaling =
                 no.nav.sosialhjelp.soknad.v2.okonomi.Utbetaling(
@@ -255,13 +248,11 @@ fun createNavUtbetaling(): List<UtbetalingMedKomponent> {
             tittel = "Navutbetaling",
         ),
     )
-}
 
-fun createKomponenter(): List<Komponent> {
-    return listOf(
+fun createKomponenter(): List<Komponent> =
+    listOf(
         Komponent(type = "Komponent 1", belop = 19000.0, satsType = "Støtte sats", satsBelop = 19000.0, satsAntall = 1.0),
     )
-}
 
 fun createKommuneInfoList(): List<KommuneInfo> =
     listOf(

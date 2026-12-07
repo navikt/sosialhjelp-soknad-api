@@ -85,8 +85,8 @@ object DefaultValuesForMockedResponses {
     val kontoDto = KontoDto(kontonummer = "12341212345", utenlandskKontoInfo = null)
 }
 
-internal fun defaultResponseFromAaregClientV2(personId: String): List<ArbeidsforholdDto> {
-    return listOf(
+internal fun defaultResponseFromAaregClientV2(personId: String): List<ArbeidsforholdDto> =
+    listOf(
         ArbeidsforholdDto(
             id = UUID.randomUUID().toString(),
             ansettelsesperiode =
@@ -184,10 +184,9 @@ internal fun defaultResponseFromAaregClientV2(personId: String): List<Arbeidsfor
                 ),
         ),
     )
-}
 
-fun defaultResponseFromOrganisasjonClient(orgnummer: String): OrganisasjonNoekkelinfoDto {
-    return OrganisasjonNoekkelinfoDto(
+fun defaultResponseFromOrganisasjonClient(orgnummer: String): OrganisasjonNoekkelinfoDto =
+    OrganisasjonNoekkelinfoDto(
         navn =
             NavnDto(
                 navnelinje1 = "Et fantastisk firma:${Math.random()}",
@@ -198,14 +197,13 @@ fun defaultResponseFromOrganisasjonClient(orgnummer: String): OrganisasjonNoekke
             ),
         organisasjonsnummer = orgnummer,
     )
-}
 
 fun defaultResponseFromHentPerson(
     sivilstandDto: List<SivilstandDto>? = defaultSivilstandList(),
     vegAdresseDto: VegadresseDto? = vegadresseDto,
     matrikkeladresseDto: MatrikkeladresseDto? = null,
-): PersonDto {
-    return PersonDto(
+): PersonDto =
+    PersonDto(
         bostedsadresse =
             listOf(
                 BostedsadresseDto(
@@ -246,7 +244,6 @@ fun defaultResponseFromHentPerson(
             ),
         foedselsdato = listOf(FoedselsdatoDto(foedselsdato = LocalDate.of(1990, 1, 1), 1990)),
     )
-}
 
 fun defaultSivilstandList() =
     listOf(
@@ -269,8 +266,8 @@ fun defaultSivilstandList() =
         ),
     )
 
-fun defaultResponseHentPersonWithEktefelleOgBarn(): PersonDto {
-    return defaultResponseFromHentPerson()
+fun defaultResponseHentPersonWithEktefelleOgBarn(): PersonDto =
+    defaultResponseFromHentPerson()
         .copy(
             forelderBarnRelasjon =
                 listOf(
@@ -286,12 +283,11 @@ fun defaultResponseHentPersonWithEktefelleOgBarn(): PersonDto {
                     ),
                 ),
         )
-}
 
 fun defaultResponseFromHentEktefelle(
     vegAdresse: VegadresseDto? = null,
-): EktefelleDto {
-    return EktefelleDto(
+): EktefelleDto =
+    EktefelleDto(
         adressebeskyttelse = null,
         bostedsadresse =
             listOf(
@@ -328,10 +324,9 @@ fun defaultResponseFromHentEktefelle(
                 ),
             ),
     )
-}
 
-fun defaultResponseFromHentMatrikkelAdresse(): no.nav.sosialhjelp.soknad.personalia.adresse.adresseregister.dto.MatrikkeladresseDto {
-    return no.nav.sosialhjelp.soknad.personalia.adresse.adresseregister.dto.MatrikkeladresseDto(
+fun defaultResponseFromHentMatrikkelAdresse(): no.nav.sosialhjelp.soknad.personalia.adresse.adresseregister.dto.MatrikkeladresseDto =
+    no.nav.sosialhjelp.soknad.personalia.adresse.adresseregister.dto.MatrikkeladresseDto(
         undernummer = null,
         matrikkelnummer =
             MatrikkelNummer(
@@ -343,7 +338,6 @@ fun defaultResponseFromHentMatrikkelAdresse(): no.nav.sosialhjelp.soknad.persona
             ),
         bydel = null,
     )
-}
 
 fun defaultResponseFromHentBarn(
     fnr: String,
@@ -517,8 +511,8 @@ fun defaultResponseFromNavUtbetalingerClient(): UtbetalDataDto {
     )
 }
 
-fun defaultResponseForSkattbarInntektService(): List<UtbetalingSkatteetaten> {
-    return listOf(
+fun defaultResponseForSkattbarInntektService(): List<UtbetalingSkatteetaten> =
+    listOf(
         UtbetalingSkatteetaten(
             type = "Lønn fra arbeidsgiver 1",
             brutto = 5000.0,
@@ -538,10 +532,9 @@ fun defaultResponseForSkattbarInntektService(): List<UtbetalingSkatteetaten> {
             orgnummer = "98765432",
         ),
     )
-}
 
-fun defaultResponseForHusbankenClient(): HusbankenResponse.Success {
-    return HusbankenResponse.Success(
+fun defaultResponseForHusbankenClient(): HusbankenResponse.Success =
+    HusbankenResponse.Success(
         BostotteDto(
             saker =
                 listOf(
@@ -587,4 +580,3 @@ fun defaultResponseForHusbankenClient(): HusbankenResponse.Success {
                 ),
         ),
     )
-}

@@ -9,7 +9,9 @@ import org.springframework.transaction.annotation.Transactional
 import java.util.UUID
 
 @Service
-class KontaktRegisterService(private val kontaktRepository: KontaktRepository) {
+class KontaktRegisterService(
+    private val kontaktRepository: KontaktRepository,
+) {
     @Transactional
     suspend fun saveAdresserRegister(
         soknadId: UUID,
@@ -25,8 +27,7 @@ class KontaktRegisterService(private val kontaktRepository: KontaktRepository) {
                             midlertidig = midlertidig,
                         ),
                 )
-            }
-            .also { kontaktRepository.save(it) }
+            }.also { kontaktRepository.save(it) }
     }
 
     @Transactional

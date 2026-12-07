@@ -83,8 +83,8 @@ internal class NavUtbetalingerTest {
         tittel: String,
         netto: Double,
         utbetalingsdato: String,
-    ): JsonOkonomiOpplysningUtbetaling {
-        return JsonOkonomiOpplysningUtbetaling(
+    ): JsonOkonomiOpplysningUtbetaling =
+        JsonOkonomiOpplysningUtbetaling(
             kilde = JsonKilde.SYSTEM,
             type = SoknadJsonTyper.UTBETALING_NAVYTELSE,
             tittel = tittel,
@@ -93,5 +93,4 @@ internal class NavUtbetalingerTest {
             brutto = netto + 1000,
             utbetalingsdato = utbetalingsdato,
         )
-    }
 }

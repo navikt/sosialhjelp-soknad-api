@@ -12,12 +12,11 @@ class BostotteUseCaseHandler(
     private val bostotteService: BostotteService,
     private val integrasjonStatusService: IntegrasjonStatusService,
 ) {
-    fun getBostotteInfo(soknadId: UUID): Pair<BostotteInfo, Boolean?> {
-        return Pair(
+    fun getBostotteInfo(soknadId: UUID): Pair<BostotteInfo, Boolean?> =
+        Pair(
             bostotteService.getBostotteInfo(soknadId),
             integrasjonStatusService.hasFetchHusbankenFailed(soknadId),
         )
-    }
 
     fun updateBostotte(
         soknadId: UUID,
@@ -44,8 +43,7 @@ class BostotteUseCaseHandler(
     private fun doNotUpdateSamtykke(
         soknadId: UUID,
         hasSamtykke: Boolean,
-    ): Boolean =
-        hasSamtykke == existingHasSamtykke(soknadId) && integrasjonStatusService.hasFetchHusbankenFailed(soknadId) == false
+    ): Boolean = hasSamtykke == existingHasSamtykke(soknadId) && integrasjonStatusService.hasFetchHusbankenFailed(soknadId) == false
 
     private fun handleGetFromHusbanken(soknadId: UUID) {
         runCatching { husbankenService.getBostotte() }
@@ -53,14 +51,16 @@ class BostotteUseCaseHandler(
                 integrasjonStatusService.setStotteHusbankenStatus(soknadId, false)
 
                 when {
-                    saker.isEmpty() && inntekt == null -> logger.info("Fant ingen data hos Husbanken")
+                    saker.isEmpty() && inntekt == null -> {
+                        logger.info("Fant ingen data hos Husbanken")
+                    }
+
                     else -> {
                         logger.info("Hentet data fra Husbanken")
                         bostotteService.saveDataFromHusbanken(soknadId, saker, inntekt)
                     }
                 }
-            }
-            .onFailure {
+            }.onFailure {
                 logger.error("Henting fra Husbanken feilet", it)
 
                 // gir bruker mulighet til å legge ved denne informasjonen selv
@@ -69,11 +69,9 @@ class BostotteUseCaseHandler(
             }
     }
 
-    private fun existingHasBostotte(soknadId: UUID): Boolean? =
-        getBostotteInfo(soknadId).let { (info, _) -> info.bostotte?.verdi }
+    private fun existingHasBostotte(soknadId: UUID): Boolean? = getBostotteInfo(soknadId).let { (info, _) -> info.bostotte?.verdi }
 
-    private fun existingHasSamtykke(soknadId: UUID): Boolean? =
-        getBostotteInfo(soknadId).let { (info, _) -> info.samtykke?.verdi }
+    private fun existingHasSamtykke(soknadId: UUID): Boolean? = getBostotteInfo(soknadId).let { (info, _) -> info.samtykke?.verdi }
 
     companion object {
         private val logger by logger()

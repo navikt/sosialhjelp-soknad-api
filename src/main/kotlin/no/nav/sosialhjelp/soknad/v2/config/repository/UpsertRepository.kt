@@ -25,19 +25,16 @@ interface UpsertRepository<T : DomainRoot> {
 class UpsertRepositoryImpl<T : DomainRoot>(
     private val template: JdbcAggregateTemplate,
 ) : UpsertRepository<T> {
-    override fun <S : T> save(s: S): S {
-        return runCatching {
+    override fun <S : T> save(s: S): S =
+        runCatching {
             when (template.existsById(s.getDbId(), s.javaClass)) {
                 true -> template.update(s)
                 false -> template.insert(s)
             }
-        }
-            .onFailure {
-                generateErrorMessage(s, it)
-                    .let { (errorString, throwable) -> throw RuntimeException(errorString, throwable) }
-            }
-            .getOrThrow()
-    }
+        }.onFailure {
+            generateErrorMessage(s, it)
+                .let { (errorString, throwable) -> throw RuntimeException(errorString, throwable) }
+        }.getOrThrow()
 
     override fun <S : T> saveAll(entities: Iterable<S>): List<S> = template.saveAll(entities).toList()
 }

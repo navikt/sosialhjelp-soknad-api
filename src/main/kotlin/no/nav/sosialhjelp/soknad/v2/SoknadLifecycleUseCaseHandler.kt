@@ -47,11 +47,13 @@ class SoknadLifecycleHandlerImpl(
 
                 lifecycleMetricsService.reportStartSoknad()
                 logger.info("Ny søknad opprettet")
-            }
-            .also { MdcOperations.clearMDC() }
+            }.also { MdcOperations.clearMDC() }
             .getOrElse {
                 when (it) {
-                    is AuthorizationException -> throw it
+                    is AuthorizationException -> {
+                        throw it
+                    }
+
                     else -> {
                         lifecycleMetricsService.reportStartSoknadFeilet()
                         throw SoknadLifecycleException("Feil ved opprettelse av søknad.", it, soknadId)
@@ -68,8 +70,7 @@ class SoknadLifecycleHandlerImpl(
         return runCatching { sendSoknadHandler.doSendAndReturnInfo(soknadId) }
             .onSuccess {
                 lifecycleMetricsService.reportSendt(it.isKortSoknad)
-            }
-            .getOrElse { e -> handleError(soknadId, e) }
+            }.getOrElse { e -> handleError(soknadId, e) }
             .let { Pair(it.digisosId, it.innsendingTidspunkt) }
     }
 
@@ -81,17 +82,22 @@ class SoknadLifecycleHandlerImpl(
             .onSuccess {
                 cancelSoknadHandler.cleanUploadedDocuments(soknadId)
                 logger.info("Søknad avbrutt. Sletter data.")
-            }
-            .getOrElse { throw SoknadLifecycleException("Feil ved avbrutt søknad.", it, soknadId) }
+            }.getOrElse { throw SoknadLifecycleException("Feil ved avbrutt søknad.", it, soknadId) }
     }
 
     private fun handleError(
         soknadId: UUID,
         e: Throwable,
-    ): SoknadSendtInfo {
-        return when {
-            e is SoknadAlleredeSendtException -> e.sendtInfo
-            e is HandledException -> throw e
+    ): SoknadSendtInfo =
+        when {
+            e is SoknadAlleredeSendtException -> {
+                e.sendtInfo
+            }
+
+            e is HandledException -> {
+                throw e
+            }
+
             else -> {
                 lifecycleMetricsService.reportSendSoknadFeilet()
                 throw InnsendingFeiletException(
@@ -102,7 +108,6 @@ class SoknadLifecycleHandlerImpl(
                 )
             }
         }
-    }
 
     companion object {
         private val logger by logger()

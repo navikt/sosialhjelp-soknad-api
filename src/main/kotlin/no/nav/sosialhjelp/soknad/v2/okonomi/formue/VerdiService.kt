@@ -30,8 +30,7 @@ interface VerdiService {
 class VerdiServiceImpl(
     private val okonomiService: OkonomiService,
 ) : VerdiService {
-    override fun getVerdier(soknadId: UUID): Set<Formue>? =
-        okonomiService.getFormuer(soknadId).filter { verdiTyper.contains(it.type) }.toSet()
+    override fun getVerdier(soknadId: UUID): Set<Formue>? = okonomiService.getFormuer(soknadId).filter { verdiTyper.contains(it.type) }.toSet()
 
     override fun getBekreftelse(soknadId: UUID): Boolean? =
         okonomiService
@@ -42,7 +41,8 @@ class VerdiServiceImpl(
     override fun removeVerdier(soknadId: UUID) {
         okonomiService.updateBekreftelse(soknadId, BekreftelseType.BEKREFTELSE_VERDI, verdi = false)
 
-        okonomiService.getFormuer(soknadId)
+        okonomiService
+            .getFormuer(soknadId)
             .filter { verdiTyper.contains(it.type) }
             .forEach { okonomiService.removeElementFromOkonomi(soknadId, it.type) }
     }

@@ -33,7 +33,9 @@ class SoknadAccessInterceptor(
     }
 
     private fun checkValidSoknadStatus(soknadId: UUID) {
-        metadataService.getMetadataForSoknad(soknadId).status
+        metadataService
+            .getMetadataForSoknad(soknadId)
+            .status
             .also { status ->
                 if (OPEN_STATUS.none { it == status }) {
                     throw AuthorizationException(message = "Soknaden er allerede sendt inn: $status")
@@ -45,7 +47,9 @@ class SoknadAccessInterceptor(
         soknadId: UUID,
         method: String,
     ) {
-        soknadService.findOrError(soknadId).eierPersonId
+        soknadService
+            .findOrError(soknadId)
+            .eierPersonId
             .also { eier ->
                 if (method in listOf("GET", "POST", "PUT", "DELETE") && eier != personId()) {
                     throw AuthorizationException("Bruker har ikke tilgang til søknaden")

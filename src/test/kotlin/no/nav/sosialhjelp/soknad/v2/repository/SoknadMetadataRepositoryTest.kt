@@ -33,7 +33,8 @@ class SoknadMetadataRepositoryTest {
 
     @Test
     fun `Lagre metadata`() {
-        metadataRepository.save(opprettSoknadMetadata())
+        metadataRepository
+            .save(opprettSoknadMetadata())
             .soknadId
             .let { metadataRepository.findByIdOrNull(it) }
             .also { assertThat(it).isNotNull }
@@ -43,16 +44,17 @@ class SoknadMetadataRepositoryTest {
     fun `Endre metadata`() {
         val metadata = metadataRepository.save(opprettSoknadMetadata())
 
-        metadataRepository.findByIdOrNull(metadata.soknadId)!!
+        metadataRepository
+            .findByIdOrNull(metadata.soknadId)!!
             .run {
                 copy(
                     status = SoknadStatus.SENDT,
                     tidspunkt = tidspunkt.copy(sendtInn = nowWithMillis()),
                 )
-            }
-            .also { metadataRepository.save(it) }
+            }.also { metadataRepository.save(it) }
 
-        metadataRepository.findByIdOrNull(metadata.soknadId)!!
+        metadataRepository
+            .findByIdOrNull(metadata.soknadId)!!
             .also { updatedMetadata ->
                 assertThat(updatedMetadata.status).isEqualTo(SoknadStatus.SENDT)
                 assertThat(updatedMetadata.status).isNotEqualTo(metadata.status)
@@ -63,10 +65,12 @@ class SoknadMetadataRepositoryTest {
     fun `Slette metadata`() {
         val metadata = metadataRepository.save(opprettSoknadMetadata())
 
-        metadataRepository.findByIdOrNull(metadata.soknadId)!!
+        metadataRepository
+            .findByIdOrNull(metadata.soknadId)!!
             .also { metadataRepository.deleteById(metadata.soknadId) }
 
-        metadataRepository.findByIdOrNull(metadata.soknadId)
+        metadataRepository
+            .findByIdOrNull(metadata.soknadId)
             .also { assertThat(it).isNull() }
     }
 

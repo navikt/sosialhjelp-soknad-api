@@ -33,7 +33,8 @@ class HusbankenServiceTest : AbstractOkonomiRegisterDataTest() {
     fun `Hente bostotte-saker skal lagres i db`() {
         createAnswerForHusbankenClient()
 
-        service.getBostotte()
+        service
+            .getBostotte()
             .also { (saker, inntekt) ->
                 assertThat(saker)
                     .hasSize(2)

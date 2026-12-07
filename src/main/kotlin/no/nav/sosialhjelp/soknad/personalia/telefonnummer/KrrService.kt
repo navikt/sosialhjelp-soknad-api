@@ -25,10 +25,12 @@ class KrrService(
     }
 
     private fun KontaktInfoResponse.logError(personId: String) {
-        feil?.get(personId)
+        feil
+            ?.get(personId)
             ?.also { message ->
                 when (message) {
                     IKKE_FUNNET -> logger.warn("Person finnes ikke i KRR")
+
                     // Selvom vi aldri bør komme hit hvis en person er skjermet, vil meldingen kunne inneholde skjermet status
                     else -> logger.error("Kunne ikke hente fra KRR")
                 }

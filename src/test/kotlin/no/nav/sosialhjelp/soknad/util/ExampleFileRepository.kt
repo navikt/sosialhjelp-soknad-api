@@ -15,7 +15,10 @@ object ExampleFileRepository {
     val EXCEL_FILE = getFile("sample_excel.xlsx")
 
     fun getFile(filename: String): File {
-        val url = this.javaClass.classLoader.getResource("eksempelfiler/$filename")?.file
+        val url =
+            this.javaClass.classLoader
+                .getResource("eksempelfiler/$filename")
+                ?.file
         return File(url!!)
     }
 }

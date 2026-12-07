@@ -16,11 +16,12 @@ interface SamtykkeService {
 class SamtykkeServiceImpl(
     private val okonomiService: OkonomiService,
 ) : SamtykkeService {
-    override fun hasSamtykkeBostotte(soknadId: UUID): Boolean {
-        return okonomiService.getBekreftelser(soknadId)
-            .find { it.type == BekreftelseType.BOSTOTTE_SAMTYKKE }?.verdi
+    override fun hasSamtykkeBostotte(soknadId: UUID): Boolean =
+        okonomiService
+            .getBekreftelser(soknadId)
+            .find { it.type == BekreftelseType.BOSTOTTE_SAMTYKKE }
+            ?.verdi
             ?: false
-    }
 
     override fun updateSamtykkeBostotte(
         soknadId: UUID,

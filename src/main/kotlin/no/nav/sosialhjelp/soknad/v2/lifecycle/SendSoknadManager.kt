@@ -25,8 +25,9 @@ class SendSoknadManager(
 ) {
     private val objectMapper = JsonSosialhjelpObjectMapper.createObjectMapper()
 
-    fun getNavEnhetForSending(soknadId: UUID): NavEnhetForSending {
-        return adresseService.findMottaker(soknadId)
+    fun getNavEnhetForSending(soknadId: UUID): NavEnhetForSending =
+        adresseService
+            .findMottaker(soknadId)
             ?.let { navEnhet ->
                 NavEnhetForSending(
                     kommunenummer = navEnhet.kommunenummer ?: error("NavEnhet mangler kommunenummer"),
@@ -34,7 +35,6 @@ class SendSoknadManager(
                 )
             }
             ?: error("Søknad mangler NavEnhet")
-    }
 
     fun doSendSoknad(
         soknadId: UUID,
@@ -42,15 +42,15 @@ class SendSoknadManager(
         kommunenummer: String,
     ): UUID {
         // lager nødvendige filer
-        return digisosApiService.sendSoknad(
-            soknadId = soknadId,
-            soknadJson = json.toSoknadJson(),
-            vedleggJson = json.toVedleggJson(),
-            tilleggsinformasjonJson = json.createTilleggsinformasjonJson(),
-            pdfDokumenter = json.getFilOpplastingList(),
-            kommunenummer = kommunenummer,
-        )
-            .let { response ->
+        return digisosApiService
+            .sendSoknad(
+                soknadId = soknadId,
+                soknadJson = json.toSoknadJson(),
+                vedleggJson = json.toVedleggJson(),
+                tilleggsinformasjonJson = json.createTilleggsinformasjonJson(),
+                pdfDokumenter = json.getFilOpplastingList(),
+                kommunenummer = kommunenummer,
+            ).let { response ->
                 when (response) {
                     is SendSoknadResponse.Success -> response.digisosId
                     else -> SendSoknadErrorHandler.handleInnsendingError(soknadId, response)
@@ -59,7 +59,8 @@ class SendSoknadManager(
     }
 
     private fun JsonInternalSoknad.toSoknadJson(): String =
-        objectMapper.writeValueAsString(soknad)
+        objectMapper
+            .writeValueAsString(soknad)
             .also { JsonSosialhjelpValidator.ensureValidSoknad(it) }
 
     private fun JsonInternalSoknad.toVedleggJson(): String {
@@ -69,17 +70,14 @@ class SendSoknadManager(
             .also { JsonSosialhjelpValidator.ensureValidVedlegg(it) }
     }
 
-    private fun JsonInternalSoknad.createTilleggsinformasjonJson(): String {
-        return objectMapper.writeValueAsString(JsonTilleggsinformasjon(requireNotNull(soknad).mottaker.enhetsnummer))
-    }
+    private fun JsonInternalSoknad.createTilleggsinformasjonJson(): String = objectMapper.writeValueAsString(JsonTilleggsinformasjon(requireNotNull(soknad).mottaker.enhetsnummer))
 
-    private fun JsonInternalSoknad.getFilOpplastingList(): List<FilOpplasting> {
-        return listOf(
+    private fun JsonInternalSoknad.getFilOpplastingList(): List<FilOpplasting> =
+        listOf(
             lagDokumentForSaksbehandlerPdf(this),
             lagDokumentForJuridiskPdf(this),
             lagDokumentForBrukerkvitteringPdf(),
         )
-    }
 
     private fun lagDokumentForSaksbehandlerPdf(jsonInternalSoknad: JsonInternalSoknad): FilOpplasting {
         val filnavn = "Soknad.pdf"
@@ -121,4 +119,5 @@ class AlleredeMottattException(
 
 class MottakPabegyntException(
     message: String,
-) : SosialhjelpSoknadApiException(message), HandledException
+) : SosialhjelpSoknadApiException(message),
+    HandledException

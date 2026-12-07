@@ -21,19 +21,18 @@ class NonBlockingTexasClient(
     suspend fun getToken(
         identityProvider: String,
         target: String,
-    ): TokenResponse {
-        return doFetchToken(
+    ): TokenResponse =
+        doFetchToken(
             params = TokenRequestBody.GetRequest(identityProvider, target),
             endpoint = tokenEndpoint,
         )
-    }
 
     suspend fun exchangeToken(
         identityProvider: String,
         target: String,
         userToken: String,
-    ): TokenResponse {
-        return doFetchToken(
+    ): TokenResponse =
+        doFetchToken(
             params =
                 TokenRequestBody.ExchangeRequest(
                     identityProvider = identityProvider,
@@ -42,7 +41,6 @@ class NonBlockingTexasClient(
                 ),
             endpoint = tokenExchangeEndpoint,
         )
-    }
 
     private suspend fun doFetchToken(
         params: TokenRequestBody,

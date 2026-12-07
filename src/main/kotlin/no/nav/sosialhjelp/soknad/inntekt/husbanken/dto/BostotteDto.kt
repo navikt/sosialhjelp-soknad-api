@@ -14,8 +14,8 @@ data class BostotteDto(
     val saker: List<SakDto>?,
     val utbetalinger: List<UtbetalingDto>?,
 ) {
-    fun toDomain(): Bostotte {
-        return Bostotte(
+    fun toDomain(): Bostotte =
+        Bostotte(
             saker
                 ?.filter { it.rolle == BostotteRolle.HOVEDPERSON }
                 ?.map { it.toDomain } ?: emptyList(),
@@ -23,7 +23,6 @@ data class BostotteDto(
                 ?.filter { it.rolle == BostotteRolle.HOVEDPERSON }
                 ?.map { it.toDomain } ?: emptyList(),
         )
-    }
 }
 
 data class SakDto(

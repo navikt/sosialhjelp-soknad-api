@@ -76,8 +76,8 @@ private fun getUtbetaling(
     tom: LocalDate,
     inntekt: Inntekt,
     tittel: String,
-): Utbetaling {
-    return Utbetaling(
+): Utbetaling =
+    Utbetaling(
         type = "skatteopplysninger",
         brutto = inntekt.beloep?.toDouble() ?: 0.0,
         skattetrekk = 0.0,
@@ -86,7 +86,6 @@ private fun getUtbetaling(
         tittel = tittel,
         orgnummer = oppgaveInntektsmottaker.opplysningspliktigId,
     )
-}
 
 internal fun grupperOgSummerEtterUtbetalingsStartDato(utbetalinger: List<Utbetaling>): Map<LocalDate, Utbetaling> {
     val ret: MutableMap<LocalDate, Utbetaling> = HashMap()

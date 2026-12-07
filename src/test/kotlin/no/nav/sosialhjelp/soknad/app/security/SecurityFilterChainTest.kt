@@ -70,7 +70,8 @@ class SecurityFilterChainTest {
     @BeforeEach
     fun setup() {
         mockMvc =
-            MockMvcBuilders.webAppContextSetup(context)
+            MockMvcBuilders
+                .webAppContextSetup(context)
                 .addFilters<DefaultMockMvcBuilder>(securityFilter)
                 .build()
     }
@@ -160,12 +161,12 @@ class SecurityFilterChainTest {
                 claims["sub"] = TEST_SUBJECT
                 claims["acr"] = "idporten-loa-high"
             }
-        mockMvc.perform(
-            request(HttpMethod.GET, Endpoint.INNSENDTE.uri)
-                .param("checkSubjectHandler", "true")
-                .header(HttpHeaders.AUTHORIZATION, "Bearer $TEST_TOKEN"),
-        )
-            .andExpect(status().isOk)
+        mockMvc
+            .perform(
+                request(HttpMethod.GET, Endpoint.INNSENDTE.uri)
+                    .param("checkSubjectHandler", "true")
+                    .header(HttpHeaders.AUTHORIZATION, "Bearer $TEST_TOKEN"),
+            ).andExpect(status().isOk)
             .andExpect(content().string("test-person"))
         verifyValidation(Endpoint.INNSENDTE, TEST_TOKEN)
     }
@@ -198,7 +199,8 @@ class SecurityFilterChainTest {
     @Test
     fun `validated idporten jwt provides citizen principal and preserves jwt and scopes`() {
         val jwt =
-            Jwt.withTokenValue(TEST_TOKEN)
+            Jwt
+                .withTokenValue(TEST_TOKEN)
                 .header("alg", "RS256")
                 .claim("iss", "https://idporten.example")
                 .claim("sub", TEST_SUBJECT)
@@ -209,11 +211,11 @@ class SecurityFilterChainTest {
                 .build()
         every { jwtDecoder.decode(TEST_TOKEN) } returns jwt
 
-        mockMvc.perform(
-            request(HttpMethod.GET, "/test/idporten")
-                .header(HttpHeaders.AUTHORIZATION, "Bearer $TEST_TOKEN"),
-        )
-            .andExpect(status().isOk)
+        mockMvc
+            .perform(
+                request(HttpMethod.GET, "/test/idporten")
+                    .header(HttpHeaders.AUTHORIZATION, "Bearer $TEST_TOKEN"),
+            ).andExpect(status().isOk)
             .andExpect(content().string("authenticated"))
 
         verify(exactly = 1) { jwtDecoder.decode(TEST_TOKEN) }
@@ -223,7 +225,8 @@ class SecurityFilterChainTest {
     @Test
     fun `idporten request provides citizen principal to subject handler`() {
         val jwt =
-            Jwt.withTokenValue(TEST_TOKEN)
+            Jwt
+                .withTokenValue(TEST_TOKEN)
                 .header("alg", "RS256")
                 .claim("iss", "https://idporten.example")
                 .claim("sub", TEST_SUBJECT)
@@ -231,12 +234,12 @@ class SecurityFilterChainTest {
                 .claim("scope", "read write")
                 .build()
         every { jwtDecoder.decode(TEST_TOKEN) } returns jwt
-        mockMvc.perform(
-            request(HttpMethod.GET, "/test/idporten")
-                .param("checkSubjectHandler", "true")
-                .header(HttpHeaders.AUTHORIZATION, "Bearer $TEST_TOKEN"),
-        )
-            .andExpect(status().isOk)
+        mockMvc
+            .perform(
+                request(HttpMethod.GET, "/test/idporten")
+                    .param("checkSubjectHandler", "true")
+                    .header(HttpHeaders.AUTHORIZATION, "Bearer $TEST_TOKEN"),
+            ).andExpect(status().isOk)
             .andExpect(content().string("authenticated"))
         verify(exactly = 1) { jwtDecoder.decode(TEST_TOKEN) }
         verify(exactly = 0) { texasClient.validateToken(any(), any()) }
@@ -245,17 +248,18 @@ class SecurityFilterChainTest {
     @Test
     fun `idporten jwt without user identity is rejected`() {
         val jwt =
-            Jwt.withTokenValue(TEST_TOKEN)
+            Jwt
+                .withTokenValue(TEST_TOKEN)
                 .header("alg", "RS256")
                 .claim("iss", "https://idporten.example")
                 .build()
         every { jwtDecoder.decode(TEST_TOKEN) } returns jwt
 
-        mockMvc.perform(
-            request(HttpMethod.GET, "/test/idporten")
-                .header(HttpHeaders.AUTHORIZATION, "Bearer $TEST_TOKEN"),
-        )
-            .andExpect(status().isUnauthorized)
+        mockMvc
+            .perform(
+                request(HttpMethod.GET, "/test/idporten")
+                    .header(HttpHeaders.AUTHORIZATION, "Bearer $TEST_TOKEN"),
+            ).andExpect(status().isUnauthorized)
             .andExpect(header().string(HttpHeaders.WWW_AUTHENTICATE, containsString("error=\"invalid_token\"")))
     }
 
@@ -263,17 +267,18 @@ class SecurityFilterChainTest {
     fun `rejected idporten jwt does not reach principal converter`() {
         every { jwtDecoder.decode(TEST_TOKEN) } throws BadJwtException("Invalid JWT")
 
-        mockMvc.perform(
-            request(HttpMethod.GET, "/test/idporten")
-                .header(HttpHeaders.AUTHORIZATION, "Bearer $TEST_TOKEN"),
-        )
-            .andExpect(status().isUnauthorized)
+        mockMvc
+            .perform(
+                request(HttpMethod.GET, "/test/idporten")
+                    .header(HttpHeaders.AUTHORIZATION, "Bearer $TEST_TOKEN"),
+            ).andExpect(status().isUnauthorized)
             .andExpect(header().string(HttpHeaders.WWW_AUTHENTICATE, containsString("error=\"invalid_token\"")))
     }
 
     @Test
     fun `default chain permits public endpoints without authentication`() {
-        mockMvc.perform(request(HttpMethod.GET, "/internal/test"))
+        mockMvc
+            .perform(request(HttpMethod.GET, "/internal/test"))
             .andExpect(status().isOk)
             .andExpect(content().string("public"))
 
@@ -283,7 +288,8 @@ class SecurityFilterChainTest {
 
     @Test
     fun `default chain rejects requests without authentication`() {
-        mockMvc.perform(request(HttpMethod.GET, "/test/idporten"))
+        mockMvc
+            .perform(request(HttpMethod.GET, "/test/idporten"))
             .andExpect(status().isUnauthorized)
 
         verify(exactly = 0) { jwtDecoder.decode(any()) }
@@ -327,7 +333,11 @@ class SecurityFilterChainTest {
         verify(exactly = 0) { jwtDecoder.decode(any()) }
     }
 
-    enum class Endpoint(val uri: String, val provider: IdentityProvider, val method: HttpMethod = HttpMethod.GET) {
+    enum class Endpoint(
+        val uri: String,
+        val provider: IdentityProvider,
+        val method: HttpMethod = HttpMethod.GET,
+    ) {
         INNSENDTE("/minesaker/innsendte", IdentityProvider.TOKENX),
         AKTIVE("/dittnav/pabegynte/aktive", IdentityProvider.TOKENX),
         UNRESOLVED("/admin/unresolved", IdentityProvider.ENTRA_ID),

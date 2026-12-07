@@ -21,20 +21,17 @@ class BegrunnelseController(
     @GetMapping
     fun getBegrunnelse(
         @PathVariable soknadId: UUID,
-    ): BegrunnelseDto {
-        return service.findBegrunnelse(soknadId).toBegrunnelseDto()
-    }
+    ): BegrunnelseDto = service.findBegrunnelse(soknadId).toBegrunnelseDto()
 
     @PutMapping
     fun updateBegrunnelse(
         @PathVariable soknadId: UUID,
         @RequestBody(required = true) input: BegrunnelseInput,
-    ): BegrunnelseDto {
-        return when (input) {
+    ): BegrunnelseDto =
+        when (input) {
             is HarHvaSokesOmInput -> service.updateHvaSokesOm(soknadId, input.hvorforSoke, input.hvaSokesOm)
             is HarKategorierInput -> service.updateKategorier(soknadId, input.kategorier, input.annet)
         }.toBegrunnelseDto()
-    }
 }
 
 data class BegrunnelseDto(
@@ -48,8 +45,8 @@ data class KategorierDto(
     val annet: String = "",
 )
 
-fun Begrunnelse.toBegrunnelseDto(): BegrunnelseDto {
-    return BegrunnelseDto(
+fun Begrunnelse.toBegrunnelseDto(): BegrunnelseDto =
+    BegrunnelseDto(
         hvorforSoke = hvorforSoke,
         hvaSokesOm = hvaSokesOm,
         kategorier =
@@ -58,7 +55,6 @@ fun Begrunnelse.toBegrunnelseDto(): BegrunnelseDto {
                 annet = kategorier.annet,
             ),
     )
-}
 
 @JsonTypeInfo(
     use = JsonTypeInfo.Id.NAME,
@@ -76,7 +72,7 @@ fun Begrunnelse.toBegrunnelseDto(): BegrunnelseDto {
         DiscriminatorMapping(value = "HarKategorier", schema = HarKategorierInput::class),
     ],
 )
-sealed class BegrunnelseInput()
+sealed class BegrunnelseInput
 
 class HarHvaSokesOmInput(
     val hvorforSoke: String?,

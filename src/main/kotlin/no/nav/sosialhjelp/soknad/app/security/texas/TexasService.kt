@@ -52,15 +52,22 @@ class TexasServiceImpl(
         token: String,
     ): ValidationResult =
         when (val tokenResponse = texasClient.validateToken(idProvider.value, token)) {
-            is TokenResponse.ValidationResponse ->
+            is TokenResponse.ValidationResponse -> {
                 ValidationResult(
                     token = token,
                     active = tokenResponse.active,
                     identityProvider = idProvider,
                     claims = tokenResponse.claims.toMapNotNullValues(),
                 )
-            is TokenResponse.Error -> error("Failed to validate token from Texas: $tokenResponse")
-            else -> error("Ugyldig response-type: ${tokenResponse::class.simpleName}")
+            }
+
+            is TokenResponse.Error -> {
+                error("Failed to validate token from Texas: $tokenResponse")
+            }
+
+            else -> {
+                error("Ugyldig response-type: ${tokenResponse::class.simpleName}")
+            }
         }
 }
 
@@ -105,7 +112,9 @@ class NonBlockingTexasServiceImpl(
         }
 }
 
-enum class IdentityProvider(val value: String) {
+enum class IdentityProvider(
+    val value: String,
+) {
     ENTRA_ID("entra_id"),
     M2M("maskinporten"),
     TOKENX("tokenx"),

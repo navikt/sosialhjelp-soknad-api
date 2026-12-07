@@ -89,10 +89,12 @@ class SlettGamleSoknaderJobTest : AbstractJobTest() {
 
             slettGamleSoknaderJob.slettGamleSoknader()
 
-            soknadRepository.findAllById(ids)
+            soknadRepository
+                .findAllById(ids)
                 .also { assertThat(it).hasSize(1) }
 
-            metadataRepository.findAllById(ids)
+            metadataRepository
+                .findAllById(ids)
                 .also { metadata ->
                     assertThat(metadata)
                         .hasSize(1)
@@ -116,15 +118,13 @@ fun SoknadMetadataRepository.createMetadata(
     status: SoknadStatus = OPPRETTET,
     sendtInn: LocalDateTime = LocalDateTime.now(),
     personId: String = "12345612345",
-): UUID {
-    return SoknadMetadata(
+): UUID =
+    SoknadMetadata(
         soknadId = UUID.randomUUID(),
         digisosId = UUID.randomUUID(),
         personId = personId,
         tidspunkt = Tidspunkt(opprettet = opprettet, sendtInn = sendtInn),
         status = status,
         mottakerKommunenummer = "0301",
-    )
-        .also { save(it) }
+    ).also { save(it) }
         .soknadId
-}

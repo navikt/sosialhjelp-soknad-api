@@ -41,8 +41,7 @@ class FormueIntegrationTest : AbstractIntegrationTest() {
         doGet(
             uri = getFormueUrl(soknad.id),
             responseBodyClass = FormueDto::class.java,
-        )
-            .also { dto -> dto.assertFormuer(okonomi.formuer) }
+        ).also { dto -> dto.assertFormuer(okonomi.formuer) }
     }
 
     @Test
@@ -50,21 +49,20 @@ class FormueIntegrationTest : AbstractIntegrationTest() {
         doGet(
             uri = getFormueUrl(soknad.id),
             FormueDto::class.java,
-        )
-            .also { dto ->
-                assertThat(
-                    listOf(
-                        dto.hasBrukskonto,
-                        dto.hasSparekonto,
-                        dto.hasBsu,
-                        dto.hasVerdipapirer,
-                        dto.hasLivsforsikring,
-                        dto.hasSparing,
-                    ),
-                ).allMatch { it == false }
+        ).also { dto ->
+            assertThat(
+                listOf(
+                    dto.hasBrukskonto,
+                    dto.hasSparekonto,
+                    dto.hasBsu,
+                    dto.hasVerdipapirer,
+                    dto.hasLivsforsikring,
+                    dto.hasSparing,
+                ),
+            ).allMatch { it == false }
 
-                assertThat(dto.beskrivelseSparing).isNull()
-            }
+            assertThat(dto.beskrivelseSparing).isNull()
+        }
     }
 
     @Test
@@ -103,18 +101,17 @@ class FormueIntegrationTest : AbstractIntegrationTest() {
             Formue(
                 type = FormueType.FORMUE_ANNET,
                 beskrivelse = "Beskrivelse av Sparing",
-            )
-                .let { formue -> opprettOkonomi(soknad.id).copy(formuer = setOf(formue)) }
+            ).let { formue -> opprettOkonomi(soknad.id).copy(formuer = setOf(formue)) }
                 .let { okonomi -> okonomiRepository.save(okonomi) }
 
         val formueDto =
             doGet(
                 uri = getFormueUrl(soknad.id),
                 FormueDto::class.java,
-            )
-                .also { dto -> dto.assertFormuer(okonomi.formuer) }
+            ).also { dto -> dto.assertFormuer(okonomi.formuer) }
 
-        okonomi.formuer.find { it.type == FormueType.FORMUE_ANNET }
+        okonomi.formuer
+            .find { it.type == FormueType.FORMUE_ANNET }
             ?.let { formue ->
                 assertThat(formueDto.beskrivelseSparing).isNotNull().isEqualTo(formue.beskrivelse)
             }
@@ -127,8 +124,7 @@ class FormueIntegrationTest : AbstractIntegrationTest() {
         doGet(
             uri = getVerdiUrl(soknad.id),
             responseBodyClass = VerdierDto::class.java,
-        )
-            .also { dto -> dto.assertFormuer(okonomi.formuer) }
+        ).also { dto -> dto.assertFormuer(okonomi.formuer) }
     }
 
     @Test
@@ -137,18 +133,17 @@ class FormueIntegrationTest : AbstractIntegrationTest() {
             Formue(
                 type = FormueType.VERDI_ANNET,
                 beskrivelse = "Beskrivelse av Verdi",
-            )
-                .let { formue -> opprettOkonomi(soknad.id).copy(formuer = setOf(formue)) }
+            ).let { formue -> opprettOkonomi(soknad.id).copy(formuer = setOf(formue)) }
                 .let { okonomi -> okonomiRepository.save(okonomi) }
 
         val verdierDto =
             doGet(
                 uri = getVerdiUrl(soknad.id),
                 VerdierDto::class.java,
-            )
-                .also { dto -> dto.assertFormuer(okonomi.formuer) }
+            ).also { dto -> dto.assertFormuer(okonomi.formuer) }
 
-        okonomi.formuer.find { it.type == FormueType.VERDI_ANNET }
+        okonomi.formuer
+            .find { it.type == FormueType.VERDI_ANNET }
             ?.let { formue ->
                 assertThat(verdierDto.beskrivelseVerdi).isNotNull().isEqualTo(formue.beskrivelse)
             }
@@ -161,23 +156,24 @@ class FormueIntegrationTest : AbstractIntegrationTest() {
                 hasBrukskonto = true,
                 hasBeskrivelseSparing = true,
                 beskrivelseSparing = "Beskrivelse av Sparing",
-            )
-                .also { input ->
-                    doPut(
-                        uri = getFormueUrl(soknad.id),
-                        requestBody = input,
-                        responseBodyClass = FormueDto::class.java,
-                    )
-                }
+            ).also { input ->
+                doPut(
+                    uri = getFormueUrl(soknad.id),
+                    requestBody = input,
+                    responseBodyClass = FormueDto::class.java,
+                )
+            }
 
         okonomiRepository.findByIdOrNull(soknad.id)!!.let { okonomi ->
-            assertThat(okonomi.formuer.toList()).hasSize(2)
+            assertThat(okonomi.formuer.toList())
+                .hasSize(2)
                 .anyMatch { it.type == FormueType.FORMUE_BRUKSKONTO }
                 .anyMatch { it.type == FormueType.FORMUE_ANNET && it.beskrivelse == input.beskrivelseSparing }
         }
 
         dokumentasjonsRepository.findAllBySoknadId(soknad.id).let { doklist ->
-            assertThat(doklist).hasSize(2)
+            assertThat(doklist)
+                .hasSize(2)
                 .anyMatch { it.type == FormueType.FORMUE_BRUKSKONTO }
                 .anyMatch { it.type == FormueType.FORMUE_ANNET }
         }
@@ -199,7 +195,8 @@ class FormueIntegrationTest : AbstractIntegrationTest() {
         )
 
         okonomiRepository.findByIdOrNull(soknad.id)!!.formuer.also { formuer ->
-            assertThat(formuer.toList()).hasSize(2)
+            assertThat(formuer.toList())
+                .hasSize(2)
                 .anyMatch { it.type == FormueType.VERDI_BOLIG }
                 .anyMatch { it.type == FormueType.VERDI_ANNET && it.beskrivelse == input.beskrivelseVerdi }
         }
@@ -212,8 +209,7 @@ class FormueIntegrationTest : AbstractIntegrationTest() {
         setOf(
             Formue(type = FormueType.VERDI_BOLIG),
             Formue(type = FormueType.VERDI_ANNET, beskrivelse = "Beskrivelse av Verdi"),
-        )
-            .also { okonomiRepository.save(opprettOkonomi(soknad.id).copy(formuer = it)) }
+        ).also { okonomiRepository.save(opprettOkonomi(soknad.id).copy(formuer = it)) }
 
         doGet(uri = getVerdiUrl(soknad.id), responseBodyClass = VerdierDto::class.java)
             .also { dto ->
@@ -240,7 +236,8 @@ class FormueIntegrationTest : AbstractIntegrationTest() {
             responseBodyClass = FormueDto::class.java,
         )
         assertThat(dokumentasjonsRepository.findAllBySoknadId(soknad.id))
-            .hasSize(1).allMatch { it.type == FormueType.FORMUE_BRUKSKONTO }
+            .hasSize(1)
+            .allMatch { it.type == FormueType.FORMUE_BRUKSKONTO }
 
         doPut(
             uri = getFormueUrl(soknad.id),

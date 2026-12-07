@@ -32,21 +32,18 @@ class SoknadJsonTypeEnumTest {
     private fun createInntekt(opplysningType: InntektType) {
         Inntekt(
             type = opplysningType,
-        )
-            .also { listOfInntekter.add(it) }
+        ).also { listOfInntekter.add(it) }
     }
 
     private fun createFormue(opplysningType: FormueType) {
         Formue(
             type = opplysningType,
-        )
-            .also { listOfFormue.addLast(it) }
+        ).also { listOfFormue.addLast(it) }
     }
 
     private fun createUtgift(opplysningType: UtgiftType) {
         Utgift(
             type = opplysningType,
-        )
-            .also { listOfUtgift.addLast(it) }
+        ).also { listOfUtgift.addLast(it) }
     }
 }

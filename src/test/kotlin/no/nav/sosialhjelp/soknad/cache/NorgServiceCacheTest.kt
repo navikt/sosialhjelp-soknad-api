@@ -35,7 +35,8 @@ class NorgServiceCacheTest : AbstractIntegrationTest() {
 
         verify(exactly = 1) { norgClient.hentNavEnhetForGeografiskTilknytning(GeografiskTilknytning(gt)) }
 
-        cacheManager.getCache(NorgCacheConfig.CACHE_NAME)
+        cacheManager
+            .getCache(NorgCacheConfig.CACHE_NAME)
             .let { cache -> cache!!.get("0301") }
             .let { wrapper -> wrapper!!.get() as NavEnhet }
             .also { navEnhet ->
@@ -45,7 +46,8 @@ class NorgServiceCacheTest : AbstractIntegrationTest() {
         // markere at norgClient ikke kalles på runde 2
         every { norgClient.hentNavEnhetForGeografiskTilknytning(GeografiskTilknytning(gt)) } returns null
 
-        norgService.getEnhetForGt("0301")
+        norgService
+            .getEnhetForGt("0301")
             ?.also {
                 assertThat(it.enhetsnavn).isEqualTo(enhetForGt!!.enhetsnavn)
                 assertThat(it.enhetsnummer).isEqualTo(enhetForGt.enhetsnummer)
@@ -55,9 +57,8 @@ class NorgServiceCacheTest : AbstractIntegrationTest() {
     }
 }
 
-private fun createNavEnhetDto(): NavEnhetDto {
-    return NavEnhetDto(
+private fun createNavEnhetDto(): NavEnhetDto =
+    NavEnhetDto(
         navn = "NavEnhet",
         enhetNr = "1234",
     )
-}

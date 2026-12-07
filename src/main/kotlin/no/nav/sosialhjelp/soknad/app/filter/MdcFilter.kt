@@ -100,7 +100,6 @@ object MdcExchangeFilter : ExchangeFilterFunction {
             .doOnEach {
                 currentOldContextMap = MDC.getCopyOfContextMap() ?: emptyMap()
                 MDC.setContextMap(currentOldContextMap + (copy ?: emptyMap()))
-            }
-            .doFinally { MDC.setContextMap(currentOldContextMap) }
+            }.doFinally { MDC.setContextMap(currentOldContextMap) }
     }
 }

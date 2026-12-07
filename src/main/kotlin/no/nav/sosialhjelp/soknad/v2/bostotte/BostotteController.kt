@@ -26,9 +26,7 @@ class BostotteController(
     @GetMapping
     fun getBostotte(
         @PathVariable("soknadId") soknadId: UUID,
-    ): BostotteDto {
-        return bostotteUseCaseHandler.getBostotteInfo(soknadId).toBostotteDto()
-    }
+    ): BostotteDto = bostotteUseCaseHandler.getBostotteInfo(soknadId).toBostotteDto()
 
     @PostMapping
     fun updateBostotte(
@@ -53,19 +51,25 @@ private fun Pair<BostotteInfo, Boolean?>.toBostotteDto() =
         )
     }
 
-private fun OkonomiDetalj.toUtbetalingBostotteDto(): UtbetalingBostotteDto {
-    return when (this) {
-        is Utbetaling ->
+private fun OkonomiDetalj.toUtbetalingBostotteDto(): UtbetalingBostotteDto =
+    when (this) {
+        is Utbetaling -> {
             UtbetalingBostotteDto(
                 mottaker = mottaker,
                 netto = netto,
                 utbetalingsdato = utbetalingsdato,
             )
+        }
+
         // Belop betyr at bruker har tastet inn dette som en okonomisk opplysning -> dette omhandler data fra register
-        is Belop -> UtbetalingBostotteDto(null, null, null)
-        else -> error("Feil type OkonomiDetalj lagret for UTBETALING_HUSBANKEN: ${this.javaClass}")
+        is Belop -> {
+            UtbetalingBostotteDto(null, null, null)
+        }
+
+        else -> {
+            error("Feil type OkonomiDetalj lagret for UTBETALING_HUSBANKEN: ${this.javaClass}")
+        }
     }
-}
 
 data class BostotteDto(
     val hasBostotte: Boolean?,
@@ -99,4 +103,7 @@ private fun BostotteSak.toBostotteSakDto() =
         vedtaksstatus = vedtaksstatus,
     )
 
-data class BostotteInput(val hasBostotte: Boolean? = null, val hasSamtykke: Boolean? = null)
+data class BostotteInput(
+    val hasBostotte: Boolean? = null,
+    val hasSamtykke: Boolean? = null,
+)

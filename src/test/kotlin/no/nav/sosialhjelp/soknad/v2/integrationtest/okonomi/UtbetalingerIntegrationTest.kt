@@ -21,27 +21,25 @@ class UtbetalingerIntegrationTest : AbstractOkonomiIntegrationTest() {
             Inntekt(InntektType.UTBETALING_SALG),
             Inntekt(InntektType.UTBETALING_UTBYTTE),
             Inntekt(InntektType.UTBETALING_ANNET, beskrivelse = beskrivelse),
-        )
-            .also {
-                okonomiRepository.save(
-                    opprettOkonomi(soknad.id)
-                        .copy(
-                            inntekter = it,
-                            bekreftelser = setOf(Bekreftelse(BekreftelseType.BEKREFTELSE_UTBETALING, verdi = true)),
-                        ),
-                )
-            }
+        ).also {
+            okonomiRepository.save(
+                opprettOkonomi(soknad.id)
+                    .copy(
+                        inntekter = it,
+                        bekreftelser = setOf(Bekreftelse(BekreftelseType.BEKREFTELSE_UTBETALING, verdi = true)),
+                    ),
+            )
+        }
 
         doGet(
             uri = getUrl(soknad.id),
             responseBodyClass = UtbetalingerDto::class.java,
-        )
-            .also { dto ->
-                assertThat(dto.hasUtbytte).isTrue()
-                assertThat(dto.hasSalg).isTrue()
-                assertThat(dto.hasAnnenUtbetaling).isTrue()
-                assertThat(dto.beskrivelseUtbetaling).isEqualTo(beskrivelse)
-            }
+        ).also { dto ->
+            assertThat(dto.hasUtbytte).isTrue()
+            assertThat(dto.hasSalg).isTrue()
+            assertThat(dto.hasAnnenUtbetaling).isTrue()
+            assertThat(dto.beskrivelseUtbetaling).isEqualTo(beskrivelse)
+        }
     }
 
     @Test
@@ -65,12 +63,14 @@ class UtbetalingerIntegrationTest : AbstractOkonomiIntegrationTest() {
 
         okonomiRepository.findByIdOrNull(soknad.id)!!.let { okonomi ->
             assertThat(okonomi.bekreftelser).anyMatch { it.type == BekreftelseType.BEKREFTELSE_UTBETALING }
-            assertThat(okonomi.inntekter.toList()).hasSize(2)
+            assertThat(okonomi.inntekter.toList())
+                .hasSize(2)
                 .anyMatch { it.type == InntektType.UTBETALING_UTBYTTE }
                 .anyMatch { it.type == InntektType.UTBETALING_ANNET && it.beskrivelse == beskrivelse }
         }
         dokRepository.findAllBySoknadId(soknad.id).also { dok ->
-            assertThat(dok).hasSize(2)
+            assertThat(dok)
+                .hasSize(2)
                 .anyMatch { it.type == InntektType.UTBETALING_UTBYTTE }
                 .anyMatch { it.type == InntektType.UTBETALING_ANNET }
         }

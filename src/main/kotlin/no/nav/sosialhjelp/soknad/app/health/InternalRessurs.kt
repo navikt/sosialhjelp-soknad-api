@@ -9,7 +9,5 @@ import org.springframework.web.bind.annotation.RestController
 @RequestMapping("/internal")
 class InternalRessurs {
     @GetMapping("/isAlive", produces = [MediaType.TEXT_PLAIN_VALUE])
-    fun isAlive(): String {
-        return "{status : \"ok\", message: \"Appen fungerer\"}"
-    }
+    fun isAlive(): String = "{status : \"ok\", message: \"Appen fungerer\"}"
 }

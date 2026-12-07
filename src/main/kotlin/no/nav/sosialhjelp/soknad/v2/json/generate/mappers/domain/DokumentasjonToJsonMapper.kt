@@ -73,10 +73,12 @@ class DokumentasjonToJsonMapper(
     }
 }
 
-private data class VedleggKey(val type: String?, val tilleggsinfo: String?)
+private data class VedleggKey(
+    val type: String?,
+    val tilleggsinfo: String?,
+)
 
-private fun Dokumentasjon.toJsonVedleggWithoutFiler() =
-    JsonVedlegg(type.getVedleggTypeString(), mapToTilleggsinfo(), null, status.toVedleggStatusString(), emptyList(), if (type.isUtgiftTypeAnnet()) JsonVedlegg.HendelseType.BRUKER else JsonVedlegg.HendelseType.SOKNAD, if (type.isUtgiftTypeAnnet()) null else UUID.randomUUID().toString())
+private fun Dokumentasjon.toJsonVedleggWithoutFiler() = JsonVedlegg(type.getVedleggTypeString(), mapToTilleggsinfo(), null, status.toVedleggStatusString(), emptyList(), if (type.isUtgiftTypeAnnet()) JsonVedlegg.HendelseType.BRUKER else JsonVedlegg.HendelseType.SOKNAD, if (type.isUtgiftTypeAnnet()) null else UUID.randomUUID().toString())
 
 internal fun DokumentasjonStatus.toVedleggStatusString(): String =
     when (this) {
@@ -84,9 +86,8 @@ internal fun DokumentasjonStatus.toVedleggStatusString(): String =
         DokumentasjonStatus.LEVERT_TIDLIGERE -> Vedleggstatus.VedleggAlleredeSendt.name
     }
 
-private fun Dokumentasjon.mapToTilleggsinfo(): String {
-    return type.getVedleggTillegginfoString()
+private fun Dokumentasjon.mapToTilleggsinfo(): String =
+    type.getVedleggTillegginfoString()
         ?: error("Mangler mapping for vedleggType.tilleggsinfo: $type")
-}
 
 private fun OpplysningType.isUtgiftTypeAnnet() = this == UtgiftType.UTGIFTER_ANDRE_UTGIFTER

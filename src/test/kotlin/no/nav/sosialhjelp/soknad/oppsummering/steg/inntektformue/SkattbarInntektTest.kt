@@ -64,16 +64,12 @@ internal class SkattbarInntektTest {
         assertThat(inntekt.labelSvarMap["utbetalinger.utbetaling.skattetrekk.label"]!!.value).isEqualTo("123.0")
     }
 
-    private fun createOkonomi(): JsonOkonomi {
-        return JsonOkonomi(JsonOkonomiopplysninger(emptyList(), emptyList(), null, emptyList(), null), null)
-    }
+    private fun createOkonomi(): JsonOkonomi = JsonOkonomi(JsonOkonomiopplysninger(emptyList(), emptyList(), null, emptyList(), null), null)
 
     private fun createUtbetaling(
         fom: String,
         tom: String,
         brutto: Double,
         skattetrekk: Double,
-    ): JsonOkonomiOpplysningUtbetaling {
-        return JsonOkonomiOpplysningUtbetaling(JsonKilde.SYSTEM, SoknadJsonTyper.UTBETALING_SKATTEETATEN, "", false, brutto = brutto, skattetrekk = skattetrekk, periodeFom = fom, periodeTom = tom, organisasjon = JsonOrganisasjon("arbeidsgiver", ""))
-    }
+    ): JsonOkonomiOpplysningUtbetaling = JsonOkonomiOpplysningUtbetaling(JsonKilde.SYSTEM, SoknadJsonTyper.UTBETALING_SKATTEETATEN, "", false, brutto = brutto, skattetrekk = skattetrekk, periodeFom = fom, periodeTom = tom, organisasjon = JsonOrganisasjon("arbeidsgiver", ""))
 }

@@ -41,7 +41,8 @@ class PersonServiceCacheTest : AbstractIntegrationTest() {
 
         personService.hasAdressebeskyttelse("ident")
 
-        cacheManager.getCache(CACHE_NAME)!!
+        cacheManager
+            .getCache(CACHE_NAME)!!
             .get("ident")!!
             .let { it.get() as Boolean }
             .also { assertThat(it).isFalse }
@@ -74,7 +75,8 @@ class PersonServiceCacheTest : AbstractIntegrationTest() {
 
         personService.hasAdressebeskyttelse("ident")
 
-        cacheManager.getCache(CACHE_NAME)!!
+        cacheManager
+            .getCache(CACHE_NAME)!!
             .get("ident")!!
             .let { it.get() as Boolean }
             .also { assertThat(it).isFalse }

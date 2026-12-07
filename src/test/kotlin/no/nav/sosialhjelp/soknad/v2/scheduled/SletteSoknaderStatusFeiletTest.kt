@@ -46,7 +46,8 @@ class SletteSoknaderStatusFeiletTest : AbstractJobTest() {
             sletteJob.sletteSoknaderStatusFeilet()
 
             soknadRepository.findAll().also { assertThat(it).hasSize(1) }
-            metadataRepository.findAll()
+            metadataRepository
+                .findAll()
                 .also { metadata -> assertThat(metadata).hasSize(1).allMatch { it.status == INNSENDING_FEILET } }
         }
 
@@ -60,11 +61,13 @@ class SletteSoknaderStatusFeiletTest : AbstractJobTest() {
 
             sletteJob.sletteSoknaderStatusFeilet()
 
-            soknadRepository.findAll()
+            soknadRepository
+                .findAll()
                 .also { assertThat(it).hasSize(3) }
                 .map { it.id }
                 .forEach { id ->
-                    metadataRepository.findByIdOrNull(id)!!
+                    metadataRepository
+                        .findByIdOrNull(id)!!
                         .also {
                             assertThat(it).isNotNull()
                             assertThat(it.status).isNotEqualTo(INNSENDING_FEILET)

@@ -14,9 +14,7 @@ class CitizenPrincipal(
     val token: String = requireBearerToken(token)
     val userId: String get() = getName()
 
-    override fun <A : Any> getAttribute(name: String): A? {
-        return super.getAttribute(name)
-    }
+    override fun <A : Any> getAttribute(name: String): A? = super.getAttribute(name)
 }
 
 private fun citizenDelegate(

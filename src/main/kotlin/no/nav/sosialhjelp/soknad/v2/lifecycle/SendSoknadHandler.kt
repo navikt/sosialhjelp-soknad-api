@@ -43,8 +43,7 @@ class SendSoknadHandler(
                         digisosId = digisosId,
                         innsendingsTidspunkt = innsendingstidspunkt,
                     )
-                }
-                .onFailure { e -> handleError(soknadId, navEnhet, e) }
+                }.onFailure { e -> handleError(soknadId, navEnhet, e) }
                 .getOrThrow()
                 .also {
                     runCatching { uploadClient.delete(soknadId, keepMellomlagring = true) }
@@ -60,15 +59,15 @@ class SendSoknadHandler(
         return metadataService.getSoknadSendtInfo(soknadId).copy(navEnhetNavn = navEnhet.enhetsnavn)
     }
 
-    fun getDeletionDate(soknadId: UUID): LocalDateTime {
-        return metadataService.getMetadataForSoknad(soknadId)
+    fun getDeletionDate(soknadId: UUID): LocalDateTime =
+        metadataService
+            .getMetadataForSoknad(soknadId)
             .run {
                 when (status) {
                     SoknadStatus.INNSENDING_FEILET -> tidspunkt.opprettet.plusDays(19)
                     else -> tidspunkt.opprettet.plusDays(14)
                 }
             }
-    }
 
     private fun handleError(
         soknadId: UUID,
@@ -76,8 +75,14 @@ class SendSoknadHandler(
         e: Throwable,
     ): Nothing {
         when (e) {
-            is AlleredeMottattException -> soknadMottattHandler.resolveSoknadMottatt(soknadId, navEnhet, e.digisosId)
-            is MottakPabegyntException -> throw e
+            is AlleredeMottattException -> {
+                soknadMottattHandler.resolveSoknadMottatt(soknadId, navEnhet, e.digisosId)
+            }
+
+            is MottakPabegyntException -> {
+                throw e
+            }
+
             else -> {
                 metadataService.updateSendingFeilet(soknadId)
                 throw e

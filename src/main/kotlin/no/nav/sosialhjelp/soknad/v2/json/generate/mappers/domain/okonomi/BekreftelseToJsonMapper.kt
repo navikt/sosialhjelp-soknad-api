@@ -21,7 +21,8 @@ class BekreftelseToJsonMapper(
 
     // "Gammel modell" legger til samtykke uavhengig av om eksisterende bostotte er true eller false
     private fun bostotteSamtykke(): List<JsonOkonomibekreftelse> =
-        bekreftelser.find { it.type == BekreftelseType.BOSTOTTE }
+        bekreftelser
+            .find { it.type == BekreftelseType.BOSTOTTE }
             ?.takeIf { !it.verdi }
             ?.let { bostotte ->
                 listOf(
@@ -33,22 +34,20 @@ class BekreftelseToJsonMapper(
                         bekreftelsesDato = TimestampUtil.convertToOffsettDateTimeUTCString(bostotte.tidspunkt),
                     ),
                 )
-            }
-            .orEmpty()
+            }.orEmpty()
 }
 
-private fun Bekreftelse.toJsonBekreftelse(): JsonOkonomibekreftelse {
-    return JsonOkonomibekreftelse(
+private fun Bekreftelse.toJsonBekreftelse(): JsonOkonomibekreftelse =
+    JsonOkonomibekreftelse(
         kilde = JsonKilde.BRUKER,
         type = type.toSoknadJsonTypeString(),
         tittel = type.toTittel(),
         verdi = verdi,
         bekreftelsesDato = TimestampUtil.convertToOffsettDateTimeUTCString(tidspunkt),
     )
-}
 
-internal fun BekreftelseType.toTittel(): String {
-    return when (this) {
+internal fun BekreftelseType.toTittel(): String =
+    when (this) {
         BekreftelseType.BEKREFTELSE_BARNEUTGIFTER -> "Utgifter til barn"
         BekreftelseType.BEKREFTELSE_BOUTGIFTER -> "Boutgifter"
         BekreftelseType.BEKREFTELSE_SPARING -> "Bankinnskudd eller annen sparing."
@@ -59,9 +58,7 @@ internal fun BekreftelseType.toTittel(): String {
         BekreftelseType.STUDIELAN_BEKREFTELSE -> "Mottar lån/stipend fra Lånekassen."
         BekreftelseType.UTBETALING_SKATTEETATEN_SAMTYKKE -> "Har gitt samtykke til innhenting av inntektsopplysninger fra Skatteetaten."
     }
-}
 
-private fun BekreftelseType.toSoknadJsonTypeString(): String {
-    return OpplysningTypeMapper.getJsonVerdier(this).navn?.verdi
+private fun BekreftelseType.toSoknadJsonTypeString(): String =
+    OpplysningTypeMapper.getJsonVerdier(this).navn?.verdi
         ?: error("Manglende BekreftelsesType-mapping for $this")
-}
