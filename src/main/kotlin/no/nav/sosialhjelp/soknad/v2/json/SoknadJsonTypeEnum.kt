@@ -1,6 +1,8 @@
 package no.nav.sosialhjelp.soknad.v2.json
 
-enum class SoknadJsonTypeEnum(val verdi: String) {
+enum class SoknadJsonTypeEnum(
+    val verdi: String,
+) {
     BARNEBIDRAG("barnebidrag"),
     BOSTOTTE("bostotte"),
     BOSTOTTE_SAMTYKKE("bostotte_samtykke"),

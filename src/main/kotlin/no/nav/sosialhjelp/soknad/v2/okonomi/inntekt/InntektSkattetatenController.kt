@@ -16,30 +16,28 @@ class InntektSkattetatenController(
     @GetMapping
     fun getSkattbarInntekt(
         @PathVariable("soknadId") soknadId: UUID,
-    ): SkattbarInntektDto {
-        return useCaseHandler.getInntektSkattInfo(soknadId)
+    ): SkattbarInntektDto =
+        useCaseHandler
+            .getInntektSkattInfo(soknadId)
             .let {
                 SkattbarInntektDto(
                     inntektSkatteetaten = it.inntekt?.toInntektFraOrganisasjonDtos() ?: emptyList(),
                     inntektFraSkatteetatenFeilet = it.getFailed,
                 )
             }
-    }
 }
 
-private fun Inntekt.toInntektFraOrganisasjonDtos(): List<InntektFraOrganisasjonDto> {
-    return inntektDetaljer.detaljer
+private fun Inntekt.toInntektFraOrganisasjonDtos(): List<InntektFraOrganisasjonDto> =
+    inntektDetaljer.detaljer
         .map {
             it as? Utbetaling ?: throw IllegalStateException("Feil Detaljtype for inntektDetaljer: ${it::class}")
-        }
-        .sortedByDescending { it.periodeFom }
+        }.sortedByDescending { it.periodeFom }
         .groupBy { it.periodeFom }
         .values
         .map { it.toInntektFraOrganisasjonDto() }
-}
 
-private fun List<Utbetaling>.toInntektFraOrganisasjonDto(): InntektFraOrganisasjonDto {
-    return this
+private fun List<Utbetaling>.toInntektFraOrganisasjonDto(): InntektFraOrganisasjonDto =
+    this
         .groupBy { it.organisasjon }
         .map { (org, utbetalinger) ->
             OrganisasjonDto(
@@ -49,17 +47,14 @@ private fun List<Utbetaling>.toInntektFraOrganisasjonDto(): InntektFraOrganisasj
                 tom = utbetalinger.first().periodeTom?.toString(),
                 utbetalinger = utbetalinger.map { it.toUtbetalingDto() },
             )
-        }
-        .let { dtos -> InntektFraOrganisasjonDto(dtos) }
-}
+        }.let { dtos -> InntektFraOrganisasjonDto(dtos) }
 
-private fun Utbetaling.toUtbetalingDto(): UtbetalingFraSkatteetatenDto {
-    return UtbetalingFraSkatteetatenDto(
+private fun Utbetaling.toUtbetalingDto(): UtbetalingFraSkatteetatenDto =
+    UtbetalingFraSkatteetatenDto(
         brutto = brutto,
         forskuddstrekk = skattetrekk,
         tittel = tittel,
     )
-}
 
 data class SkattbarInntektDto(
     val inntektSkatteetaten: List<InntektFraOrganisasjonDto>,

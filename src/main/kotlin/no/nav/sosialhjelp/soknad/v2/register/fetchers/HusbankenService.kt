@@ -24,11 +24,10 @@ import no.nav.sosialhjelp.soknad.inntekt.husbanken.domain.Utbetaling as Utbetali
 class HusbankenService(
     private val husbankenClient: HusbankenClient,
 ) {
-    fun getBostotte(): Pair<List<BostotteSak>, Inntekt?> {
-        return doGetBostotte(LocalDate.now().minusDays(60), LocalDate.now())
+    fun getBostotte(): Pair<List<BostotteSak>, Inntekt?> =
+        doGetBostotte(LocalDate.now().minusDays(60), LocalDate.now())
             .toDomain()
             .let { Pair(saveToSaker(it), saveToInntekt(it)) }
-    }
 
     private fun doGetBostotte(
         fra: LocalDate = LocalDate.now().minusDays(60),
@@ -36,10 +35,12 @@ class HusbankenService(
     ): BostotteDto =
         when (val response = husbankenClient.getBostotte(fra, til)) {
             is HusbankenResponse.Success -> response.bostotte
+
             is HusbankenResponse.Error -> throw HusbankenException(
                 melding = resolveErrorMessage(response.e),
                 cause = response.e,
             )
+
             is HusbankenResponse.Null -> error("Response from Husbanken was null")
         }
 

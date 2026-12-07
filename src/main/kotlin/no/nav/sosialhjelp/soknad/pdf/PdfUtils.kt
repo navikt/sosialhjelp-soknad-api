@@ -5,10 +5,10 @@ import org.apache.commons.lang3.LocaleUtils
 import org.springframework.stereotype.Component
 
 @Component
-class PdfUtils(private val navMessageSource: NavMessageSource) {
-    fun getTekst(key: String?): String? {
-        return navMessageSource.getBundleFor("soknadsosialhjelp", LocaleUtils.toLocale("nb_NO")).getProperty(key)
-    }
+class PdfUtils(
+    private val navMessageSource: NavMessageSource,
+) {
+    fun getTekst(key: String?): String? = navMessageSource.getBundleFor("soknadsosialhjelp", LocaleUtils.toLocale("nb_NO")).getProperty(key)
 
     fun skrivInfotekst(
         pdf: PdfGenerator,

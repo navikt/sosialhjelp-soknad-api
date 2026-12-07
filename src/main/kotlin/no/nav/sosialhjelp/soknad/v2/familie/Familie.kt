@@ -11,7 +11,9 @@ import org.springframework.stereotype.Repository
 import java.util.UUID
 
 @Repository
-interface FamilieRepository : UpsertRepository<Familie>, ListCrudRepository<Familie, UUID>
+interface FamilieRepository :
+    UpsertRepository<Familie>,
+    ListCrudRepository<Familie, UUID>
 
 @Table
 data class Familie(

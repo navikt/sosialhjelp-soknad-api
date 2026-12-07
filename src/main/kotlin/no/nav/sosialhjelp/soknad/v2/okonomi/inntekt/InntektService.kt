@@ -40,13 +40,15 @@ interface NavYtelseService {
 class InntektService(
     private val okonomiService: OkonomiService,
     private val integrasjonStatusService: IntegrasjonStatusService,
-) : StudielanService, UtbetalingerService, NavYtelseService {
+) : StudielanService,
+    UtbetalingerService,
+    NavYtelseService {
     @Transactional(readOnly = true)
-    override fun getHarStudielan(soknadId: UUID): Boolean? {
-        return okonomiService.getBekreftelser(soknadId)
+    override fun getHarStudielan(soknadId: UUID): Boolean? =
+        okonomiService
+            .getBekreftelser(soknadId)
             .find { it.type == BekreftelseType.STUDIELAN_BEKREFTELSE }
             ?.verdi
-    }
 
     @Transactional
     override fun updateStudielan(
@@ -67,19 +69,20 @@ class InntektService(
     }
 
     @Transactional(readOnly = true)
-    override fun getUtbetalinger(soknadId: UUID): List<Inntekt>? {
-        return okonomiService.getBekreftelser(soknadId)
+    override fun getUtbetalinger(soknadId: UUID): List<Inntekt>? =
+        okonomiService
+            .getBekreftelser(soknadId)
             .find { it.type == BekreftelseType.BEKREFTELSE_UTBETALING }
             ?.verdi
             ?.let { bekreftelse ->
                 if (bekreftelse) {
-                    okonomiService.getInntekter(soknadId)
+                    okonomiService
+                        .getInntekter(soknadId)
                         .filter { brukerUtbetalingerTypes.contains(it.type) }
                 } else {
                     emptyList()
                 }
             }
-    }
 
     @Transactional
     override fun updateUtbetalinger(
@@ -111,13 +114,9 @@ class InntektService(
         }
     }
 
-    override fun getNavYtelse(soknadId: UUID): Inntekt? {
-        return okonomiService.getInntekter(soknadId).find { it.type == InntektType.UTBETALING_NAVYTELSE }
-    }
+    override fun getNavYtelse(soknadId: UUID): Inntekt? = okonomiService.getInntekter(soknadId).find { it.type == InntektType.UTBETALING_NAVYTELSE }
 
-    override fun getIntegrasjonStatusNavYtelse(soknadId: UUID): Boolean? {
-        return integrasjonStatusService.hasFetchUtbetalingerFraNavFailed(soknadId)
-    }
+    override fun getIntegrasjonStatusNavYtelse(soknadId: UUID): Boolean? = integrasjonStatusService.hasFetchUtbetalingerFraNavFailed(soknadId)
 
     companion object {
         private val brukerUtbetalingerTypes: List<InntektType> =

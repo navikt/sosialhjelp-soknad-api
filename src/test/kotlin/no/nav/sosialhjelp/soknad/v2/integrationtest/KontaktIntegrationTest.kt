@@ -329,7 +329,8 @@ class KontaktIntegrationTest : AbstractIntegrationTest() {
             assertThat(it.mottaker).isEqualTo(NavEnhet("Sandvika Nav-senter", "1212", KOMMUNENUMMER, "123", KOMMUNENAVN))
         }
 
-        metadataRepository.findByIdOrNull(lagretSoknad.id)!!
+        metadataRepository
+            .findByIdOrNull(lagretSoknad.id)!!
             .also { assertThat(it.soknadType).isEqualTo(SoknadType.KORT) }
 
         val dokumentasjon = dokumentasjonRepository.findAllBySoknadId(lagretSoknad.id)
@@ -356,8 +357,7 @@ class KontaktIntegrationTest : AbstractIntegrationTest() {
         forfallsdato: String,
         utbetalingsdato: String = "2022-10-01T00:00:00Z",
         status: JsonUtbetaling.Status = JsonUtbetaling.Status.PLANLAGT_UTBETALING,
-    ): JsonHendelse =
-        JsonUtbetaling(utbetalingsreferanse = "", hendelsestidspunkt = tidspunkt, forfallsdato = forfallsdato, status = status, utbetalingsdato = utbetalingsdato)
+    ): JsonHendelse = JsonUtbetaling(utbetalingsreferanse = "", hendelsestidspunkt = tidspunkt, forfallsdato = forfallsdato, status = status, utbetalingsdato = utbetalingsdato)
 
     @Test
     fun `skal slette dokumentasjon og dokumenter ved overgang til standard soknad`() {
@@ -415,13 +415,14 @@ class KontaktIntegrationTest : AbstractIntegrationTest() {
                 hendelser = listOf(JsonSoknadsStatus(JsonSoknadsStatus.Status.MOTTATT, LocalDate.now().minusMonths(1).toIsoString())),
             )
 
-        dokumentasjonRepository.findAllBySoknadId(lagretSoknad.id).find { it.type == AnnenDokumentasjonType.BEHOV }!!
+        dokumentasjonRepository
+            .findAllBySoknadId(lagretSoknad.id)
+            .find { it.type == AnnenDokumentasjonType.BEHOV }!!
             .run {
                 copy(
                     status = DokumentasjonStatus.FORVENTET,
                 )
-            }
-            .also { dokumentasjonRepository.save(it) }
+            }.also { dokumentasjonRepository.save(it) }
 
         val adresserInput =
             AdresserInput(
@@ -439,7 +440,8 @@ class KontaktIntegrationTest : AbstractIntegrationTest() {
             assertThat(it.mottaker).isEqualTo(NavEnhet("Sandvika Nav-senter", "1212", KOMMUNENUMMER, "123", KOMMUNENAVN))
         }
 
-        metadataRepository.findByIdOrNull(lagretSoknad.id)!!
+        metadataRepository
+            .findByIdOrNull(lagretSoknad.id)!!
             .also { assertThat(it.soknadType).isEqualTo(SoknadType.STANDARD) }
 
         val dokumentasjon = dokumentasjonRepository.findAllBySoknadId(lagretSoknad.id)
@@ -456,8 +458,8 @@ class KontaktIntegrationTest : AbstractIntegrationTest() {
         const val KOMMUNENUMMER = "3201"
         const val KOMMUNENAVN = "Bærum"
 
-        fun createKommuneInfos(): Map<String, KommuneInfo> {
-            return mapOf(
+        fun createKommuneInfos(): Map<String, KommuneInfo> =
+            mapOf(
                 KOMMUNENUMMER to
                     KommuneInfo(
                         KOMMUNENUMMER,
@@ -470,6 +472,5 @@ class KontaktIntegrationTest : AbstractIntegrationTest() {
                         KOMMUNENAVN,
                     ),
             )
-        }
     }
 }

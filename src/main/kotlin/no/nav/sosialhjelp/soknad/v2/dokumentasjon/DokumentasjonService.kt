@@ -47,10 +47,9 @@ class DokumentasjonServiceImpl(
     override fun opprettDokumentasjon(
         soknadId: UUID,
         opplysningType: OpplysningType,
-    ): Dokumentasjon {
-        return dokumentasjonRepository.findAllBySoknadId(soknadId).find { it.type == opplysningType }
+    ): Dokumentasjon =
+        dokumentasjonRepository.findAllBySoknadId(soknadId).find { it.type == opplysningType }
             ?: dokumentasjonRepository.save(Dokumentasjon(soknadId = soknadId, type = opplysningType))
-    }
 
     @Transactional
     override fun fjernForventetDokumentasjon(
@@ -76,7 +75,8 @@ class DokumentasjonServiceImpl(
 
     @Transactional
     override fun updateDokumentasjon(dokumentasjon: Dokumentasjon) {
-        dokumentasjonRepository.findBySoknadIdAndType(dokumentasjon.soknadId, dokumentasjon.type)
+        dokumentasjonRepository
+            .findBySoknadIdAndType(dokumentasjon.soknadId, dokumentasjon.type)
             ?.also { dokumentasjonRepository.save(dokumentasjon) }
             ?: error("Dokumentasjon finnes ikke for ${dokumentasjon.type}")
     }
@@ -90,6 +90,7 @@ class DokumentasjonServiceImpl(
             SoknadType.KORT -> {
                 obligatoriskeDokumentasjonsTyperForKortSoknad.forEach { opprettDokumentasjon(soknadId, it) }
             }
+
             SoknadType.STANDARD -> {
                 opprettDokumentasjon(soknadId, AnnenDokumentasjonType.SKATTEMELDING)
                 opprettDokumentasjon(soknadId, UtgiftType.UTGIFTER_ANDRE_UTGIFTER)
@@ -100,8 +101,7 @@ class DokumentasjonServiceImpl(
     override fun findDokumentasjonByType(
         soknadId: UUID,
         type: OpplysningType,
-    ): Dokumentasjon? =
-        dokumentasjonRepository.findBySoknadIdAndType(soknadId, type)
+    ): Dokumentasjon? = dokumentasjonRepository.findBySoknadIdAndType(soknadId, type)
 
     private val obligatoriskeDokumentasjonsTyperForKortSoknad: List<OpplysningType> =
         listOf(

@@ -81,7 +81,8 @@ object VedleggskravStatistikkUtil {
         val vedleggMetadataListe = VedleggMetadataListe()
 
         vedleggMetadataListe.vedleggListe =
-            requireNotNull(json.vedlegg).vedlegg
+            requireNotNull(json.vedlegg)
+                .vedlegg
                 .map {
                     VedleggMetadata(
                         skjema = it.type,

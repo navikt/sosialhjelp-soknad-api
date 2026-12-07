@@ -17,7 +17,8 @@ class ArbeidsforholdFetcher(
     override suspend fun fetchAndSave(
         soknadId: UUID,
     ) {
-        arbeidsforholdService.hentArbeidsforhold()
+        arbeidsforholdService
+            .hentArbeidsforhold()
             ?.let { arbeidsforhold ->
                 livssituasjonService.updateArbeidsforhold(
                     soknadId,

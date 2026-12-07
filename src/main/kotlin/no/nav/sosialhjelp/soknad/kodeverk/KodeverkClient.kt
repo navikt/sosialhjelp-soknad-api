@@ -43,26 +43,23 @@ class KodeverkClient(
                         .path("/api/v1/kodeverk/{kodeverksnavn}/koder/betydninger")
                         .queryParam("spraak", SPRAK_NORSK_BOKMAL)
                         .build(kodeverksnavn.value)
-                }
-                .header(HttpHeaders.AUTHORIZATION, "Bearer $token")
+                }.header(HttpHeaders.AUTHORIZATION, "Bearer $token")
                 .retrieve()
                 .bodyToMono<KodeverkDto>()
                 .block() ?: error("Kodeverk - ugyldig data")
-        }
-            .onFailure { e ->
-                when (e) {
-                    is WebClientResponseException -> logger.warn("Kodeverk - ${e.statusCode}", e)
-                    else -> logger.error("Kodeverk - noe uventet feilet", e)
-                }
+        }.onFailure { e ->
+            when (e) {
+                is WebClientResponseException -> logger.warn("Kodeverk - ${e.statusCode}", e)
+                else -> logger.error("Kodeverk - noe uventet feilet", e)
             }
-            .getOrThrow()
+        }.getOrThrow()
 
     private val webClient =
-        webClientBuilder.configureWebClientBuilder(createNavFssServiceHttpClient())
+        webClientBuilder
+            .configureWebClientBuilder(createNavFssServiceHttpClient())
             .codecs {
                 it.defaultCodecs().jacksonJsonDecoder(JacksonJsonDecoder(soknadJacksonMapper))
-            }
-            .baseUrl(kodeverkUrl)
+            }.baseUrl(kodeverkUrl)
             .build()
 
     companion object {

@@ -7,8 +7,9 @@ import org.springframework.stereotype.Component
 class HentAdresseService(
     private val hentAdresseClient: HentAdresseClient,
 ) {
-    fun hentKartverketMatrikkelAdresse(matrikkelId: String): KartverketMatrikkelAdresse? {
-        return hentAdresseClient.hentMatrikkelAdresse(matrikkelId)
+    fun hentKartverketMatrikkelAdresse(matrikkelId: String): KartverketMatrikkelAdresse? =
+        hentAdresseClient
+            .hentMatrikkelAdresse(matrikkelId)
             ?.let {
                 KartverketMatrikkelAdresse(
                     kommunenummer = it.matrikkelnummer?.kommunenummer,
@@ -20,5 +21,4 @@ class HentAdresseService(
                     bydelsnummer = it.bydel?.bydelsnummer,
                 )
             }
-    }
 }

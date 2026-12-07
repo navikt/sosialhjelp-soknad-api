@@ -35,7 +35,8 @@ class LeaderElectionImpl(
         if (leader == null || lastCallTime.isBefore(now.minusMinutes(2))) {
             try {
                 val response =
-                    webClient.get()
+                    webClient
+                        .get()
                         .retrieve()
                         .bodyToMono<String>()
                         .block()
@@ -56,7 +57,5 @@ class LeaderElectionImpl(
 }
 
 class NoLeaderElection : LeaderElection {
-    override fun isLeader(): Boolean {
-        return true
-    }
+    override fun isLeader(): Boolean = true
 }

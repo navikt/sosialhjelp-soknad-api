@@ -68,29 +68,26 @@ object MapperHelper {
         return sistEndredeNavn
     }
 
-    private fun MetadataInfo.getEndringstidspunktOrNull(): LocalDateTime? {
-        return if (metadata.master.equals(FREG, ignoreCase = true)) {
+    private fun MetadataInfo.getEndringstidspunktOrNull(): LocalDateTime? =
+        if (metadata.master.equals(FREG, ignoreCase = true)) {
             folkeregistermetadata?.ajourholdstidspunkt
         } else {
             metadata.endringer.maxByOrNull { it.registrert }?.registrert
         }
-    }
 
     private fun MetadataDto.sisteEndringOrNull(): EndringDto? = endringer.maxByOrNull { it.registrert }
 
     private fun flereRegistrertSamtidig(
         first: LocalDateTime?,
         list: List<LocalDateTime?>,
-    ): Boolean {
-        return when (first) {
+    ): Boolean =
+        when (first) {
             null -> list.count { it == null } > 1
             else -> list.filterNotNull().count { first.isEqual(it) } > 1
         }
-    }
 
-    private fun erKildeUdokumentert(metadata: MetadataDto): Boolean {
-        return PDL.equals(metadata.master, ignoreCase = true) &&
+    private fun erKildeUdokumentert(metadata: MetadataDto): Boolean =
+        PDL.equals(metadata.master, ignoreCase = true) &&
             metadata.sisteEndringOrNull() != null &&
             metadata.sisteEndringOrNull()?.kilde == BRUKER_SELV
-    }
 }

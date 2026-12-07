@@ -24,12 +24,13 @@ class UtgiftToJsonMapper(
             UtgiftType.UTGIFTER_HUSLEIE, UtgiftType.UTGIFTER_BOLIGLAN, UtgiftType.UTGIFTER_BOLIGLAN_RENTER,
             UtgiftType.UTGIFTER_BOLIGLAN_AVDRAG,
             -> return jsonOkonomi.oversikt!!.let { oversikt -> jsonOkonomi.copy(oversikt = oversikt.copy(utgift = oversikt.utgift.orEmpty() + toJsonOversiktUtgifter())) }
+
             else -> return jsonOkonomi.copy(opplysninger = jsonOkonomi.opplysninger.copy(utgift = jsonOkonomi.opplysninger.utgift.orEmpty() + toJsonOpplysningUtgifter()))
         }
     }
 
-    private fun Utgift.toJsonOversiktUtgifter(): List<JsonOkonomioversiktUtgift> {
-        return utgiftDetaljer.detaljer.let { detaljer ->
+    private fun Utgift.toJsonOversiktUtgifter(): List<JsonOkonomioversiktUtgift> =
+        utgiftDetaljer.detaljer.let { detaljer ->
             if (detaljer.isEmpty()) {
                 listOf(toJsonOversiktUtgift())
             } else {
@@ -41,33 +42,36 @@ class UtgiftToJsonMapper(
                 }
             }
         }
-    }
 
-    private fun Utgift.handleAvdragRenter(detalj: AvdragRenter): List<JsonOkonomioversiktUtgift> {
-        return listOf(
+    private fun Utgift.handleAvdragRenter(detalj: AvdragRenter): List<JsonOkonomioversiktUtgift> =
+        listOf(
             JsonOkonomioversiktUtgift(JsonKilde.BRUKER, UtgiftType.UTGIFTER_BOLIGLAN_AVDRAG.toSoknadJsonTypeString(), toTittel(), false, detalj.avdrag?.toInt()),
             JsonOkonomioversiktUtgift(JsonKilde.BRUKER, UtgiftType.UTGIFTER_BOLIGLAN_RENTER.toSoknadJsonTypeString(), toTittel(), false, detalj.renter?.toInt()),
         )
-    }
 
-    private fun UtgiftType.toSoknadJsonTypeString(): String {
-        return OpplysningTypeMapper.getJsonVerdier(this).navn?.verdi
+    private fun UtgiftType.toSoknadJsonTypeString(): String =
+        OpplysningTypeMapper.getJsonVerdier(this).navn?.verdi
             ?: error("Fant ikke mapping for UtgiftType: $this")
-    }
 
-    private fun Utgift.toJsonOversiktUtgift(belop: Belop? = null) =
-        JsonOkonomioversiktUtgift(JsonKilde.BRUKER, type.toSoknadJsonTypeString(), toTittel(), false, belop?.belop?.toInt())
+    private fun Utgift.toJsonOversiktUtgift(belop: Belop? = null) = JsonOkonomioversiktUtgift(JsonKilde.BRUKER, type.toSoknadJsonTypeString(), toTittel(), false, belop?.belop?.toInt())
 
     private fun Utgift.toJsonOpplysningUtgifter(): List<JsonOkonomiOpplysningUtgift> {
         // Hvis bruker ikke har lagt til andre utgifter, så skal det ikke opprettes en tom opplysning.
         return utgiftDetaljer.detaljer.let { detaljer ->
             when {
-                detaljer.isEmpty() && UtgiftType.UTGIFTER_ANDRE_UTGIFTER == type -> emptyList()
-                detaljer.isEmpty() -> listOf(toJsonOpplysningUtgift())
-                else ->
+                detaljer.isEmpty() && UtgiftType.UTGIFTER_ANDRE_UTGIFTER == type -> {
+                    emptyList()
+                }
+
+                detaljer.isEmpty() -> {
+                    listOf(toJsonOpplysningUtgift())
+                }
+
+                else -> {
                     detaljer.map { detalj ->
                         this.copy().toJsonOpplysningUtgift(detalj as Belop, detalj.beskrivelse)
                     }
+                }
             }
         }
     }
@@ -75,12 +79,11 @@ class UtgiftToJsonMapper(
     private fun Utgift.toJsonOpplysningUtgift(
         belop: Belop? = null,
         detaljBeskrivelse: String? = null,
-    ) =
-        JsonOkonomiOpplysningUtgift(JsonKilde.BRUKER, type.toSoknadJsonTypeString(), toTittel(detaljBeskrivelse), false, belop?.belop?.toInt())
+    ) = JsonOkonomiOpplysningUtgift(JsonKilde.BRUKER, type.toSoknadJsonTypeString(), toTittel(detaljBeskrivelse), false, belop?.belop?.toInt())
 }
 
-private fun Utgift.toTittel(detaljBeskrivelse: String? = null): String {
-    return when (type) {
+private fun Utgift.toTittel(detaljBeskrivelse: String? = null): String =
+    when (type) {
         UtgiftType.UTGIFTER_ANNET_BO -> "Annen, bo (brukerangitt): ${detaljBeskrivelse ?: ""}"
         UtgiftType.UTGIFTER_ANNET_BARN -> "Annen, barn(brukerangitt): ${detaljBeskrivelse ?: ""}"
         UtgiftType.UTGIFTER_BARN_TANNREGULERING -> "Tannregulering for barn (siste regning)"
@@ -97,4 +100,3 @@ private fun Utgift.toTittel(detaljBeskrivelse: String? = null): String {
         UtgiftType.UTGIFTER_BOLIGLAN -> "Renter og avdrag på boliglån"
         UtgiftType.UTGIFTER_HUSLEIE -> "Husleie"
     }
-}

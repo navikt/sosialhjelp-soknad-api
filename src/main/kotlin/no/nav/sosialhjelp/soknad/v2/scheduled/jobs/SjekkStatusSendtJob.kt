@@ -32,23 +32,24 @@ class SjekkStatusSendtJob(
                 logger.info("Fant ${soknaderHasInnsynsfil.size} soknader med status SENDT som har innsynsfil. Oppdaterer status til MOTTATT_FSL.")
                 soknaderHasInnsynsfil.forEach { it.markAsMottatt() }
 
-                soknaderTooOld.minus(soknaderHasInnsynsfil.toSet())
+                soknaderTooOld
+                    .minus(soknaderHasInnsynsfil.toSet())
                     .also { logger.info("Fant ${it.size} soknader med status SENDT som ikke har innsynsfil. Oppdaterer metrics.") }
             }
 
-            metadataJobService.findOldSoknaderStatusSendt()
+            metadataJobService
+                .findOldSoknaderStatusSendt()
                 .also { metricsService.setAntallGamleSoknaderStatusSendt(it.size) }
         }
     }
 
     // finnes digisosSak.digisosSoker.metadata - så finnes også innsynsfilen
-    private fun SoknadMetadata.hasInnsynsfil(): Boolean {
-        return runCatching { fiksReadClient.getDigisosSakMedSporingsId(getDigisosId()).digisosSoker?.metadata != null }
+    private fun SoknadMetadata.hasInnsynsfil(): Boolean =
+        runCatching { fiksReadClient.getDigisosSakMedSporingsId(getDigisosId()).digisosSoker?.metadata != null }
             .getOrElse { e ->
                 logger.error("Feil ved henting av DigisosSak fra Fiks. digisosId=$digisosId", e)
                 false
             }
-    }
 
     private fun SoknadMetadata.markAsMottatt() {
         runCatching { metadataJobService.updateSoknadStatus(soknadId, SoknadStatus.MOTTATT_FSL) }

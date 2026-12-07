@@ -26,15 +26,14 @@ class FormueToJsonMapper(
         )
     }
 
-    private fun Formue.toJsonFormuer(): List<JsonOkonomioversiktFormue> {
-        return formueDetaljer.detaljer.let { detaljer ->
+    private fun Formue.toJsonFormuer(): List<JsonOkonomioversiktFormue> =
+        formueDetaljer.detaljer.let { detaljer ->
             if (detaljer.isEmpty()) {
                 listOf(this.toJsonFormue())
             } else {
                 detaljer.map { this.copy().toJsonFormue(it.belop?.toInt()) }
             }
         }
-    }
 }
 
 private fun Formue.toJsonFormue(belop: Int? = null) =
@@ -46,8 +45,8 @@ private fun Formue.toJsonFormue(belop: Int? = null) =
         belop = belop,
     )
 
-private fun Formue.toTittel(): String {
-    return when (type) {
+private fun Formue.toTittel(): String =
+    when (type) {
         FormueType.FORMUE_BRUKSKONTO -> "Brukskonto"
         FormueType.FORMUE_BSU -> "BSU"
         FormueType.FORMUE_LIVSFORSIKRING -> "Livsforsikringssparedel"
@@ -60,9 +59,7 @@ private fun Formue.toTittel(): String {
         FormueType.VERDI_FRITIDSEIENDOM -> "Fritidseiendom"
         FormueType.VERDI_ANNET -> "Annet"
     }
-}
 
-private fun FormueType.toSoknadJsonTypeString(): String {
-    return OpplysningTypeMapper.getJsonVerdier(this).navn?.verdi
+private fun FormueType.toSoknadJsonTypeString(): String =
+    OpplysningTypeMapper.getJsonVerdier(this).navn?.verdi
         ?: error("Manglende mapping av FormueType for $this")
-}

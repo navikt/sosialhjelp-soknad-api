@@ -17,29 +17,29 @@ class TelefonnummerController(
     @GetMapping
     fun getTelefonnummer(
         @PathVariable("soknadId") soknadId: UUID,
-    ): TelefonnummerDto {
-        return telefonService.findTelefonInfo(soknadId)
+    ): TelefonnummerDto =
+        telefonService
+            .findTelefonInfo(soknadId)
             ?.let {
                 TelefonnummerDto(
                     telefonnummerRegister = it.fraRegister,
                     telefonnummerBruker = it.fraBruker,
                 )
             } ?: TelefonnummerDto()
-    }
 
     @PutMapping
     fun updateTelefonnummer(
         @PathVariable("soknadId") soknadId: UUID,
         @RequestBody(required = true) telefonnummerInput: TelefonnummerInput,
-    ): TelefonnummerDto {
-        return telefonService.updateTelefonnummer(soknadId, telefonnummerInput.telefonnummerBruker)
+    ): TelefonnummerDto =
+        telefonService
+            .updateTelefonnummer(soknadId, telefonnummerInput.telefonnummerBruker)
             .let {
                 TelefonnummerDto(
                     telefonnummerRegister = it.fraRegister,
                     telefonnummerBruker = it.fraBruker,
                 )
             }
-    }
 }
 
 data class TelefonnummerInput(

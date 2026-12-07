@@ -14,8 +14,7 @@ class MetricsManager(
     fun createIntegerGauge(
         name: String,
         description: String? = null,
-    ): IntegerGauge =
-        IntegerGauge(meterRegistry, name, description)
+    ): IntegerGauge = IntegerGauge(meterRegistry, name, description)
 
     fun createCounter(
         name: String,

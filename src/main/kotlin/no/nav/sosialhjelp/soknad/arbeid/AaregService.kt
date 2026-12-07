@@ -17,10 +17,10 @@ class AaregService(
         logger.info("Henter arbeidsforhold for bruker fra Aareg-api")
 
         return runCatching {
-            aaregClient.finnArbeidsforholdForArbeidstaker()
+            aaregClient
+                .finnArbeidsforholdForArbeidstaker()
                 ?.let { dto -> dto.map { it.createArbeidsforhold() } }
-        }
-            .onFailure { logger.error("Hente fra Aareg-api feilet", it) }
+        }.onFailure { logger.error("Hente fra Aareg-api feilet", it) }
             .getOrThrow()
     }
 
@@ -44,12 +44,12 @@ class AaregService(
         )
     }
 
-    private fun ArbeidsforholdDto.getOrgnummerArbeidssted(): String? {
-        return arbeidssted
+    private fun ArbeidsforholdDto.getOrgnummerArbeidssted(): String? =
+        arbeidssted
             .takeIf { ArbeidsstedType.Underenhet == it?.type }
-            ?.identer?.find { IdentInfoType.ORGANISASJONSNUMMER == it.type }
+            ?.identer
+            ?.find { IdentInfoType.ORGANISASJONSNUMMER == it.type }
             ?.ident
-    }
 
     private fun ArbeidsforholdDto.createArbeidsstedNavn(orgnummer: String?): String =
         when {
@@ -59,8 +59,7 @@ class AaregService(
         }
 
     // det "gjeldende" ansettelsesdetaljen avgjøres avgjøres av rapporteringsmaaneder.til er null
-    private fun ArbeidsforholdDto.getGjeldendeAnsettelsesdetalj() =
-        ansettelsesdetaljer?.find { it.rapporteringsmaaneder?.til == null }
+    private fun ArbeidsforholdDto.getGjeldendeAnsettelsesdetalj() = ansettelsesdetaljer?.find { it.rapporteringsmaaneder?.til == null }
 
     companion object {
         private val logger by logger()

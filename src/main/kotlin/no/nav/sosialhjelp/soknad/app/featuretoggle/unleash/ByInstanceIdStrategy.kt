@@ -11,9 +11,8 @@ class ByInstanceIdStrategy(
     override fun isEnabled(
         parameters: MutableMap<String, String>,
         p1: UnleashContext,
-    ): Boolean {
-        return parameters["instance.id"]
+    ): Boolean =
+        parameters["instance.id"]
             ?.split(",\\s*".toRegex())
             ?.any { it == currentInstanceId } ?: false
-    }
 }

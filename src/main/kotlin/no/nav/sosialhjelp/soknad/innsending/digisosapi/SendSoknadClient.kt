@@ -44,23 +44,21 @@ class SendSoknadClient(
                 soknadId = soknadId,
                 kommunenummer = kommunenummer,
                 body = body,
-            )
-                .let { SendSoknadResponse.Success(it) }
-        }
-            .getOrElse { e ->
-                when (val errorMessage = e.toFiksErrorMessageOrNull()) {
-                    null -> SendSoknadResponse.Error(e, startTime)
-                    else -> SendSoknadResponse.FiksError(errorMessage, e, startTime)
-                }
+            ).let { SendSoknadResponse.Success(it) }
+        }.getOrElse { e ->
+            when (val errorMessage = e.toFiksErrorMessageOrNull()) {
+                null -> SendSoknadResponse.Error(e, startTime)
+                else -> SendSoknadResponse.FiksError(errorMessage, e, startTime)
             }
+        }
     }
 
     private fun doLastOppFiler(
         soknadId: UUID,
         kommunenummer: String,
         body: LinkedMultiValueMap<String, Any>,
-    ): UUID {
-        return fiksWebClient
+    ): UUID =
+        fiksWebClient
             .post()
             .uri("/digisos/api/v2/soknader/{kommunenummer}/{soknadId}", kommunenummer, soknadId)
             .header(AUTHORIZATION, "Bearer $userToken")
@@ -73,7 +71,6 @@ class SendSoknadClient(
             // digisosId
             ?.let { UUID.fromString(FiksUtils.stripVekkFnutter(it)) }
             ?: error("Fiks - noe uventet feilet ved innsending av søknad. Response er null?")
-    }
 }
 
 private fun Throwable.toFiksErrorMessageOrNull(): ErrorMessage? =
@@ -85,11 +82,20 @@ private fun Throwable.toFiksErrorMessageOrNull(): ErrorMessage? =
     }.getOrNull()
 
 sealed interface SendSoknadResponse {
-    class Success(val digisosId: UUID) : SendSoknadResponse
+    class Success(
+        val digisosId: UUID,
+    ) : SendSoknadResponse
 
-    class FiksError(val errorMessage: ErrorMessage, val e: Throwable, val startTime: Long) : SendSoknadResponse
+    class FiksError(
+        val errorMessage: ErrorMessage,
+        val e: Throwable,
+        val startTime: Long,
+    ) : SendSoknadResponse
 
-    class Error(val e: Throwable, val startTime: Long) : SendSoknadResponse
+    class Error(
+        val e: Throwable,
+        val startTime: Long,
+    ) : SendSoknadResponse
 }
 
 private object InnsendingRetrySpec {

@@ -27,7 +27,8 @@ class OkonomiToJsonHandler(
         // denne er satt til null pga kort soknad
         val jsonWithEmptyUtgifter = jsonOkonomi.copy(opplysninger = jsonOkonomi.opplysninger.copy(utgift = emptyList()))
 
-        return okonomiRepository.findByIdOrNull(soknadId)
+        return okonomiRepository
+            .findByIdOrNull(soknadId)
             ?.let { okonomi -> jsonInternalSoknad.withOkonomi(doMapping(okonomi, jsonWithEmptyUtgifter)) }
             ?: jsonInternalSoknad.withOkonomi(jsonWithEmptyUtgifter)
     }
@@ -38,7 +39,8 @@ class OkonomiToJsonHandler(
     ): JsonInternalSoknad {
         val jsonOkonomi = jsonInternalSoknad.initializeObjects()
 
-        return okonomiRepository.findByIdOrNull(soknadId)
+        return okonomiRepository
+            .findByIdOrNull(soknadId)
             ?.let { okonomi -> jsonInternalSoknad.withOkonomi(doKortMapping(okonomi, jsonOkonomi)) }
             ?: jsonInternalSoknad.withOkonomi(jsonOkonomi)
     }
@@ -84,8 +86,6 @@ private fun Okonomi.setupKortMappers(): List<OkonomiElementsToJsonMapper> =
 // JsonOkonomi initialiseres av SoknadToJsonMapper
 private fun JsonInternalSoknad.initializeObjects(): JsonOkonomi = checkNotNull(soknad) { "SoknadToJsonMapper må kjøre først" }.data.okonomi
 
-private fun JsonInternalSoknad.withOkonomi(okonomi: JsonOkonomi): JsonInternalSoknad =
-    checkNotNull(soknad) { "SoknadToJsonMapper må kjøre først" }.let { soknad -> copy(soknad = soknad.copy(data = soknad.data.copy(okonomi = okonomi))) }
+private fun JsonInternalSoknad.withOkonomi(okonomi: JsonOkonomi): JsonInternalSoknad = checkNotNull(soknad) { "SoknadToJsonMapper må kjøre først" }.let { soknad -> copy(soknad = soknad.copy(data = soknad.data.copy(okonomi = okonomi))) }
 
-fun initBeskrivelser(): JsonOkonomibeskrivelserAvAnnet =
-    JsonOkonomibeskrivelserAvAnnet(JsonKildeBruker.BRUKER, "", "", "", "", "")
+fun initBeskrivelser(): JsonOkonomibeskrivelserAvAnnet = JsonOkonomibeskrivelserAvAnnet(JsonKildeBruker.BRUKER, "", "", "", "", "")

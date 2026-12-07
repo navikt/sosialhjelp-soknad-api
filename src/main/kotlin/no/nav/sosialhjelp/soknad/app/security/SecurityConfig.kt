@@ -39,8 +39,7 @@ class SecurityConfig {
             .securityMatcher(
                 MINESAKER_BASE_PATH + INNSENDTE_PATH,
                 DITTNAV_PATH,
-            )
-            .csrf { it.disable() }
+            ).csrf { it.disable() }
             .cors { it.disable() }
             .httpBasic { it.disable() }
             .formLogin { it.disable() }
@@ -50,18 +49,16 @@ class SecurityConfig {
                     .requestMatchers(
                         MINESAKER_BASE_PATH + INNSENDTE_PATH,
                         DITTNAV_PATH,
-                    )
-                    .hasAnyAuthority(
+                    ).hasAnyAuthority(
                         CLAIM_ACR_LEVEL_3,
                         CLAIM_ACR_LOA_SUBSTANTIAL,
                         CLAIM_ACR_LEVEL_4,
                         CLAIM_ACR_LOA_HIGH,
-                    )
-                    .anyRequest().denyAll()
+                    ).anyRequest()
+                    .denyAll()
             }.oauth2ResourceServer { oauth2 ->
                 oauth2.opaqueToken { it.introspector(tokenXIntrospector) }
-            }
-            .build()
+            }.build()
 
     @Bean
     @Order(2)
@@ -73,8 +70,7 @@ class SecurityConfig {
             .securityMatcher(
                 ADMIN_BASE_PATH + UNRESOLVED_PATH,
                 ADMIN_BASE_PATH + RESOLVE_PATH,
-            )
-            .cors { it.disable() }
+            ).cors { it.disable() }
             .csrf { it.disable() }
             .httpBasic { it.disable() }
             .formLogin { it.disable() }
@@ -102,8 +98,7 @@ class SecurityConfig {
                     .authenticated()
             }.oauth2ResourceServer { oauth2 ->
                 oauth2.jwt(jwtCustomizer())
-            }
-            .build()
+            }.build()
 
     private fun jwtCustomizer(): Customizer<OAuth2ResourceServerConfigurer<HttpSecurity>.JwtConfigurer> {
         val authoritiesConverter = JwtGrantedAuthoritiesConverter()

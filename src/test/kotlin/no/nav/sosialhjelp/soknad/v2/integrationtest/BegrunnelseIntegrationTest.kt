@@ -87,16 +87,17 @@ class BegrunnelseIntegrationTest : AbstractIntegrationTest() {
             "/soknad/${soknad.id}/begrunnelse",
             input,
             BegrunnelseDto::class.java,
-        )
-            .also { dto ->
-                assertThat(dto.kategorier.definerte.toList())
-                    .hasSize(3)
-                    .allMatch { definerteKategorier.contains(it) }
+        ).also { dto ->
+            assertThat(dto.kategorier.definerte.toList())
+                .hasSize(3)
+                .allMatch { definerteKategorier.contains(it) }
 
-                assertThat(dto.kategorier.annet).isEqualTo(annetKategorier)
-            }
+            assertThat(dto.kategorier.annet).isEqualTo(annetKategorier)
+        }
 
-        soknadRepository.findByIdOrNull(soknad.id)!!.begrunnelse.kategorier
+        soknadRepository
+            .findByIdOrNull(soknad.id)!!
+            .begrunnelse.kategorier
             .also { begrunnelse ->
                 assertThat(begrunnelse.definerte.toList())
                     .hasSize(3)

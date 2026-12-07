@@ -29,7 +29,8 @@ class KrrClient(
     webClientBuilder: WebClient.Builder,
 ) {
     private val webClient =
-        webClientBuilder.configureWebClientBuilder(createDefaultHttpClient())
+        webClientBuilder
+            .configureWebClientBuilder(createDefaultHttpClient())
             .baseUrl(krrUrl)
             .build()
 
@@ -41,12 +42,19 @@ class KrrClient(
                         logger.warn("Krr - 401 Unauthorized - ${e.message}")
                         throw e
                     }
+
                     is Forbidden -> {
                         logger.warn("Krr - 403 Forbidden - ${e.message}")
                         throw e
                     }
-                    is NotFound -> null
-                    else -> throw TjenesteUtilgjengeligException("Krr - Noe uventet feilet", e)
+
+                    is NotFound -> {
+                        null
+                    }
+
+                    else -> {
+                        throw TjenesteUtilgjengeligException("Krr - Noe uventet feilet", e)
+                    }
                 }
             }
 

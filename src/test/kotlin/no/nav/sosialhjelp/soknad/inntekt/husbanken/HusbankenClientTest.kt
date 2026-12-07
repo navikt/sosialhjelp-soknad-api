@@ -54,12 +54,27 @@ internal class HusbankenClientTest {
         assertThat(bostotte).isInstanceOf(BostotteDto::class.java)
 
         assertThat(bostotte.saker).hasSize(3)
-        assertThat(bostotte.saker?.get(0)?.vedtak?.type).isEqualTo("INNVILGET")
+        assertThat(
+            bostotte.saker
+                ?.get(0)
+                ?.vedtak
+                ?.type,
+        ).isEqualTo("INNVILGET")
         assertThat(bostotte.utbetalinger).hasSize(2)
         assertThat(bostotte.utbetalinger?.get(0)?.utbetalingsdato).isEqualTo(LocalDate.of(2019, 7, 20))
-        assertThat(bostotte.utbetalinger?.get(0)?.belop?.toDouble()).isEqualTo(4300.5)
+        assertThat(
+            bostotte.utbetalinger
+                ?.get(0)
+                ?.belop
+                ?.toDouble(),
+        ).isEqualTo(4300.5)
         assertThat(bostotte.utbetalinger?.get(1)?.utbetalingsdato).isEqualTo(LocalDate.of(2019, 8, 20))
-        assertThat(bostotte.utbetalinger?.get(1)?.belop?.toDouble()).isEqualTo(4300.0)
+        assertThat(
+            bostotte.utbetalinger
+                ?.get(1)
+                ?.belop
+                ?.toDouble(),
+        ).isEqualTo(4300.0)
     }
 
     @Test

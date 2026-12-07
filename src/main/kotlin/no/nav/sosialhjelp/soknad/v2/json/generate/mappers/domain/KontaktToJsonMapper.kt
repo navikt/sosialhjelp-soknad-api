@@ -108,10 +108,8 @@ class KontaktToJsonMapper(
         ) = JsonUstrukturertAdresse(kilde = kilde, adresse = adresse, adresseValg = adresseValg)
 
         // JsonSoknadsmottaer på dette nivået sendes ikke med til fiks
-        private fun NavEnhet.toJsonSoknadsmottakerInternal(): JsonSoknadsmottakerInternal =
-            JsonSoknadsmottakerInternal("", "$enhetsnavn, $kommunenavn")
+        private fun NavEnhet.toJsonSoknadsmottakerInternal(): JsonSoknadsmottakerInternal = JsonSoknadsmottakerInternal("", "$enhetsnavn, $kommunenavn")
 
-        private fun NavEnhet.toJsonSoknadsmottaker(): JsonSoknadsmottaker =
-            JsonSoknadsmottaker(kommunenummer = kommunenummer, enhetsnummer = enhetsnummer, navEnhetsnavn = "$enhetsnavn, $kommunenavn")
+        private fun NavEnhet.toJsonSoknadsmottaker(): JsonSoknadsmottaker = JsonSoknadsmottaker(kommunenummer = kommunenummer, enhetsnummer = enhetsnummer, navEnhetsnavn = "$enhetsnavn, $kommunenavn")
     }
 }

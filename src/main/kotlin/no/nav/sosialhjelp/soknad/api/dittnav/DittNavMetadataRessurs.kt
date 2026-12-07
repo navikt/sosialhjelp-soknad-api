@@ -23,7 +23,8 @@ class DittNavMetadataRessurs(
     fun hentPabegynteSoknaderForBruker(): List<PabegyntSoknadDto> {
         val personId = TokenUtils.getUserIdFromToken()
 
-        return soknadService.findOpenSoknadIds(personId)
+        return soknadService
+            .findOpenSoknadIds(personId)
             .let { ids -> metadataService.getMetadatasForIds(ids) }
             .map {
                 PabegyntSoknadDto(

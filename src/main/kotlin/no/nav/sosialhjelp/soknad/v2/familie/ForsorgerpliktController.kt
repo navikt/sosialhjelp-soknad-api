@@ -13,7 +13,9 @@ import java.util.UUID
 
 @RestController
 @RequestMapping("/soknad/{soknadId}/familie/forsorgerplikt", produces = [MediaType.APPLICATION_JSON_VALUE])
-class ForsorgerpliktController(private val forsorgerService: ForsorgerService) {
+class ForsorgerpliktController(
+    private val forsorgerService: ForsorgerService,
+) {
     @GetMapping
     fun getForsorgerplikt(
         @PathVariable soknadId: UUID,
@@ -31,8 +33,7 @@ class ForsorgerpliktController(private val forsorgerService: ForsorgerService) {
                 soknadId = soknadId,
                 barnebidrag = forsorgerInput.barnebidrag,
                 updated = forsorgerInput.ansvar.associate { (it.uuid ?: UUID.randomUUID()) to it.toBarn() },
-            )
-            .toForsorgerDto()
+            ).toForsorgerDto()
     }
 }
 
@@ -65,11 +66,10 @@ data class BarnDto(
     val samvarsgrad: Int? = null,
 )
 
-private fun Forsorger.toForsorgerDto(): ForsorgerDto =
-    ForsorgerDto(harForsorgerplikt, barnebidrag = barnebidrag, ansvar = ansvar.mapToBarnDtoList())
+private fun Forsorger.toForsorgerDto(): ForsorgerDto = ForsorgerDto(harForsorgerplikt, barnebidrag = barnebidrag, ansvar = ansvar.mapToBarnDtoList())
 
-private fun Map<UUID, Barn>.mapToBarnDtoList(): List<BarnDto> {
-    return entries.map { (key, barn) ->
+private fun Map<UUID, Barn>.mapToBarnDtoList(): List<BarnDto> =
+    entries.map { (key, barn) ->
         BarnDto(
             uuid = key,
             barn.navn,
@@ -80,6 +80,5 @@ private fun Map<UUID, Barn>.mapToBarnDtoList(): List<BarnDto> {
             barn.samvarsgrad,
         )
     }
-}
 
 fun BarnInput.toBarn() = Barn(personId, deltBosted = deltBosted, samvarsgrad = samvarsgrad)

@@ -31,11 +31,10 @@ class InformasjonIntegrationTest : AbstractIntegrationTest() {
             doGet(
                 uri = URL,
                 responseBodyClass = SessionResponse::class.java,
-            )
-                .let { dto ->
-                    assertThat(dto.open).hasSize(2)
-                    dto.open
-                }
+            ).let { dto ->
+                assertThat(dto.open).hasSize(2)
+                dto.open
+            }
 
         pabegyntSoknadDtos
             .map { metadataRepository.findByIdOrNull(it.soknadId)!! }
@@ -57,12 +56,11 @@ class InformasjonIntegrationTest : AbstractIntegrationTest() {
         doGet(
             uri = URL,
             responseBodyClass = SessionResponse::class.java,
-        )
-            .also { dto ->
-                assertThat(dto.open)
-                    .hasSize(2)
-                    .allMatch { it.soknadId == soknadId1 || it.soknadId == soknadId2 }
-            }
+        ).also { dto ->
+            assertThat(dto.open)
+                .hasSize(2)
+                .allMatch { it.soknadId == soknadId1 || it.soknadId == soknadId2 }
+        }
 
         metadataRepository.findAll().also {
             assertThat(it)

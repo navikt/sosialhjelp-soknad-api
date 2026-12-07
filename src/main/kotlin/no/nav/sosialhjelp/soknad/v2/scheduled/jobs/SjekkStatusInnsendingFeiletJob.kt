@@ -23,7 +23,8 @@ class SjekkStatusInnsendingFeiletJob(
     fun sjekkStatusInnsendingFeilet() = doInJob { findAndCheckInnsendingFeilet() }
 
     private fun findAndCheckInnsendingFeilet() {
-        metadataJobService.findMetadataForStatus(SoknadStatus.INNSENDING_FEILET)
+        metadataJobService
+            .findMetadataForStatus(SoknadStatus.INNSENDING_FEILET)
             .takeIf { it.isNotEmpty() }
             ?.also {
                 logger.info("Fant ${it.size} soknader hvor innsending feilet. Sjekker om status kan fikses")
@@ -67,8 +68,7 @@ class SjekkStatusInnsendingFeiletJob(
                             sistEndret = tidspunktOpprettetFiks,
                         ),
                 )
-            }
-            .let { metadatas -> metadataJobService.saveMetadatas(metadatas) }
+            }.let { metadatas -> metadataJobService.saveMetadatas(metadatas) }
     }
 
     companion object {

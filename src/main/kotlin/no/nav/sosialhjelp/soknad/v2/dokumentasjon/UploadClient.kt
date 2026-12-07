@@ -56,8 +56,7 @@ class UploadClient(
                     } else {
                         Mono.error(ex)
                     }
-                }
-                .block() ?: error("Fikk tom body fra upload")
+                }.block() ?: error("Fikk tom body fra upload")
         return JsonVedleggSpesifikasjon(
             spec.vedlegg.mapNotNull { vedlegg ->
                 if (vedlegg.kategori == null) return@mapNotNull null
@@ -99,8 +98,7 @@ class UploadClient(
                 } else {
                     Mono.error(ex)
                 }
-            }
-            .block()
+            }.block()
     }
 
     fun delete(
@@ -123,8 +121,7 @@ class UploadClient(
                 } else {
                     Mono.error(ex)
                 }
-            }
-            .block()
+            }.block()
     }
 }
 

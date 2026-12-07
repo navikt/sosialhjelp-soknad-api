@@ -14,7 +14,9 @@ import java.util.UUID
  */
 
 @Component
-class SoknadMottattHandler(private val metadataService: SoknadMetadataServiceImpl) {
+class SoknadMottattHandler(
+    private val metadataService: SoknadMetadataServiceImpl,
+) {
     fun resolveSoknadMottatt(
         soknadId: UUID,
         navEnhet: NavEnhetForSending,
@@ -50,7 +52,8 @@ class SoknadMottattHandler(private val metadataService: SoknadMetadataServiceImp
         soknadId: UUID,
         navEnhetNavn: String?,
     ): Nothing {
-        metadataService.getSoknadSendtInfo(soknadId)
+        metadataService
+            .getSoknadSendtInfo(soknadId)
             .also { info ->
                 throw SoknadAlleredeSendtException(
                     sendtInfo = info.copy(navEnhetNavn = navEnhetNavn),

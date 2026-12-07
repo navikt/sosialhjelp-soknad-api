@@ -14,17 +14,16 @@ import no.nav.sosialhjelp.soknad.v2.okonomi.FormueType
 class SaldoBrukskonto {
     fun getAvsnitt(
         oversikt: JsonOkonomioversikt,
-    ): Avsnitt {
-        return Avsnitt(
+    ): Avsnitt =
+        Avsnitt(
             tittel = "utbetalinger.inntekt.skattbar.oppsummering_kort_saldo_tittel",
             sporsmal = saldoBrukskontoSporsmal(oversikt),
         )
-    }
 
     private fun saldoBrukskontoSporsmal(
         oversikt: JsonOkonomioversikt,
-    ): List<Sporsmal> {
-        return oversikt.formue
+    ): List<Sporsmal> =
+        oversikt.formue
             .filter { it.type == jsonTypeVerdi }
             .let { formuer ->
                 if (formuer.all { it.belop == null }) {
@@ -33,10 +32,9 @@ class SaldoBrukskonto {
                     createSporsmalForSaldo(formuer)
                 }
             }
-    }
 
-    private fun createSporsmalForSaldo(formuer: List<JsonOkonomioversiktFormue>): List<Sporsmal> {
-        return formuer.map {
+    private fun createSporsmalForSaldo(formuer: List<JsonOkonomioversiktFormue>): List<Sporsmal> =
+        formuer.map {
             Sporsmal(
                 tittel = "utbetalinger.inntekt.skattbar.oppsummering_kort_saldo_sporsmal",
                 erUtfylt = true,
@@ -49,22 +47,22 @@ class SaldoBrukskonto {
                     ),
             )
         }
-    }
 
-    private fun createEmptySporsmal(): List<Sporsmal> {
-        return listOf(
+    private fun createEmptySporsmal(): List<Sporsmal> =
+        listOf(
             Sporsmal(
                 tittel = "utbetalinger.inntekt.skattbar.oppsummering_kort_konto_saldo_ingen",
                 erUtfylt = false,
                 felt = null,
             ),
         )
-    }
 
     companion object {
         private val jsonTypeVerdi: String =
             OpplysningTypeMapper
-                .getJsonVerdier(FormueType.FORMUE_BRUKSKONTO).navn?.verdi
+                .getJsonVerdier(FormueType.FORMUE_BRUKSKONTO)
+                .navn
+                ?.verdi
                 ?: error("Finnes ikke mapping for type")
     }
 }

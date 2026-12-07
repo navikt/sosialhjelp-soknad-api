@@ -25,10 +25,12 @@ class InntektToJsonMapper(
     private val bekreftelser: Set<Bekreftelse> = emptySet(),
 ) : OkonomiElementsToJsonMapper {
     override fun doMapping(jsonOkonomi: JsonOkonomi): JsonOkonomi =
-        inntekter.fold(jsonOkonomi) { accumulated, inntekt -> inntekt.mapToJsonObject(accumulated) }
+        inntekter
+            .fold(jsonOkonomi) { accumulated, inntekt -> inntekt.mapToJsonObject(accumulated) }
             .handleHusbankenSpecialCase()
             .let { accumulated ->
-                inntekter.find { it.type == InntektType.UTBETALING_ANNET }
+                inntekter
+                    .find { it.type == InntektType.UTBETALING_ANNET }
                     ?.let {
                         val beskrivelser = checkNotNull(accumulated.opplysninger.beskrivelseAvAnnet) { "Beskrivelse av annet mangler" }
                         accumulated.copy(opplysninger = accumulated.opplysninger.copy(beskrivelseAvAnnet = beskrivelser.copy(utbetaling = it.beskrivelse ?: "")))
@@ -58,27 +60,28 @@ class InntektToJsonMapper(
         )
     }
 
-    private fun Inntekt.mapToJsonObject(jsonOkonomi: JsonOkonomi): JsonOkonomi {
-        return when (type) {
+    private fun Inntekt.mapToJsonObject(jsonOkonomi: JsonOkonomi): JsonOkonomi =
+        when (type) {
             InntektType.BARNEBIDRAG_MOTTAR, InntektType.JOBB, InntektType.STUDIELAN_INNTEKT,
             -> {
                 val oversikt = checkNotNull(jsonOkonomi.oversikt) { "Økonomioversikt mangler" }
                 jsonOkonomi.copy(oversikt = oversikt.copy(inntekt = oversikt.inntekt + toJsonOversiktInntekter()))
             }
-            else -> jsonOkonomi.copy(opplysninger = jsonOkonomi.opplysninger.copy(utbetaling = jsonOkonomi.opplysninger.utbetaling + toJsonOpplysningUtbetalinger()))
+
+            else -> {
+                jsonOkonomi.copy(opplysninger = jsonOkonomi.opplysninger.copy(utbetaling = jsonOkonomi.opplysninger.utbetaling + toJsonOpplysningUtbetalinger()))
+            }
         }
-    }
 }
 
-private fun Inntekt.toJsonOversiktInntekter(): List<JsonOkonomioversiktInntekt> {
-    return inntektDetaljer.detaljer.let { detaljer ->
+private fun Inntekt.toJsonOversiktInntekter(): List<JsonOkonomioversiktInntekt> =
+    inntektDetaljer.detaljer.let { detaljer ->
         if (detaljer.isEmpty()) {
             listOf(toJsonOversiktInntekt())
         } else {
             detaljer.map { this.copy().toJsonOversiktInntekt(it) }
         }
     }
-}
 
 private fun Inntekt.toJsonOversiktInntekt(detalj: OkonomiDetalj? = null) =
     JsonOkonomioversiktInntekt(
@@ -86,61 +89,53 @@ private fun Inntekt.toJsonOversiktInntekt(detalj: OkonomiDetalj? = null) =
         type = type.toSoknadJsonTypeString(),
         tittel = toTittel(),
         overstyrtAvBruker = false,
-    )
-        .let { oversikt -> detalj?.addDetaljToOversiktForInntekt(oversikt) ?: oversikt }
+    ).let { oversikt -> detalj?.addDetaljToOversiktForInntekt(oversikt) ?: oversikt }
 
 private fun OkonomiDetalj.addDetaljToOversiktForInntekt(
     jsonInntekt: JsonOkonomioversiktInntekt,
-): JsonOkonomioversiktInntekt {
-    return when (this) {
+): JsonOkonomioversiktInntekt =
+    when (this) {
         is Belop -> jsonInntekt.copy(brutto = belop?.toInt(), netto = belop?.toInt())
         is BruttoNetto -> jsonInntekt.copy(brutto = brutto?.toInt(), netto = netto?.toInt())
         else -> error("Ugyldig OkonomiDetalj-type for Oversikt Inntekt")
     }
-}
 
-private fun Inntekt.toJsonOpplysningUtbetalinger(): List<JsonOkonomiOpplysningUtbetaling> {
-    return inntektDetaljer.detaljer.let { detaljer ->
+private fun Inntekt.toJsonOpplysningUtbetalinger(): List<JsonOkonomiOpplysningUtbetaling> =
+    inntektDetaljer.detaljer.let { detaljer ->
         when (detaljer.isEmpty()) {
             true -> listOf(toJsonOpplysingUtbetaling())
             false -> detaljer.map { this.copy().toJsonOpplysingUtbetaling(it) }
         }
     }
-}
 
-private fun Inntekt.toJsonOpplysingUtbetaling(detalj: OkonomiDetalj? = null): JsonOkonomiOpplysningUtbetaling {
-    return JsonOkonomiOpplysningUtbetaling(
+private fun Inntekt.toJsonOpplysingUtbetaling(detalj: OkonomiDetalj? = null): JsonOkonomiOpplysningUtbetaling =
+    JsonOkonomiOpplysningUtbetaling(
         kilde = InntektTypeToKildeMapper.getKilde(type),
         type = type.toSoknadJsonTypeString(),
         tittel = toTittel(),
         overstyrtAvBruker = false,
-    )
-        .let { opplysning -> detalj?.addDetaljToOpplysningForInntekt(opplysning) ?: opplysning }
-}
+    ).let { opplysning -> detalj?.addDetaljToOpplysningForInntekt(opplysning) ?: opplysning }
 
-private fun InntektType.toSoknadJsonTypeString(): String {
-    return OpplysningTypeMapper.getJsonVerdier(this).navn?.verdi
+private fun InntektType.toSoknadJsonTypeString(): String =
+    OpplysningTypeMapper.getJsonVerdier(this).navn?.verdi
         ?: error("Fant ikke mapping for InntektType: $this")
-}
 
 private fun OkonomiDetalj.addDetaljToOpplysningForInntekt(
     jsonUtbetaling: JsonOkonomiOpplysningUtbetaling,
-): JsonOkonomiOpplysningUtbetaling {
-    return when (this) {
+): JsonOkonomiOpplysningUtbetaling =
+    when (this) {
         is Belop -> jsonUtbetaling.copy(belop = belop?.toInt())
         is UtbetalingMedKomponent -> addUtbetalingMedKomponent(jsonUtbetaling)
         is Utbetaling -> addUtbetaling(jsonUtbetaling)
         else -> error("Type: ${jsonUtbetaling.type} - Ugyldig detalj-type for Inntekt: ${this::class.simpleName}")
     }
-}
 
 private fun UtbetalingMedKomponent.addUtbetalingMedKomponent(jsonUtbetaling: JsonOkonomiOpplysningUtbetaling): JsonOkonomiOpplysningUtbetaling {
     //  Utbetaling med Komponent gjelder kun utbetaling fra NAV - der skal Belop være samme som netto
     return utbetaling.addUtbetaling(jsonUtbetaling).copy(belop = utbetaling.netto?.toInt(), tittel = tittel, komponenter = komponenter.map { it.toJsonKomponent() })
 }
 
-private fun Utbetaling.addUtbetaling(jsonUtbetaling: JsonOkonomiOpplysningUtbetaling): JsonOkonomiOpplysningUtbetaling =
-    jsonUtbetaling.copy(brutto = brutto, netto = netto, belop = belop?.toInt(), skattetrekk = skattetrekk, andreTrekk = andreTrekk, utbetalingsdato = utbetalingsdato?.toString(), periodeFom = periodeFom?.toString(), periodeTom = periodeTom?.toString(), mottaker = mottaker?.toJsonMottaker(), organisasjon = organisasjon?.toJsonOrganisasjon())
+private fun Utbetaling.addUtbetaling(jsonUtbetaling: JsonOkonomiOpplysningUtbetaling): JsonOkonomiOpplysningUtbetaling = jsonUtbetaling.copy(brutto = brutto, netto = netto, belop = belop?.toInt(), skattetrekk = skattetrekk, andreTrekk = andreTrekk, utbetalingsdato = utbetalingsdato?.toString(), periodeFom = periodeFom?.toString(), periodeTom = periodeTom?.toString(), mottaker = mottaker?.toJsonMottaker(), organisasjon = organisasjon?.toJsonOrganisasjon())
 
 private fun Organisasjon.toJsonOrganisasjon(): JsonOrganisasjon? {
     orgnummer?.let {
@@ -151,15 +146,12 @@ private fun Organisasjon.toJsonOrganisasjon(): JsonOrganisasjon? {
     return null
 }
 
-private fun Mottaker.toJsonMottaker(): JsonOkonomiOpplysningUtbetaling.Mottaker? {
-    return JsonOkonomiOpplysningUtbetaling.Mottaker.entries.find { it.name == name }
-}
+private fun Mottaker.toJsonMottaker(): JsonOkonomiOpplysningUtbetaling.Mottaker? = JsonOkonomiOpplysningUtbetaling.Mottaker.entries.find { it.name == name }
 
-private fun Komponent.toJsonKomponent() =
-    JsonOkonomiOpplysningUtbetalingKomponent(type, belop, satsType, satsAntall, satsBelop)
+private fun Komponent.toJsonKomponent() = JsonOkonomiOpplysningUtbetalingKomponent(type, belop, satsType, satsAntall, satsBelop)
 
-private fun Inntekt.toTittel(): String {
-    return when (type) {
+private fun Inntekt.toTittel(): String =
+    when (type) {
         InntektType.BARNEBIDRAG_MOTTAR -> "Mottar Barnebidrag"
         InntektType.JOBB -> "Lønnsinntekt"
         InntektType.LONNSLIPP -> "Lønnsinntekt"
@@ -173,7 +165,6 @@ private fun Inntekt.toTittel(): String {
         InntektType.UTBETALING_SKATTEETATEN -> if (!beskrivelse.isNullOrBlank()) beskrivelse else "Lønnsinntekt"
         InntektType.UTBETALING_NAVYTELSE -> beskrivelse ?: ""
     }
-}
 
 private object InntektTypeToKildeMapper {
     fun getKilde(inntektType: InntektType): JsonKilde =

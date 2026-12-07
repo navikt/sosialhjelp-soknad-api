@@ -13,7 +13,9 @@ import org.springframework.stereotype.Repository
 import java.util.UUID
 
 @Repository
-interface EierRepository : UpsertRepository<Eier>, ListCrudRepository<Eier, UUID> {
+interface EierRepository :
+    UpsertRepository<Eier>,
+    ListCrudRepository<Eier, UUID> {
     @Query("SELECT eier_person_id FROM soknad where id = :soknadId")
     fun getEierPersonId(soknadId: UUID): String
 }

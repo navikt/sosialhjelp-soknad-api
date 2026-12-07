@@ -19,7 +19,8 @@ class EierDataHandler(
         person: Person,
     ) {
         logger.info("Oppdaterer informasjon om soker fra PDL")
-        person.deriveStatsborgerskap()
+        person
+            .deriveStatsborgerskap()
             .let {
                 Eier(
                     soknadId = soknadId,
@@ -33,8 +34,7 @@ class EierDataHandler(
                         ),
                     kontonummer = eierService.getKontonummer(soknadId) ?: Kontonummer(),
                 )
-            }
-            .also { eier -> eierService.updateFromRegister(eier) }
+            }.also { eier -> eierService.updateFromRegister(eier) }
     }
 
     override fun continueOnError() = false
@@ -59,18 +59,16 @@ class EierDataHandler(
             FIN, // 6
         }
 
-        private fun Person.deriveStatsborgerskap(): Statsborgerskap {
-            return statsborgerskap
+        private fun Person.deriveStatsborgerskap(): Statsborgerskap =
+            statsborgerskap
                 ?.let { list -> Prioritert.entries.firstOrNull { list.contains(it.name) }?.name ?: list[0] }
                 ?.let { kode -> Statsborgerskap(landkode = kode, erNordiskBorger = isNordiskStatsborger(kode)) }
                 ?: Statsborgerskap()
-        }
 
-        private fun isNordiskStatsborger(landkode: String): Boolean? {
-            return when (landkode) {
+        private fun isNordiskStatsborger(landkode: String): Boolean? =
+            when (landkode) {
                 PDL_UKJENT_STATSBORGERSKAP, PDL_STATSLOS -> null
                 else -> Prioritert.entries.map { it.name }.contains(landkode)
             }
-        }
     }
 }

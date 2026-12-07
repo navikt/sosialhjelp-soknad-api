@@ -93,9 +93,7 @@ object UtgifterOgGjeldSteg {
         return sporsmalList
     }
 
-    private fun harBarn(forsorgerplikt: JsonForsorgerplikt): Boolean {
-        return harSystemRegistrerteBarn(forsorgerplikt)
-    }
+    private fun harBarn(forsorgerplikt: JsonForsorgerplikt): Boolean = harSystemRegistrerteBarn(forsorgerplikt)
 
     private fun barneutgifter(okonomi: JsonOkonomi): List<Sporsmal> {
         val barneutgiftBekreftelser = okonomi.opplysninger.bekreftelse.filter { BEKREFTELSE_BARNEUTGIFTER == it.type }
@@ -152,7 +150,8 @@ object UtgifterOgGjeldSteg {
         type: String,
         key: String,
     ) {
-        utgifter?.firstOrNull { type == it.type }
+        utgifter
+            ?.firstOrNull { type == it.type }
             ?.let {
                 felter.add(
                     Felt(
@@ -172,7 +171,8 @@ object UtgifterOgGjeldSteg {
         type: String,
         key: String,
     ) {
-        utgifter?.firstOrNull { type == it.type }
+        utgifter
+            ?.firstOrNull { type == it.type }
             ?.let {
                 felter.add(
                     Felt(

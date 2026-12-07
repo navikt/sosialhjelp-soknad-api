@@ -45,7 +45,5 @@ object InntektOgFormueSteg {
         )
     }
 
-    private fun erStudent(utdanning: JsonUtdanning?): Boolean {
-        return utdanning != null && utdanning.erStudent != null && utdanning.erStudent == java.lang.Boolean.TRUE
-    }
+    private fun erStudent(utdanning: JsonUtdanning?): Boolean = utdanning != null && utdanning.erStudent != null && utdanning.erStudent == java.lang.Boolean.TRUE
 }

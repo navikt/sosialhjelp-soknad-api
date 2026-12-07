@@ -15,7 +15,10 @@ import org.springframework.web.reactive.function.client.WebClientRequestExceptio
 import org.springframework.web.reactive.function.client.WebClientResponseException
 import java.time.Instant
 
-class DefaultOpaqueTokenIntrospector(private val identityProvider: IdentityProvider, private val texasService: TexasService) : OpaqueTokenIntrospector {
+class DefaultOpaqueTokenIntrospector(
+    private val identityProvider: IdentityProvider,
+    private val texasService: TexasService,
+) : OpaqueTokenIntrospector {
     override fun introspect(notValidatedToken: String): OAuth2AuthenticatedPrincipal =
         runCatching {
             validateToken(notValidatedToken)
@@ -24,15 +27,21 @@ class DefaultOpaqueTokenIntrospector(private val identityProvider: IdentityProvi
                     val authorities = addAuthorities(validatedResult.identityProvider, claims)
                     returnPrincipal(validatedResult.token, claims, authorities)
                 }
-        }
-            .getOrElse {
-                when (it) {
-                    is BadOpaqueTokenException -> throw it
-                    is WebClientRequestException, is WebClientResponseException, is DecodingException ->
-                        throw OAuth2IntrospectionException("Failed to introspect token for identity provider ${identityProvider.value}", it)
-                    else -> throw OAuth2IntrospectionException("Failed to introspect token for identity provider ${identityProvider.value}", it)
+        }.getOrElse {
+            when (it) {
+                is BadOpaqueTokenException -> {
+                    throw it
+                }
+
+                is WebClientRequestException, is WebClientResponseException, is DecodingException -> {
+                    throw OAuth2IntrospectionException("Failed to introspect token for identity provider ${identityProvider.value}", it)
+                }
+
+                else -> {
+                    throw OAuth2IntrospectionException("Failed to introspect token for identity provider ${identityProvider.value}", it)
                 }
             }
+        }
 
     private fun validateToken(token: String): ValidationResult {
         val validationResult = texasService.validateToken(identityProvider, token)
@@ -45,16 +54,19 @@ class DefaultOpaqueTokenIntrospector(private val identityProvider: IdentityProvi
     private fun addAuthorities(
         identityProvider: IdentityProvider,
         claims: Map<String, Any>,
-    ): List<SimpleGrantedAuthority> {
-        return when (identityProvider) {
-            IdentityProvider.IDPORTEN, IdentityProvider.TOKENX ->
+    ): List<SimpleGrantedAuthority> =
+        when (identityProvider) {
+            IdentityProvider.IDPORTEN, IdentityProvider.TOKENX -> {
                 (claims["acr"] as? String)
                     ?.takeIf { it in supportedAcrValues }
                     ?.let { listOf(SimpleGrantedAuthority(it)) }
                     ?: emptyList()
-            else -> emptyList()
+            }
+
+            else -> {
+                emptyList()
+            }
         }
-    }
 
     private fun returnPrincipal(
         token: String,
@@ -89,12 +101,13 @@ class DefaultOpaqueTokenIntrospector(private val identityProvider: IdentityProvi
 }
 
 private fun Map<String, Any>.addClaims(): MutableMap<String, Any> =
-    this.mapValues { (name, value) ->
-        when (name in setOf("iat", "exp", "nbf") && value is Number) {
-            true -> Instant.ofEpochSecond(value.toLong())
-            false -> value
-        }
-    }.toMutableMap()
+    this
+        .mapValues { (name, value) ->
+            when (name in setOf("iat", "exp", "nbf") && value is Number) {
+                true -> Instant.ofEpochSecond(value.toLong())
+                false -> value
+            }
+        }.toMutableMap()
 
 data class ValidationResult(
     val identityProvider: IdentityProvider,

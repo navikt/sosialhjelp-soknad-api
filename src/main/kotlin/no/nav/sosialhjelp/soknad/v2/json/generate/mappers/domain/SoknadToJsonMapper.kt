@@ -94,8 +94,7 @@ class SoknadToJsonMapper(
 
         private const val FORMAT_VERSION = "1.0.11"
 
-        private fun Begrunnelse.toJsonBegrunnelse(): JsonBegrunnelse =
-            JsonBegrunnelse(JsonKildeBruker.BRUKER, handleKategorier(), hvorforSoke)
+        private fun Begrunnelse.toJsonBegrunnelse(): JsonBegrunnelse = JsonBegrunnelse(JsonKildeBruker.BRUKER, handleKategorier(), hvorforSoke)
     }
 }
 
@@ -105,34 +104,32 @@ private fun SoknadType.toJsonSoknadType(): JsonData.Soknadstype =
         false -> JsonData.Soknadstype.STANDARD
     }
 
-private fun Begrunnelse.handleKategorier(): String =
-    if (kategorier.isNotEmpty()) KategorierStringBuilder(kategorier).writeString() else hvaSokesOm
+private fun Begrunnelse.handleKategorier(): String = if (kategorier.isNotEmpty()) KategorierStringBuilder(kategorier).writeString() else hvaSokesOm
 
 private fun Kategorier.isNotEmpty() = definerte.isNotEmpty() || annet.isNotEmpty()
 
-private class KategorierStringBuilder(kategorier: Kategorier) {
+private class KategorierStringBuilder(
+    kategorier: Kategorier,
+) {
     private val nodhjelpList = kategorier.definerte.filter { it.isNodhjelp() }
     private val resten: List<Kategori> = kategorier.definerte.filter { !it.isNodhjelp() }
     private val annet: String? = kategorier.annet.let { it.ifEmpty { null } }
 
-    fun writeString(): String {
-        return """
+    fun writeString(): String =
+        """
             |${if (nodhjelpList.isNotEmpty()) writeList("Nødhjelp", nodhjelpList) else "" }
             |${if (resten.isNotEmpty()) writeList("Jeg søker om penger til", resten) else "" }
             |${annet?.let { "Annet:\n $annet " } ?: "" }
-            """.trimMargin()
-    }
+        """.trimMargin()
 
     private fun writeList(
         type: String,
         list: List<Kategori>,
-    ): String {
-        return "$type: ${list.joinToString(", ") { it.mapToString() }}"
-    }
+    ): String = "$type: ${list.joinToString(", ") { it.mapToString() }}"
 }
 
-private fun Kategori.mapToString(): String {
-    return when (this) {
+private fun Kategori.mapToString(): String =
+    when (this) {
         Kategori.HUSLEIE -> "Husleie"
         Kategori.LIVSOPPHOLD -> "Livsopphold"
         Kategori.STROM_OPPVARMING -> "Strom og oppvarming"
@@ -140,4 +137,3 @@ private fun Kategori.mapToString(): String {
         Kategori.NODHJELP_IKKE_MAT -> "Har ikke mat"
         Kategori.NODHJELP_IKKE_STROM -> "Har ikke strøm"
     }
-}

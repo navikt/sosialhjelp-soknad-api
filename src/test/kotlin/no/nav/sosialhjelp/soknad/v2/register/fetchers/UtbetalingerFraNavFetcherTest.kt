@@ -43,11 +43,13 @@ class UtbetalingerFraNavFetcherTest : AbstractOkonomiRegisterDataTest() {
 
         okonomiRepository.findByIdOrNull(soknad.id)!!.also { okonomi ->
 
-            assertThat(okonomi.inntekter.toList()).hasSize(1)
+            assertThat(okonomi.inntekter.toList())
+                .hasSize(1)
                 .anyMatch { it.type == InntektType.UTBETALING_NAVYTELSE }
 
             val inntektDetaljer = okonomi.inntekter.first().inntektDetaljer
-            assertThat(inntektDetaljer.detaljer).hasSize(4)
+            assertThat(inntektDetaljer.detaljer)
+                .hasSize(4)
                 .allMatch { it is UtbetalingMedKomponent }
         }
         assertThat(integrasjonstatusRepository.findByIdOrNull(soknad.id)!!.feilUtbetalingerNav).isFalse()

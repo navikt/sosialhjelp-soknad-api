@@ -25,8 +25,8 @@ class HentAdresseClient(
     private val texasService: TexasService,
     webClientBuilder: WebClient.Builder,
 ) : PdlClient(webClientBuilder, baseurl) {
-    fun hentMatrikkelAdresse(matrikkelId: String): MatrikkeladresseDto? {
-        return try {
+    fun hentMatrikkelAdresse(matrikkelId: String): MatrikkeladresseDto? =
+        try {
             val response =
                 baseRequest
                     .header(HttpHeaders.AUTHORIZATION, BEARER + azureAdToken())
@@ -51,7 +51,6 @@ class HentAdresseClient(
             log.error("Kall til PDL feilet (hentAdresse)", e)
             throw TjenesteUtilgjengeligException("Noe uventet feilet ved kall til PDL", e)
         }
-    }
 
     private fun azureAdToken() = texasService.getToken(IdentityProvider.ENTRA_ID, pdlScope)
 

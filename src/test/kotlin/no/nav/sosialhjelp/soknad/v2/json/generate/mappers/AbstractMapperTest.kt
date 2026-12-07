@@ -21,7 +21,8 @@ abstract class AbstractMapperTest {
     @AfterEach
     fun tearDown() {
         if (!skipAfterEach) {
-            objectMapper.writeValueAsString(json.soknad)
+            objectMapper
+                .writeValueAsString(json.soknad)
                 .also { validator.ensureValidSoknad(it) }
         }
     }

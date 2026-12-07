@@ -271,19 +271,16 @@ private fun createJsonDigisosSoker(
     hendelser: List<JsonHendelse> = emptyList(),
 ): JsonDigisosSoker = JsonDigisosSoker(version = "1", avsender = JsonAvsender("test", "1"), hendelser = hendelser)
 
-private fun createMottattHendelse(tidspunkt: LocalDateTime): JsonHendelse =
-    JsonSoknadsStatus(JsonSoknadsStatus.Status.MOTTATT, convertToOffsettDateTimeUTCString(tidspunkt))
+private fun createMottattHendelse(tidspunkt: LocalDateTime): JsonHendelse = JsonSoknadsStatus(JsonSoknadsStatus.Status.MOTTATT, convertToOffsettDateTimeUTCString(tidspunkt))
 
 private fun createPastUtbetaling(
     tidspunkt: LocalDateTime,
     utbetalingstidspunkt: LocalDateTime,
-): JsonHendelse =
-    JsonUtbetaling(utbetalingsreferanse = "", hendelsestidspunkt = convertToOffsettDateTimeUTCString(tidspunkt), utbetalingsdato = convertToOffsettDateTimeUTCString(utbetalingstidspunkt), status = JsonUtbetaling.Status.UTBETALT)
+): JsonHendelse = JsonUtbetaling(utbetalingsreferanse = "", hendelsestidspunkt = convertToOffsettDateTimeUTCString(tidspunkt), utbetalingsdato = convertToOffsettDateTimeUTCString(utbetalingstidspunkt), status = JsonUtbetaling.Status.UTBETALT)
 
 private fun createUpcomingUtbetaling(
     tidspunkt: LocalDateTime = nowWithMillis().minusDays(10),
     forfallsdato: LocalDateTime = nowWithMillis(),
     utbetalingsdato: LocalDateTime = nowWithMillis(),
     status: JsonUtbetaling.Status = JsonUtbetaling.Status.PLANLAGT_UTBETALING,
-): JsonHendelse =
-    JsonUtbetaling(utbetalingsreferanse = "", hendelsestidspunkt = convertToOffsettDateTimeUTCString(tidspunkt), forfallsdato = convertToOffsettDateTimeUTCString(forfallsdato), status = status, utbetalingsdato = convertToOffsettDateTimeUTCString(utbetalingsdato))
+): JsonHendelse = JsonUtbetaling(utbetalingsreferanse = "", hendelsestidspunkt = convertToOffsettDateTimeUTCString(tidspunkt), forfallsdato = convertToOffsettDateTimeUTCString(forfallsdato), status = status, utbetalingsdato = convertToOffsettDateTimeUTCString(utbetalingsdato))

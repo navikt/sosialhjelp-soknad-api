@@ -22,8 +22,9 @@ class HusbankenClient(
     private fun doGet(
         fra: LocalDate,
         til: LocalDate,
-    ): HusbankenResponse {
-        return webClient.get()
+    ): HusbankenResponse =
+        webClient
+            .get()
             .uri(QUERY_PARAMS, fra, til)
             .header(HttpHeaders.AUTHORIZATION, "Bearer ${userToken()}")
             .retrieve()
@@ -32,15 +33,18 @@ class HusbankenClient(
             .onErrorResume(WebClientResponseException::class.java) { e -> Mono.just(HusbankenResponse.Error(e)) }
             .block()
             ?: HusbankenResponse.Null
-    }
 
     private fun userToken() = TokenUtils.getToken()
 }
 
 sealed interface HusbankenResponse {
-    data class Success(val bostotte: BostotteDto) : HusbankenResponse
+    data class Success(
+        val bostotte: BostotteDto,
+    ) : HusbankenResponse
 
-    data class Error(val e: WebClientResponseException) : HusbankenResponse
+    data class Error(
+        val e: WebClientResponseException,
+    ) : HusbankenResponse
 
     object Null : HusbankenResponse
 }

@@ -16,7 +16,9 @@ import java.time.temporal.ChronoUnit
 import java.util.UUID
 
 @Repository
-interface OkonomiRepository : UpsertRepository<Okonomi>, ListCrudRepository<Okonomi, UUID> {
+interface OkonomiRepository :
+    UpsertRepository<Okonomi>,
+    ListCrudRepository<Okonomi, UUID> {
     @Modifying
     @Transactional
     @Query(

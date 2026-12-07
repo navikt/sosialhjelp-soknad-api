@@ -39,7 +39,8 @@ class InterceptorTest : AbstractIntegrationTest() {
         val token = mockOAuth2Server.issueIdPortenToken(subject = "abc")
 
         val result =
-            webTestClient.put()
+            webTestClient
+                .put()
                 .uri("/soknad/${soknad.id}/familie/sivilstatus")
                 .accept(MediaType.APPLICATION_JSON)
                 .header("Authorization", "Bearer ${token.serialize()}")
@@ -47,9 +48,9 @@ class InterceptorTest : AbstractIntegrationTest() {
                     BodyInserters.fromValue(
                         SivilstandInput(Sivilstatus.GIFT, EktefelleInput("123", NavnInput(fornavn = "Ola", etternavn = "Nordmann"))),
                     ),
-                )
-                .exchange()
-                .expectStatus().isForbidden
+                ).exchange()
+                .expectStatus()
+                .isForbidden
                 .expectBody(SoknadApiError::class.java)
                 .returnResult()
                 .responseBody!!
@@ -62,7 +63,8 @@ class InterceptorTest : AbstractIntegrationTest() {
         val soknad = soknadRepository.save(opprettSoknad(id = soknadId, eierPersonId = USER_ID))
         val token = mockOAuth2Server.issueIdPortenToken()
 
-        webTestClient.put()
+        webTestClient
+            .put()
             .uri("/soknad/${soknad.id}/familie/sivilstatus")
             .accept(MediaType.APPLICATION_JSON)
             .header("Authorization", "Bearer ${token.serialize()}")
@@ -70,9 +72,9 @@ class InterceptorTest : AbstractIntegrationTest() {
                 BodyInserters.fromValue(
                     SivilstandInput(Sivilstatus.GIFT, EktefelleInput("121337", NavnInput(fornavn = "Ola", etternavn = "Nordmann"))),
                 ),
-            )
-            .exchange()
-            .expectStatus().isOk
+            ).exchange()
+            .expectStatus()
+            .isOk
             .expectBody<Any>()
             .returnResult()
             .responseBody!!
@@ -104,9 +106,11 @@ class InterceptorTest : AbstractIntegrationTest() {
         )
 
         doGetFullResponse("/soknad/$soknadId/utgifter/barneutgifter")
-            .expectStatus().isForbidden
+            .expectStatus()
+            .isForbidden
             .expectBody(SoknadApiError::class.java)
-            .returnResult().responseBody
+            .returnResult()
+            .responseBody
             .also { apiError ->
                 assertThat(apiError!!.error).isEqualTo(SoknadApiErrorType.Forbidden)
             }

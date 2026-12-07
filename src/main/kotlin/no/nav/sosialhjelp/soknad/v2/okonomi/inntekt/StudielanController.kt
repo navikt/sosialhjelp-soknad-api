@@ -18,8 +18,8 @@ class StudielanController(
     @GetMapping
     fun getHasStudielan(
         @PathVariable("soknadId") soknadId: UUID,
-    ): StudielanDto {
-        return utdanningService.findUtdanning(soknadId)?.let {
+    ): StudielanDto =
+        utdanningService.findUtdanning(soknadId)?.let {
             if (it.erStudent) {
                 StudielanDto(erStudent = true, mottarStudielan = studielanService.getHarStudielan(soknadId))
             } else {
@@ -27,7 +27,6 @@ class StudielanController(
             }
         }
             ?: StudielanDto()
-    }
 
     @PutMapping
     fun updateStudielan(

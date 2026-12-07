@@ -28,9 +28,7 @@ class InntektSkatteetatenServiceImpl(
     private val okonomiService: OkonomiService,
 ) : InntektSkatteetatenService {
     @Transactional(readOnly = true)
-    override fun getInntektSkatt(soknadId: UUID): Inntekt? {
-        return okonomiService.getInntekter(soknadId).find { it.type == UTBETALING_SKATTEETATEN }
-    }
+    override fun getInntektSkatt(soknadId: UUID): Inntekt? = okonomiService.getInntekter(soknadId).find { it.type == UTBETALING_SKATTEETATEN }
 
     @Transactional
     override fun saveUtbetalinger(
@@ -44,8 +42,7 @@ class InntektSkatteetatenServiceImpl(
                     OkonomiDetaljer(
                         detaljer = utbetalinger,
                     ),
-            )
-                .also { okonomiService.addElementToOkonomi(soknadId, it) }
+            ).also { okonomiService.addElementToOkonomi(soknadId, it) }
         }
     }
 

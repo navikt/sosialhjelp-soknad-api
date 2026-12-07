@@ -43,7 +43,9 @@ import java.util.UUID
 @AutoConfigureWebTestClient(timeout = "PT36000S")
 @ContextConfiguration(initializers = [MockOAuth2Initializer::class])
 @ActiveProfiles("no-redis", "test", "test-container")
-abstract class AbstractIntegrationTest(protected var useTokenX: Boolean = false) {
+abstract class AbstractIntegrationTest(
+    protected var useTokenX: Boolean = false,
+) {
     @Autowired
     protected lateinit var webTestClient: WebTestClient
 
@@ -142,161 +144,169 @@ abstract class AbstractIntegrationTest(protected var useTokenX: Boolean = false)
     protected fun <T : Any> doGet(
         uri: String,
         responseBodyClass: Class<T>,
-    ): T {
-        return webTestClient.get()
+    ): T =
+        webTestClient
+            .get()
             .uri(uri)
             .header("Authorization", "Bearer ${token.serialize()}")
             .accept(MediaType.APPLICATION_JSON)
             .exchange()
-            .expectStatus().isOk
+            .expectStatus()
+            .isOk
             .expectBody(responseBodyClass)
-            .returnResult().responseBody!!
-    }
+            .returnResult()
+            .responseBody!!
 
     protected fun doGetFullResponse(
         uri: String,
-    ): ResponseSpec {
-        return webTestClient.get()
+    ): ResponseSpec =
+        webTestClient
+            .get()
             .uri(uri)
             .header("Authorization", "Bearer ${token.serialize()}")
             .accept(MediaType.APPLICATION_JSON)
             .exchange()
-    }
 
     protected fun <T : Any> doPost(
         uri: String,
         responseBodyClass: Class<T>,
-    ): T {
-        return webTestClient.post()
+    ): T =
+        webTestClient
+            .post()
             .uri(uri)
             .header("Authorization", "Bearer ${token.serialize()}")
             .contentType(MediaType.APPLICATION_JSON)
             .accept(MediaType.APPLICATION_JSON)
             .exchange()
-            .expectStatus().isOk
+            .expectStatus()
+            .isOk
             .expectBody(responseBodyClass)
             .returnResult()
             .responseBody!!
-    }
 
     protected fun doPostFullResponse(
         uri: String,
-    ): ResponseSpec {
-        return webTestClient.post()
+    ): ResponseSpec =
+        webTestClient
+            .post()
             .uri(uri)
             .header("Authorization", "Bearer ${token.serialize()}")
             .accept(MediaType.APPLICATION_JSON)
             .exchange()
-    }
 
     protected fun <T : Any> doPut(
         uri: String,
         requestBody: Any,
         responseBodyClass: Class<T>,
-    ): T {
-        return webTestClient.put()
+    ): T =
+        webTestClient
+            .put()
             .uri(uri)
             .header("Authorization", "Bearer ${token.serialize()}")
             .accept(MediaType.APPLICATION_JSON)
             .body(BodyInserters.fromValue(requestBody))
             .exchange()
-            .expectStatus().isOk
+            .expectStatus()
+            .isOk
             .expectBody(responseBodyClass)
             .returnResult()
             .responseBody!!
-    }
 
     protected fun <T : Any> doPost(
         uri: String,
         requestBody: Any,
         responseBodyClass: Class<T>,
-    ): T {
-        return webTestClient.post()
+    ): T =
+        webTestClient
+            .post()
             .uri(uri)
             .header("Authorization", "Bearer ${token.serialize()}")
             .contentType(MediaType.APPLICATION_JSON)
 //            .accept(MediaType.APPLICATION_JSON)
             .body(BodyInserters.fromValue(requestBody))
             .exchange()
-            .expectStatus().isOk
+            .expectStatus()
+            .isOk
             .expectBody(responseBodyClass)
             .returnResult()
             .responseBody!!
-    }
 
     protected fun <T : Any> doPostWithBody(
         uri: String,
         requestBody: Any,
         responseBodyClass: Class<T>,
-    ): T {
-        return webTestClient.post()
+    ): T =
+        webTestClient
+            .post()
             .uri(uri)
             .header("Authorization", "Bearer ${token.serialize()}")
             .contentType(MediaType.MULTIPART_FORM_DATA)
             .body(BodyInserters.fromValue(requestBody))
             .exchange()
-            .expectStatus().isOk
+            .expectStatus()
+            .isOk
             .expectBody(responseBodyClass)
             .returnResult()
             .responseBody!!
-    }
 
     protected fun doPostFullResponse(
         uri: String,
         requestBody: Any,
         contentType: MediaType = MediaType.APPLICATION_JSON,
-    ): ResponseSpec {
-        return webTestClient.post()
+    ): ResponseSpec =
+        webTestClient
+            .post()
             .uri(uri)
             .header("Authorization", "Bearer ${token.serialize()}")
             .contentType(contentType)
             .body(BodyInserters.fromValue(requestBody))
             .exchange()
-    }
 
     protected fun doPutExpectError(
         uri: String,
         requestBody: Any,
         httpStatus: HttpStatus,
-    ): SoknadApiError {
-        return webTestClient.put()
+    ): SoknadApiError =
+        webTestClient
+            .put()
             .uri(uri)
             .header("Authorization", "Bearer ${token.serialize()}")
             .accept(MediaType.APPLICATION_JSON)
             .body(BodyInserters.fromValue(requestBody))
             .exchange()
-            .expectStatus().isEqualTo(httpStatus)
+            .expectStatus()
+            .isEqualTo(httpStatus)
             .expectBody(SoknadApiError::class.java)
             .returnResult()
             .responseBody!!
-    }
 
     protected fun doPostExpectError(
         uri: String,
         requestBody: Any,
         httpStatus: HttpStatus,
-    ): InnsendingFeiletError {
-        return webTestClient.post()
+    ): InnsendingFeiletError =
+        webTestClient
+            .post()
             .uri(uri)
             .header("Authorization", "Bearer ${token.serialize()}")
             .accept(MediaType.APPLICATION_JSON)
             .body(BodyInserters.fromValue(requestBody))
             .exchange()
-            .expectStatus().isEqualTo(httpStatus)
+            .expectStatus()
+            .isEqualTo(httpStatus)
             .expectBody(InnsendingFeiletError::class.java)
             .returnResult()
             .responseBody!!
-    }
 
     protected fun doDelete(
         uri: String,
-    ): ResponseSpec {
-        return webTestClient.delete()
+    ): ResponseSpec =
+        webTestClient
+            .delete()
             .uri(uri)
             .header("Authorization", "Bearer ${token.serialize()}")
             .accept(MediaType.APPLICATION_JSON)
             .exchange()
-    }
 
     protected fun MockOAuth2Server.issueIdPortenToken(subject: String? = null) =
         issueToken(

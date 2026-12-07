@@ -12,7 +12,5 @@ object IntegrationTestUtils {
         audience: String = "someaudience",
         claims: Map<String, Any> = mapOf("acr" to "Level4"),
         expiry: Long = 60L,
-    ): SignedJWT {
-        return mockOAuth2Server.issueToken(issuer, fnr, audience, claims, expiry)
-    }
+    ): SignedJWT = mockOAuth2Server.issueToken(issuer, fnr, audience, claims, expiry)
 }

@@ -22,7 +22,9 @@ import java.time.LocalDate
 import java.time.Period
 
 @Component
-class PdlDtoMapper(private val kodeverkService: KodeverkService) {
+class PdlDtoMapper(
+    private val kodeverkService: KodeverkService,
+) {
     companion object {
         const val NOR = "NOR"
         const val DOED = "DOED"
@@ -105,44 +107,32 @@ class PdlDtoMapper(private val kodeverkService: KodeverkService) {
         }
     }
 
-    fun personAdressebeskyttelseDtoToGradering(personAdressebeskyttelseDto: PersonAdressebeskyttelseDto?): Gradering? {
-        return if (personAdressebeskyttelseDto?.adressebeskyttelse == null) {
+    fun personAdressebeskyttelseDtoToGradering(personAdressebeskyttelseDto: PersonAdressebeskyttelseDto?): Gradering? =
+        if (personAdressebeskyttelseDto?.adressebeskyttelse == null) {
             null
         } else {
             personAdressebeskyttelseDto.adressebeskyttelse.firstOrNull()?.gradering
         }
-    }
 
-    private fun findFornavn(navn: List<NavnDto>?): String {
-        return MapperHelper.utledGjeldendeNavn(navn)?.fornavn ?: ""
-    }
+    private fun findFornavn(navn: List<NavnDto>?): String = MapperHelper.utledGjeldendeNavn(navn)?.fornavn ?: ""
 
-    private fun findMellomnavn(navn: List<NavnDto>?): String {
-        return MapperHelper.utledGjeldendeNavn(navn)?.mellomnavn ?: ""
-    }
+    private fun findMellomnavn(navn: List<NavnDto>?): String = MapperHelper.utledGjeldendeNavn(navn)?.mellomnavn ?: ""
 
-    private fun findEtternavn(navn: List<NavnDto>?): String {
-        return MapperHelper.utledGjeldendeNavn(navn)?.etternavn ?: ""
-    }
+    private fun findEtternavn(navn: List<NavnDto>?): String = MapperHelper.utledGjeldendeNavn(navn)?.etternavn ?: ""
 
-    private fun findFodselsdato(foedselsdato: List<FoedselsdatoDto>?): LocalDate? {
-        return foedselsdato
+    private fun findFodselsdato(foedselsdato: List<FoedselsdatoDto>?): LocalDate? =
+        foedselsdato
             ?.firstOrNull()
             ?.let { LocalDate.of(it.foedselsdato.year, it.foedselsdato.monthValue, it.foedselsdato.dayOfMonth) }
-    }
 
-    private fun isMyndig(foedselsdato: List<FoedselsdatoDto>?): Boolean {
-        return findAlder(foedselsdato) >= 18
-    }
+    private fun isMyndig(foedselsdato: List<FoedselsdatoDto>?): Boolean = findAlder(foedselsdato) >= 18
 
     private fun findAlder(foedselsdato: List<FoedselsdatoDto>?): Int {
         val dato = findFodselsdato(foedselsdato) ?: return 0
         return Period.between(dato, LocalDate.now()).years
     }
 
-    private fun isDoed(folkeregisterpersonstatus: List<FolkeregisterpersonstatusDto>?): Boolean {
-        return folkeregisterpersonstatus?.firstOrNull()?.let { DOED.equals(it.status, ignoreCase = true) } ?: false
-    }
+    private fun isDoed(folkeregisterpersonstatus: List<FolkeregisterpersonstatusDto>?): Boolean = folkeregisterpersonstatus?.firstOrNull()?.let { DOED.equals(it.status, ignoreCase = true) } ?: false
 
     private fun findSivilstatus(sivilstand: List<SivilstandDto>?): String? {
         val sivilstandDto = MapperHelper.utledGjeldendeSivilstand(sivilstand)
@@ -154,9 +144,7 @@ class PdlDtoMapper(private val kodeverkService: KodeverkService) {
         return list.ifEmpty { listOf(NOR) }
     }
 
-    private fun hasAdressebeskyttelse(adressebeskyttelse: List<AdressebeskyttelseDto>?): Boolean {
-        return !adressebeskyttelse.isNullOrEmpty() && !adressebeskyttelse.all { Gradering.UGRADERT == it.gradering }
-    }
+    private fun hasAdressebeskyttelse(adressebeskyttelse: List<AdressebeskyttelseDto>?): Boolean = !adressebeskyttelse.isNullOrEmpty() && !adressebeskyttelse.all { Gradering.UGRADERT == it.gradering }
 
     private fun isFolkeregistrertSammen(
         personBostedsadresse: List<BostedsadresseDto>?,
@@ -182,36 +170,30 @@ class PdlDtoMapper(private val kodeverkService: KodeverkService) {
         }
     }
 
-    private fun findBostedsadresse(bostedsadresse: List<BostedsadresseDto>?): BostedsadresseDto? {
-        return if (bostedsadresse.isNullOrEmpty()) {
+    private fun findBostedsadresse(bostedsadresse: List<BostedsadresseDto>?): BostedsadresseDto? =
+        if (bostedsadresse.isNullOrEmpty()) {
             null
         } else {
             bostedsadresse
                 .firstOrNull { it.ukjentBosted == null && (it.vegadresse != null || it.matrikkeladresse != null) }
         }
-    }
 
-    private fun getMatrikkelId(bostedsadresseDto: BostedsadresseDto?): String? {
-        return when {
+    private fun getMatrikkelId(bostedsadresseDto: BostedsadresseDto?): String? =
+        when {
             hasVegadresseMatrikkelId(bostedsadresseDto) -> bostedsadresseDto?.vegadresse?.matrikkelId
             hasMatrikkeladresseMatrikkelId(bostedsadresseDto) -> bostedsadresseDto?.matrikkeladresse?.matrikkelId
             else -> null
         }
-    }
 
-    private fun hasVegadresseMatrikkelId(bostedsadresseDto: BostedsadresseDto?): Boolean {
-        return bostedsadresseDto?.vegadresse?.matrikkelId != null
-    }
+    private fun hasVegadresseMatrikkelId(bostedsadresseDto: BostedsadresseDto?): Boolean = bostedsadresseDto?.vegadresse?.matrikkelId != null
 
-    private fun hasMatrikkeladresseMatrikkelId(bostedsadresseDto: BostedsadresseDto?): Boolean {
-        return bostedsadresseDto?.matrikkeladresse?.matrikkelId != null
-    }
+    private fun hasMatrikkeladresseMatrikkelId(bostedsadresseDto: BostedsadresseDto?): Boolean = bostedsadresseDto?.matrikkeladresse?.matrikkelId != null
 
     private fun isEqualVegadresser(
         adr1: VegadresseDto,
         adr2: VegadresseDto,
-    ): Boolean {
-        return (
+    ): Boolean =
+        (
             adr1.adressenavn == adr2.adressenavn &&
                 adr1.husnummer == adr2.husnummer &&
                 adr1.husbokstav == adr2.husbokstav &&
@@ -221,13 +203,12 @@ class PdlDtoMapper(private val kodeverkService: KodeverkService) {
                 adr1.bruksenhetsnummer == adr2.bruksenhetsnummer &&
                 adr1.bydelsnummer == adr2.bydelsnummer
         )
-    }
 
     private fun isEqualVegadresserWithoutKommunenummer(
         adr1: VegadresseDto,
         adr2: VegadresseDto,
-    ): Boolean {
-        return (
+    ): Boolean =
+        (
             adr1.adressenavn == adr2.adressenavn &&
                 adr1.husnummer == adr2.husnummer &&
                 adr1.husbokstav == adr2.husbokstav &&
@@ -235,10 +216,9 @@ class PdlDtoMapper(private val kodeverkService: KodeverkService) {
                 adr1.postnummer == adr2.postnummer &&
                 adr1.bruksenhetsnummer == adr2.bruksenhetsnummer
         )
-    }
 
-    private fun mapToBostedsadresse(dtos: List<BostedsadresseDto>?): Bostedsadresse? {
-        return findBostedsadresse(dtos)
+    private fun mapToBostedsadresse(dtos: List<BostedsadresseDto>?): Bostedsadresse? =
+        findBostedsadresse(dtos)
             ?.let {
                 Bostedsadresse(
                     it.coAdressenavn,
@@ -246,7 +226,6 @@ class PdlDtoMapper(private val kodeverkService: KodeverkService) {
                     it.matrikkeladresse?.let { adr -> mapToMatrikkeladresse(adr) },
                 )
             }
-    }
 
     private fun mapToOppholdssadresse(
         dtos: List<OppholdsadresseDto>?,
@@ -282,8 +261,8 @@ class PdlDtoMapper(private val kodeverkService: KodeverkService) {
         return false
     }
 
-    private fun mapToVegadresse(dto: VegadresseDto): Vegadresse {
-        return Vegadresse(
+    private fun mapToVegadresse(dto: VegadresseDto): Vegadresse =
+        Vegadresse(
             dto.adressenavn,
             dto.husnummer,
             dto.husbokstav,
@@ -294,12 +273,11 @@ class PdlDtoMapper(private val kodeverkService: KodeverkService) {
             dto.bruksenhetsnummer,
             dto.bydelsnummer,
         )
-    }
 
     private fun getPoststed(postnummer: String): String? = kodeverkService.getPoststed(postnummer)
 
-    private fun mapToMatrikkeladresse(dto: MatrikkeladresseDto): Matrikkeladresse {
-        return Matrikkeladresse(
+    private fun mapToMatrikkeladresse(dto: MatrikkeladresseDto): Matrikkeladresse =
+        Matrikkeladresse(
             dto.matrikkelId,
             dto.postnummer,
             getPoststed(dto.postnummer),
@@ -307,5 +285,4 @@ class PdlDtoMapper(private val kodeverkService: KodeverkService) {
             dto.kommunenummer,
             dto.bruksenhetsnummer,
         )
-    }
 }

@@ -17,8 +17,8 @@ import org.springframework.data.jdbc.repository.config.AbstractJdbcConfiguration
  */
 @Configuration
 class JdbcConverterConfig : AbstractJdbcConfiguration() {
-    override fun userConverters(): MutableList<*> {
-        return mutableListOf(
+    override fun userConverters(): MutableList<*> =
+        mutableListOf(
             AdresseToJsonConverter,
             JsonToAdresseConverter,
             OpplysningTypeToStringConverter,
@@ -28,5 +28,4 @@ class JdbcConverterConfig : AbstractJdbcConfiguration() {
             KategorierToJsonConverter,
             JsonToKategorierConverter,
         )
-    }
 }

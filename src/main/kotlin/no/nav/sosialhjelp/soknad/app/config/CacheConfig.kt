@@ -53,8 +53,7 @@ class CacheConfigTest : CachingConfigurer {
             *cacheConfigs
                 .map { it.cacheName }
                 .toTypedArray(),
-        )
-            .apply { isAllowNullValues = false }
+        ).apply { isAllowNullValues = false }
 
     override fun errorHandler(): CacheErrorHandler = CustomCacheErrorHandler
 }
@@ -119,11 +118,9 @@ internal val cacheMapper =
         .configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false)
         .build()
 
-internal inline fun <reified T> cacheValueType(): JavaType =
-    cacheMapper.typeFactory.constructType(jacksonTypeRef<T>().type)
+internal inline fun <reified T> cacheValueType(): JavaType = cacheMapper.typeFactory.constructType(jacksonTypeRef<T>().type)
 
-internal fun <T : Any> cacheValueSerializer(valueType: JavaType): RedisSerializer<T> =
-    JacksonJsonRedisSerializer(cacheMapper, valueType)
+internal fun <T : Any> cacheValueSerializer(valueType: JavaType): RedisSerializer<T> = JacksonJsonRedisSerializer(cacheMapper, valueType)
 
 private object CacheDefaults {
     val keySerializationPair = fromSerializer(StringRedisSerializer()).keySerializationPair

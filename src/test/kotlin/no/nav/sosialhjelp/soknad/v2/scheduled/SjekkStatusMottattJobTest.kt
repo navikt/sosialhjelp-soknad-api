@@ -38,8 +38,7 @@ class SjekkStatusMottattJobTest : AbstractJobTest() {
             opprettSoknadMetadata(
                 status = SoknadStatus.MOTTATT_FSL,
                 innsendtDato = nowWithMillis(),
-            )
-                .let { metadataRepository.save(it) }
+            ).let { metadataRepository.save(it) }
         opprettSoknad(id = metadata.soknadId).also { soknadRepository.save(it) }
 
         sjekkStatusMottattJob.sjekkStatusMottatt()
@@ -56,8 +55,7 @@ class SjekkStatusMottattJobTest : AbstractJobTest() {
             opprettSoknadMetadata(
                 status = SoknadStatus.MOTTATT_FSL,
                 innsendtDato = nowWithMillis(),
-            )
-                .let { metadataRepository.save(it) }
+            ).let { metadataRepository.save(it) }
 
         sjekkStatusMottattJob.sjekkStatusMottatt()
 

@@ -47,21 +47,17 @@ class KortSoknadUseCaseHandler(
         when (qualifiesForKort) {
             true -> kortSoknadService.isTransitioningToKort(soknadId)
             false -> kortSoknadService.isTransitioningToStandard(soknadId)
+        }.also { hasTransitioned ->
+            if (hasTransitioned) uploadClient.delete(soknadId)
         }
-            .also { hasTransitioned ->
-                if (hasTransitioned) uploadClient.delete(soknadId)
-            }
     }
 
-    private fun isSoknadTypeStandard(soknadId: UUID) =
-        metadataService.getSoknadType(soknadId) == SoknadType.STANDARD
+    private fun isSoknadTypeStandard(soknadId: UUID) = metadataService.getSoknadType(soknadId) == SoknadType.STANDARD
 
     private fun NavEnhet.hasMottakerNotChanged(
         other: NavEnhet?,
         adresseValg: AdresseValg?,
-    ): Boolean {
-        return kommunenummer == other?.kommunenummer && adresseValg != null
-    }
+    ): Boolean = kommunenummer == other?.kommunenummer && adresseValg != null
 
     private fun NavEnhet.getMottakerKommunenummerOrNull(): String? {
         kommunenummer?.let { return it }
@@ -74,7 +70,8 @@ class KortSoknadUseCaseHandler(
         kommunenummer: String,
     ): Boolean {
         runCatching {
-            return digisosApiService.getSoknaderForUser()
+            return digisosApiService
+                .getSoknaderForUser()
                 // Viktig med asSequence() her, sånn at den avbryter henting av innsynsfil tidlig hvis den finner et treff i any()
                 .asSequence()
                 .filter { it.kommunenummer == kommunenummer }
@@ -83,12 +80,10 @@ class KortSoknadUseCaseHandler(
                     soknad.digisosSoker?.metadata?.let {
                         digisosApiService.getInnsynsfilForSoknad(soknad.fiksDigisosId, it)
                     }
-                }
-                .any { innsynsfil -> innsynsfil.hasRecentOrUpcomingUtbetalinger() }
+                }.any { innsynsfil -> innsynsfil.hasRecentOrUpcomingUtbetalinger() }
+        }.onFailure {
+            logger.error("Feil ved henting av innsynsfil fra FIKS", it)
         }
-            .onFailure {
-                logger.error("Feil ved henting av innsynsfil fra FIKS", it)
-            }
         return false
     }
 
@@ -97,7 +92,8 @@ class KortSoknadUseCaseHandler(
         val in14Days = LocalDateTime.now().plusDays(14)
 
         val utbetaltSiste120Dager =
-            hendelser.asSequence()
+            hendelser
+                .asSequence()
                 .filterIsInstance<JsonUtbetaling>()
                 .filter { it.status == JsonUtbetaling.Status.UTBETALT && it.utbetalingsdato != null }
                 .map { requireNotNull(it.utbetalingsdato).toLocalDateTime() }

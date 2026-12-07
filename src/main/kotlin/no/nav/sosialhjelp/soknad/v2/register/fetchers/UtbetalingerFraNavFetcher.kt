@@ -20,7 +20,8 @@ class UtbetalingerFraNavFetcher(
     override suspend fun fetchAndSave(
         soknadId: UUID,
     ) {
-        navUtbetalingerService.getUtbetalingerSiste40Dager()
+        navUtbetalingerService
+            .getUtbetalingerSiste40Dager()
             ?.also {
                 saveUtbetalingerFraNav(soknadId, it)
                 integrasjonStatusService.setUtbetalingerFraNavStatus(soknadId, feilet = false)
@@ -37,7 +38,6 @@ class UtbetalingerFraNavFetcher(
         Inntekt(
             type = InntektType.UTBETALING_NAVYTELSE,
             inntektDetaljer = OkonomiDetaljer(detaljer = utbetalinger),
-        )
-            .also { okonomiService.addElementToOkonomi(soknadId = soknadId, opplysning = it) }
+        ).also { okonomiService.addElementToOkonomi(soknadId = soknadId, opplysning = it) }
     }
 }

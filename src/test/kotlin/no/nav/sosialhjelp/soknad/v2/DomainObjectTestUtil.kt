@@ -95,8 +95,7 @@ fun createValidEmptyJsonInternalSoknad(): JsonInternalSoknad {
     )
 }
 
-fun createJsonInternalSoknadWithInitializedSuperObjects(): JsonInternalSoknad =
-    createValidEmptyJsonInternalSoknad()
+fun createJsonInternalSoknadWithInitializedSuperObjects(): JsonInternalSoknad = createValidEmptyJsonInternalSoknad()
 
 fun createSituasjonsendring(
     soknadId: UUID,

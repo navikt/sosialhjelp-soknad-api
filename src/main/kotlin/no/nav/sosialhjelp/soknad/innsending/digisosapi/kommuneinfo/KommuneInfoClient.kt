@@ -25,8 +25,9 @@ class KommuneInfoClient(
     private val texasService: TexasService,
     webClientBuilder: WebClient.Builder,
 ) {
-    fun getAll(): List<KommuneInfo> {
-        return kommuneInfoWebClient.get()
+    fun getAll(): List<KommuneInfo> =
+        kommuneInfoWebClient
+            .get()
             .uri(PATH_ALLE_KOMMUNEINFO)
             .accept(MediaType.APPLICATION_JSON)
             .header(AUTHORIZATION, BEARER + m2mToken)
@@ -37,13 +38,12 @@ class KommuneInfoClient(
             .onErrorResume { ex ->
                 logger.error("Feil ved henting av KommuneInfo fra FIKS", ex)
                 Mono.just(emptyList())
-            }
-            .block()
+            }.block()
             ?: emptyList()
-    }
 
     private val kommuneInfoWebClient: WebClient =
-        webClientBuilder.configureWebClientBuilder(createFiksHttpClient())
+        webClientBuilder
+            .configureWebClientBuilder(createFiksHttpClient())
             .baseUrl(digisosApiEndpoint)
             .build()
 

@@ -53,8 +53,8 @@ class BoutgiftController(
     }
 }
 
-private fun HarBoutgifterInput.toUtgiftTypeSet(): Set<UtgiftType> {
-    return setOf(
+private fun HarBoutgifterInput.toUtgiftTypeSet(): Set<UtgiftType> =
+    setOf(
         if (hasHusleie) UtgiftType.UTGIFTER_HUSLEIE else null,
         if (hasStrom) UtgiftType.UTGIFTER_STROM else null,
         if (hasKommunalAvgift) UtgiftType.UTGIFTER_KOMMUNAL_AVGIFT else null,
@@ -63,9 +63,8 @@ private fun HarBoutgifterInput.toUtgiftTypeSet(): Set<UtgiftType> {
 //        if (hasBoliglan) UtgiftType.UTGIFTER_BOLIGLAN_AVDRAG else null,
 //        if (hasBoliglan) UtgiftType.UTGIFTER_BOLIGLAN_RENTER else null,
         if (hasAnnenBoutgift) UtgiftType.UTGIFTER_ANNET_BO else null,
-    )
-        .filterNotNull().toSet()
-}
+    ).filterNotNull()
+        .toSet()
 
 data class BoutgifterDto(
     val bekreftelse: Boolean? = null,

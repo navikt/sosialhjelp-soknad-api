@@ -56,9 +56,7 @@ class BarneutgiftController(
         return getBarneutgifter(soknadId)
     }
 
-    private fun hasForsorgerplikt(soknadId: UUID): Boolean {
-        return forsorgerService.findForsorger(soknadId)?.let { it.harForsorgerplikt == true } ?: false
-    }
+    private fun hasForsorgerplikt(soknadId: UUID): Boolean = forsorgerService.findForsorger(soknadId)?.let { it.harForsorgerplikt == true } ?: false
 }
 
 data class BarneutgifterDto(
@@ -106,13 +104,12 @@ data class HarBarneutgifterInput(
     val hasAnnenUtgiftBarn: Boolean = false,
 ) : BarneutgifterInput
 
-private fun HarBarneutgifterInput.toUtgiftTypeSet(): Set<UtgiftType> {
-    return setOf(
+private fun HarBarneutgifterInput.toUtgiftTypeSet(): Set<UtgiftType> =
+    setOf(
         if (hasFritidsaktiviteter) UtgiftType.UTGIFTER_BARN_FRITIDSAKTIVITETER else null,
         if (hasBarnehage) UtgiftType.UTGIFTER_BARNEHAGE else null,
         if (hasSfo) UtgiftType.UTGIFTER_SFO else null,
         if (hasTannregulering) UtgiftType.UTGIFTER_BARN_TANNREGULERING else null,
         if (hasAnnenUtgiftBarn) UtgiftType.UTGIFTER_ANNET_BARN else null,
-    )
-        .filterNotNull().toSet()
-}
+    ).filterNotNull()
+        .toSet()

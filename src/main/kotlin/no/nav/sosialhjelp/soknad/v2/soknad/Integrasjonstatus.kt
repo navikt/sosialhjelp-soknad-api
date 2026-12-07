@@ -11,10 +11,14 @@ import org.springframework.stereotype.Service
 import java.util.UUID
 
 @Repository
-interface IntegrasjonstatusRepository : UpsertRepository<Integrasjonstatus>, ListCrudRepository<Integrasjonstatus, UUID>
+interface IntegrasjonstatusRepository :
+    UpsertRepository<Integrasjonstatus>,
+    ListCrudRepository<Integrasjonstatus, UUID>
 
 @Service
-class IntegrasjonStatusService(private val repository: IntegrasjonstatusRepository) {
+class IntegrasjonStatusService(
+    private val repository: IntegrasjonstatusRepository,
+) {
     fun hasFetchHusbankenFailed(soknadId: UUID) = getStatus(soknadId)?.feilStotteHusbanken
 
     fun hasFetchInntektSkatteetatenFailed(soknadId: UUID) = getStatus(soknadId)?.feilInntektSkatteetaten
@@ -26,33 +30,28 @@ class IntegrasjonStatusService(private val repository: IntegrasjonstatusReposito
     fun setUtbetalingerFraNavStatus(
         soknadId: UUID,
         feilet: Boolean,
-    ): Integrasjonstatus {
-        return findOrCreate(soknadId)
+    ): Integrasjonstatus =
+        findOrCreate(soknadId)
             .copy(feilUtbetalingerNav = feilet)
             .let { repository.save(it) }
-    }
 
     fun setStotteHusbankenStatus(
         soknadId: UUID,
         feilet: Boolean,
-    ): Integrasjonstatus {
-        return findOrCreate(soknadId)
+    ): Integrasjonstatus =
+        findOrCreate(soknadId)
             .copy(feilStotteHusbanken = feilet)
             .let { repository.save(it) }
-    }
 
     fun setInntektSkatteetatenStatus(
         soknadId: UUID,
         feilet: Boolean,
-    ): Integrasjonstatus {
-        return findOrCreate(soknadId)
+    ): Integrasjonstatus =
+        findOrCreate(soknadId)
             .copy(feilInntektSkatteetaten = feilet)
             .let { repository.save(it) }
-    }
 
-    private fun findOrCreate(soknadId: UUID): Integrasjonstatus {
-        return repository.findByIdOrNull(soknadId) ?: repository.save(Integrasjonstatus(soknadId))
-    }
+    private fun findOrCreate(soknadId: UUID): Integrasjonstatus = repository.findByIdOrNull(soknadId) ?: repository.save(Integrasjonstatus(soknadId))
 }
 
 @Table

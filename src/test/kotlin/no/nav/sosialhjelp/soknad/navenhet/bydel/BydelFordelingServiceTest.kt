@@ -51,16 +51,15 @@ internal class BydelFordelingServiceTest {
     private fun createVegAdresse(
         gatenavn: String,
         husnummer: String,
-    ): VegAdresse {
-        return VegAdresse(
+    ): VegAdresse =
+        VegAdresse(
             gatenavn = gatenavn,
             husnummer = husnummer,
             bydelsnummer = BYDEL_MARKA_OSLO,
         )
-    }
 
-    private fun markaBydelFordeling(): List<BydelFordeling> {
-        return listOf(
+    private fun markaBydelFordeling(): List<BydelFordeling> =
+        listOf(
             BydelFordeling(
                 TESTVEIEN,
                 "gatekode",
@@ -92,5 +91,4 @@ internal class BydelFordelingServiceTest {
                 "Nordre Aker",
             ),
         )
-    }
 }

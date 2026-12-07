@@ -46,19 +46,19 @@ class OkonomiskeOpplysningerIntegrationTest : AbstractOkonomiIntegrationTest() {
                 OkonomiDetaljer(
                     listOf(Belop(belop = 2400.0)),
                 ),
-        )
-            .also { formue -> okonomiService.addElementToOkonomi(soknad.id, formue) }
+        ).also { formue -> okonomiService.addElementToOkonomi(soknad.id, formue) }
 
         doGet(
             uri = getUrl(soknad.id),
             responseBodyClass = OkonomiskeOpplysningerDto::class.java,
-        )
-            .also { dto ->
-                assertThat(dto.opplysninger).hasSize(1)
-                assertThat(dto.opplysninger.map { it.type.opplysningType }).containsOnly(FORMUE_BRUKSKONTO)
-            }
+        ).also { dto ->
+            assertThat(dto.opplysninger).hasSize(1)
+            assertThat(dto.opplysninger.map { it.type.opplysningType }).containsOnly(FORMUE_BRUKSKONTO)
+        }
 
-        okonomiService.getFormuer(soknad.id).filter { it.type == FORMUE_BRUKSKONTO }
+        okonomiService
+            .getFormuer(soknad.id)
+            .filter { it.type == FORMUE_BRUKSKONTO }
             .also { formuer -> assertThat(formuer).hasSize(1) }
     }
 
@@ -77,7 +77,8 @@ class OkonomiskeOpplysningerIntegrationTest : AbstractOkonomiIntegrationTest() {
         ikkeRelevanteOkonomiTyper.forEach { okonomiService.addElementToOkonomi(soknad.id, it) }
         andreDokTyper.forEach { dokRepository.save(Dokumentasjon(soknadId = soknad.id, type = it)) }
 
-        okonomiRepository.findByIdOrNull(soknad.id)!!
+        okonomiRepository
+            .findByIdOrNull(soknad.id)!!
             .also {
                 assertThat(it.formuer).hasSize(2)
                 assertThat(it.inntekter).hasSize(1)
@@ -88,14 +89,13 @@ class OkonomiskeOpplysningerIntegrationTest : AbstractOkonomiIntegrationTest() {
         doGet(
             uri = getUrl(soknad.id),
             responseBodyClass = OkonomiskeOpplysningerDto::class.java,
-        )
-            .also { dto ->
-                assertThat(dto.opplysninger)
-                    .hasSize(3)
-                    .allMatch { relevantForOkonomiskeOpplysninger.contains(it.type.opplysningType) }
-                    .noneMatch { ikkeRelevanteOkonomiTyper.contains(it.type.opplysningType) }
-                    .noneMatch { andreDokTyper.contains(it.type.opplysningType) }
-            }
+        ).also { dto ->
+            assertThat(dto.opplysninger)
+                .hasSize(3)
+                .allMatch { relevantForOkonomiskeOpplysninger.contains(it.type.opplysningType) }
+                .noneMatch { ikkeRelevanteOkonomiTyper.contains(it.type.opplysningType) }
+                .noneMatch { andreDokTyper.contains(it.type.opplysningType) }
+        }
     }
 
     @Test
@@ -103,10 +103,15 @@ class OkonomiskeOpplysningerIntegrationTest : AbstractOkonomiIntegrationTest() {
         Formue(type = FORMUE_BRUKSKONTO)
             .also { formue -> okonomiService.addElementToOkonomi(soknad.id, formue) }
 
-        okonomiRepository.findByIdOrNull(soknad.id)!!
+        okonomiRepository
+            .findByIdOrNull(soknad.id)!!
             .also {
                 assertThat(it.formuer).hasSize(1)
-                assertThat(it.formuer.first().formueDetaljer.detaljer).isEmpty()
+                assertThat(
+                    it.formuer
+                        .first()
+                        .formueDetaljer.detaljer,
+                ).isEmpty()
             }
 
         doPutInputAndReturnDto(
@@ -122,12 +127,12 @@ class OkonomiskeOpplysningerIntegrationTest : AbstractOkonomiIntegrationTest() {
                 ),
         )
 
-        okonomiRepository.findByIdOrNull(soknad.id)!!
+        okonomiRepository
+            .findByIdOrNull(soknad.id)!!
             .let {
                 assertThat(it.formuer).hasSize(1)
                 it.formuer.first()
-            }
-            .let { formue ->
+            }.let { formue ->
                 assertThat(formue.formueDetaljer.detaljer).hasSize(3)
                 assertThat(formue.formueDetaljer.detaljer).allMatch { it is Belop }
             }
@@ -191,18 +196,21 @@ class OkonomiskeOpplysningerIntegrationTest : AbstractOkonomiIntegrationTest() {
                             BelopDto(beskrivelse = enTredjeUtgiftString, belop = ANNET_BELOP),
                         ),
                 ),
-        )
-            .also { dto -> assertThat(dto.opplysninger).hasSize(1) }
-            .opplysninger.first().also { okonoiskOpplysning ->
+        ).also { dto -> assertThat(dto.opplysninger).hasSize(1) }
+            .opplysninger
+            .first()
+            .also { okonoiskOpplysning ->
                 assertThat(okonoiskOpplysning.type.opplysningType).isEqualTo(UTGIFTER_ANDRE_UTGIFTER)
             }
-        okonomiRepository.findByIdOrNull(soknad.id)!!.utgifter
+        okonomiRepository
+            .findByIdOrNull(soknad.id)!!
+            .utgifter
             .also { utgifter ->
                 assertThat(utgifter.toList())
                     .hasSize(1)
                     .allMatch { it.type == UTGIFTER_ANDRE_UTGIFTER }
-            }
-            .first().also { utgift ->
+            }.first()
+            .also { utgift ->
                 assertThat(utgift.utgiftDetaljer.detaljer)
                     .anyMatch { (it as Belop).beskrivelse == enAnnenUtgiftString && it.belop == ETT_BELOP }
                     .anyMatch { (it as Belop).beskrivelse == enTredjeUtgiftString && it.belop == ANNET_BELOP }
@@ -228,19 +236,22 @@ class OkonomiskeOpplysningerIntegrationTest : AbstractOkonomiIntegrationTest() {
                             BelopDto(beskrivelse = endaEnboutgiftString, belop = ANNET_BELOP),
                         ),
                 ),
-        )
-            .also { dto -> assertThat(dto.opplysninger).hasSize(1) }
-            .opplysninger.first().also { okOpplysning ->
+        ).also { dto -> assertThat(dto.opplysninger).hasSize(1) }
+            .opplysninger
+            .first()
+            .also { okOpplysning ->
                 assertThat(okOpplysning.type.opplysningType).isEqualTo(UTGIFTER_ANNET_BO)
             }
 
-        okonomiRepository.findByIdOrNull(soknad.id)!!.utgifter
+        okonomiRepository
+            .findByIdOrNull(soknad.id)!!
+            .utgifter
             .also { utgifter ->
                 assertThat(utgifter.toList())
                     .hasSize(1)
                     .allMatch { it.type == UTGIFTER_ANNET_BO }
-            }
-            .first().also { utgift ->
+            }.first()
+            .also { utgift ->
                 assertThat(utgift.utgiftDetaljer.detaljer)
                     .anyMatch { (it as Belop).beskrivelse == enBoutgiftString && it.belop == ETT_BELOP }
                     .anyMatch { (it as Belop).beskrivelse == endaEnboutgiftString && it.belop == ANNET_BELOP }
@@ -266,19 +277,22 @@ class OkonomiskeOpplysningerIntegrationTest : AbstractOkonomiIntegrationTest() {
                             BelopDto(beskrivelse = endaEnBarneutgiftString, belop = ANNET_BELOP),
                         ),
                 ),
-        )
-            .also { dto -> assertThat(dto.opplysninger).hasSize(1) }
-            .opplysninger.first().also { okOpplysning ->
+        ).also { dto -> assertThat(dto.opplysninger).hasSize(1) }
+            .opplysninger
+            .first()
+            .also { okOpplysning ->
                 assertThat(okOpplysning.type.opplysningType).isEqualTo(UTGIFTER_ANNET_BARN)
             }
 
-        okonomiRepository.findByIdOrNull(soknad.id)!!.utgifter
+        okonomiRepository
+            .findByIdOrNull(soknad.id)!!
+            .utgifter
             .also { utgifter ->
                 assertThat(utgifter.toList())
                     .hasSize(1)
                     .allMatch { it.type == UTGIFTER_ANNET_BARN }
-            }
-            .first().also { utgift ->
+            }.first()
+            .also { utgift ->
                 assertThat(utgift.utgiftDetaljer.detaljer)
                     .anyMatch { (it as Belop).beskrivelse == enBarneugiftString && it.belop == ETT_BELOP }
                     .anyMatch { (it as Belop).beskrivelse == endaEnBarneutgiftString && it.belop == ANNET_BELOP }
@@ -295,19 +309,22 @@ class OkonomiskeOpplysningerIntegrationTest : AbstractOkonomiIntegrationTest() {
                 LonnsInput(
                     detalj = LonnsInntektDto(brutto = ETT_BELOP, netto = ANNET_BELOP),
                 ),
-        )
-            .also { dto -> assertThat(dto.opplysninger).hasSize(1) }
-            .opplysninger.first().also { okOpplysning ->
+        ).also { dto -> assertThat(dto.opplysninger).hasSize(1) }
+            .opplysninger
+            .first()
+            .also { okOpplysning ->
                 assertThat(okOpplysning.type.opplysningType).isEqualTo(InntektType.JOBB)
             }
 
-        okonomiRepository.findByIdOrNull(soknad.id)!!.inntekter
+        okonomiRepository
+            .findByIdOrNull(soknad.id)!!
+            .inntekter
             .also { utgifter ->
                 assertThat(utgifter.toList())
                     .hasSize(1)
                     .allMatch { it.type == InntektType.JOBB }
-            }
-            .first().also { inntekt ->
+            }.first()
+            .also { inntekt ->
                 assertThat(inntekt.inntektDetaljer.detaljer)
                     .anyMatch { (it as BruttoNetto).brutto == ETT_BELOP }
                     .anyMatch { (it as BruttoNetto).netto == ANNET_BELOP }
@@ -324,19 +341,22 @@ class OkonomiskeOpplysningerIntegrationTest : AbstractOkonomiIntegrationTest() {
                 BoliglanInput(
                     detaljer = listOf(AvdragRenterDto(avdrag = ETT_BELOP, renter = ANNET_BELOP)),
                 ),
-        )
-            .also { dto -> assertThat(dto.opplysninger).hasSize(1) }
-            .opplysninger.first().also { okOpplysning ->
+        ).also { dto -> assertThat(dto.opplysninger).hasSize(1) }
+            .opplysninger
+            .first()
+            .also { okOpplysning ->
                 assertThat(okOpplysning.type.opplysningType).isEqualTo(UTGIFTER_BOLIGLAN)
             }
 
-        okonomiRepository.findByIdOrNull(soknad.id)!!.utgifter
+        okonomiRepository
+            .findByIdOrNull(soknad.id)!!
+            .utgifter
             .also { utgifter ->
                 assertThat(utgifter.toList())
                     .hasSize(1)
                     .allMatch { it.type == UTGIFTER_BOLIGLAN }
-            }
-            .first().also { utgift ->
+            }.first()
+            .also { utgift ->
                 assertThat(utgift.utgiftDetaljer.detaljer)
                     .anyMatch { (it as AvdragRenter).avdrag == ETT_BELOP }
                     .anyMatch { (it as AvdragRenter).renter == ANNET_BELOP }

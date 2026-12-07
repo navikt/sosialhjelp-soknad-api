@@ -4,7 +4,9 @@ import io.micrometer.core.instrument.Tag
 import org.springframework.stereotype.Service
 
 @Service
-class SoknadLifecycleMetricsService(metricsManager: MetricsManager) {
+class SoknadLifecycleMetricsService(
+    metricsManager: MetricsManager,
+) {
     private val startSoknadCounter = metricsManager.createCounter("soknad.start")
     private val feiletSendingMedDigisosApiCounter = metricsManager.createCounter("soknad.sending.failed")
     private val feilVedOpprettingAvSoknad = metricsManager.createCounter("soknad.creation.failed")

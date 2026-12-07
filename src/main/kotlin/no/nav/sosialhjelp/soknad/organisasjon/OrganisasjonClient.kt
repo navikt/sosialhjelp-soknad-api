@@ -30,20 +30,31 @@ class OrganisasjonClient(
                         log.warn("Ereg - 404 Not Found - Fant ikke forespurt(e) entitet(er)", it)
                         return null
                     }
+
                     is BadRequest -> {
                         log.warn("Ereg - 400 Bad Request - Ugyldig(e) parameter(e) i request", it)
                         return null
                     }
-                    is ServiceUnavailable -> log.error("Ereg - ${it.statusCode} - Tjenesten er utilgjengelig", it)
-                    is InternalServerError -> log.error("Ereg - ${it.statusCode} - Tjenesten er utilgjengelig", it)
-                    else -> log.error("Ereg - Noe uventet feilet", it)
+
+                    is ServiceUnavailable -> {
+                        log.error("Ereg - ${it.statusCode} - Tjenesten er utilgjengelig", it)
+                    }
+
+                    is InternalServerError -> {
+                        log.error("Ereg - ${it.statusCode} - Tjenesten er utilgjengelig", it)
+                    }
+
+                    else -> {
+                        log.error("Ereg - Noe uventet feilet", it)
+                    }
                 }
                 throw TjenesteUtilgjengeligException("EREG", it)
             }
     }
 
     private fun doGetOrganisasjonNoekkelinfo(orgnummer: String): OrganisasjonNoekkelinfoDto? =
-        webClient.get()
+        webClient
+            .get()
             .uri("$eregUrl/v1/organisasjon/{orgnr}/noekkelinfo", orgnummer)
             .retrieve()
             .bodyToMono<OrganisasjonNoekkelinfoDto>()

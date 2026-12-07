@@ -21,7 +21,8 @@ class NavEnhetService(
         adresse: Adresse,
     ): NavEnhet {
         val navEnhet =
-            adresse.checkBydelFordelingMarka()
+            adresse
+                .checkBydelFordelingMarka()
                 .let { norgService.getEnhetForGt(it) }
                 ?: error("Fant ingen Nav-enhet for gt: ${adresse.getGtFromAdresse()}")
 
@@ -49,14 +50,13 @@ class NavEnhetService(
     }
 }
 
-private fun Adresse.getKommunenummer(): String {
-    return when (this) {
+private fun Adresse.getKommunenummer(): String =
+    when (this) {
         is VegAdresse -> kommunenummer
         is MatrikkelAdresse -> kommunenummer
         else -> error("Adresse av type ${this::class.simpleName} støttes ikke")
     }
         ?: error("Adresse mangler kommunenummer")
-}
 
 fun Adresse.getGtFromAdresse(): String? =
     when (this) {

@@ -311,8 +311,8 @@ object OkonomiskeOpplysningerOgVedleggSteg {
     private fun vedleggSporsmal(
         vedleggSpesifikasjon: JsonVedleggSpesifikasjon,
         vedleggInfo: List<OppsummeringVedleggInfo>,
-    ): List<Sporsmal> {
-        return vedleggSpesifikasjon.vedlegg
+    ): List<Sporsmal> =
+        vedleggSpesifikasjon.vedlegg
             .map {
                 Sporsmal(
                     tittel = getTittelFrom(requireNotNull(it.type), requireNotNull(it.tilleggsinfo)),
@@ -320,14 +320,11 @@ object OkonomiskeOpplysningerOgVedleggSteg {
                     felt = vedleggFelter(it, vedleggInfo),
                 )
             }
-    }
 
     private fun getTittelFrom(
         type: String,
         tilleggsinfo: String,
-    ): String {
-        return "vedlegg.$type.$tilleggsinfo.tittel"
-    }
+    ): String = "vedlegg.$type.$tilleggsinfo.tittel"
 
     private fun vedleggFelter(
         vedlegg: JsonVedlegg,
@@ -358,13 +355,9 @@ object OkonomiskeOpplysningerOgVedleggSteg {
     private fun getIdFraVedlegg(
         fil: JsonFiler,
         vedleggInfo: List<OppsummeringVedleggInfo>,
-    ): String? {
-        return vedleggInfo.firstOrNull { fil.filnavn == it.filnavn }?.id
-    }
+    ): String? = vedleggInfo.firstOrNull { fil.filnavn == it.filnavn }?.id
 
-    private fun getTitleKey(type: String): String {
-        return "json.okonomi." + TitleKeyMapper.soknadTypeToTitleKey[type]
-    }
+    private fun getTitleKey(type: String): String = "json.okonomi." + TitleKeyMapper.soknadTypeToTitleKey[type]
 
     private val formueTyper =
         listOf(

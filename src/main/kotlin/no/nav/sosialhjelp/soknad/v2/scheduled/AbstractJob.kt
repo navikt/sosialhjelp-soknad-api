@@ -18,8 +18,7 @@ abstract class AbstractJob(
                 runCatching {
                     withTimeoutOrNull(60.seconds) { function.invoke() }
                         ?: logger.error("$jobName tok for lang tid å starte")
-                }
-                    .onFailure { e -> logger.error("Feil i job ($jobName)", e) }
+                }.onFailure { e -> logger.error("Feil i job ($jobName)", e) }
                     .getOrThrow()
 
                 logger.info("Jobb ferdig: $jobName")

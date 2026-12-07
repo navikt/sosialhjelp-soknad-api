@@ -28,12 +28,11 @@ class BoutgiftIntegrasjonTest : AbstractIntegrationTest() {
         doGet(
             uri = getUrl(soknad.id),
             responseBodyClass = BoutgifterDto::class.java,
-        )
-            .also {
-                assertThat(it.strom).isTrue()
-                assertThat(it.husleie).isTrue()
-                assertThat(it.boliglan).isFalse()
-            }
+        ).also {
+            assertThat(it.strom).isTrue()
+            assertThat(it.husleie).isTrue()
+            assertThat(it.boliglan).isFalse()
+        }
     }
 
     @Test
@@ -43,8 +42,7 @@ class BoutgiftIntegrasjonTest : AbstractIntegrationTest() {
         doGet(
             uri = getUrl(soknad.id),
             responseBodyClass = BoutgifterDto::class.java,
-        )
-            .also { assertThat(it.bekreftelse).isFalse() }
+        ).also { assertThat(it.bekreftelse).isFalse() }
     }
 
     @Test
@@ -52,8 +50,7 @@ class BoutgiftIntegrasjonTest : AbstractIntegrationTest() {
         doGet(
             uri = getUrl(soknad.id),
             responseBodyClass = BoutgifterDto::class.java,
-        )
-            .also { assertThat(it.bekreftelse).isNull() }
+        ).also { assertThat(it.bekreftelse).isNull() }
     }
 
     @Test
@@ -68,10 +65,12 @@ class BoutgiftIntegrasjonTest : AbstractIntegrationTest() {
                 responseBodyClass = BoutgifterDto::class.java,
             )
         }
-        assertThat(okonomiService.getBekreftelser(soknad.id).toList()).hasSize(1)
+        assertThat(okonomiService.getBekreftelser(soknad.id).toList())
+            .hasSize(1)
             .allMatch { it.type == BekreftelseType.BEKREFTELSE_BOUTGIFTER }
 
-        assertThat(okonomiService.getUtgifter(soknad.id).toList()).hasSize(2)
+        assertThat(okonomiService.getUtgifter(soknad.id).toList())
+            .hasSize(2)
             .anyMatch { it.type == UtgiftType.UTGIFTER_HUSLEIE }
             .anyMatch { it.type == UtgiftType.UTGIFTER_STROM }
     }
@@ -87,7 +86,8 @@ class BoutgiftIntegrasjonTest : AbstractIntegrationTest() {
             requestBody = HarIkkeBoutgifterInput(),
             responseBodyClass = BoutgifterDto::class.java,
         )
-        assertThat(okonomiService.getBekreftelser(soknad.id).toList()).hasSize(1)
+        assertThat(okonomiService.getBekreftelser(soknad.id).toList())
+            .hasSize(1)
             .allMatch { it.type == BekreftelseType.BEKREFTELSE_BOUTGIFTER && !it.verdi }
 
         assertThat(okonomiService.getUtgifter(soknad.id).toList()).isEmpty()
@@ -101,8 +101,6 @@ class BoutgiftIntegrasjonTest : AbstractIntegrationTest() {
     }
 
     companion object {
-        private fun getUrl(soknadId: UUID): String {
-            return "/soknad/$soknadId/utgifter/boutgifter"
-        }
+        private fun getUrl(soknadId: UUID): String = "/soknad/$soknadId/utgifter/boutgifter"
     }
 }

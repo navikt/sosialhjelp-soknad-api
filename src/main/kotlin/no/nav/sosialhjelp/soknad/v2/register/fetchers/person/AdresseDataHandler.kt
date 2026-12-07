@@ -38,16 +38,12 @@ class AdresseDataHandler(
     override fun continueOnError() = false
 }
 
-fun Bostedsadresse.toV2Adresse(hentAdresseService: HentAdresseService): Adresse? {
-    return vegadresse?.toV2VegAdresse() ?: matrikkeladresse?.toV2MatrikkelAdresse(hentAdresseService)
-}
+fun Bostedsadresse.toV2Adresse(hentAdresseService: HentAdresseService): Adresse? = vegadresse?.toV2VegAdresse() ?: matrikkeladresse?.toV2MatrikkelAdresse(hentAdresseService)
 
-fun Oppholdsadresse.toV2Adresse(): Adresse? {
-    return vegadresse?.toV2VegAdresse()
-}
+fun Oppholdsadresse.toV2Adresse(): Adresse? = vegadresse?.toV2VegAdresse()
 
-private fun Vegadresse.toV2VegAdresse(): VegAdresse {
-    return VegAdresse(
+private fun Vegadresse.toV2VegAdresse(): VegAdresse =
+    VegAdresse(
         landkode = "NOR",
         kommunenummer = kommunenummer,
         bolignummer = bruksenhetsnummer,
@@ -58,16 +54,14 @@ private fun Vegadresse.toV2VegAdresse(): VegAdresse {
         husbokstav = husbokstav,
         bydelsnummer = bydelsnummer,
     )
-}
 
-private fun Matrikkeladresse.toV2MatrikkelAdresse(hentAdresseService: HentAdresseService): MatrikkelAdresse? {
-    return matrikkelId?.let {
+private fun Matrikkeladresse.toV2MatrikkelAdresse(hentAdresseService: HentAdresseService): MatrikkelAdresse? =
+    matrikkelId?.let {
         hentAdresseService.hentKartverketMatrikkelAdresse(it)?.toV2MatrikkelAdresse()
     }
-}
 
-private fun KartverketMatrikkelAdresse.toV2MatrikkelAdresse(): MatrikkelAdresse {
-    return MatrikkelAdresse(
+private fun KartverketMatrikkelAdresse.toV2MatrikkelAdresse(): MatrikkelAdresse =
+    MatrikkelAdresse(
         kommunenummer = kommunenummer!!,
         gaardsnummer = gaardsnummer!!,
         bruksnummer = bruksnummer!!,
@@ -76,4 +70,3 @@ private fun KartverketMatrikkelAdresse.toV2MatrikkelAdresse(): MatrikkelAdresse 
         undernummer = undernummer,
         bydelsnummer = bydelsnummer,
     )
-}

@@ -101,17 +101,14 @@ internal class AnnenFormueTest {
         validateFeltMedSvar(annetBeskrivelseSporsmal.felt!![0], Type.TEKST, SvarType.TEKST, "verdi")
     }
 
-    private fun createOkonomi(harBekreftelse: Boolean): JsonOkonomi {
-        return JsonOkonomi(
+    private fun createOkonomi(harBekreftelse: Boolean): JsonOkonomi =
+        JsonOkonomi(
             opplysninger =
                 JsonOkonomiopplysninger(
                     utbetaling = emptyList(),
                     bekreftelse = listOf(JsonOkonomibekreftelse(JsonKilde.BRUKER, SoknadJsonTyper.BEKREFTELSE_VERDI, "", harBekreftelse)),
                 ),
         )
-    }
 
-    private fun createFormue(type: String): JsonOkonomioversiktFormue {
-        return JsonOkonomioversiktFormue(kilde = JsonKilde.BRUKER, type = type, tittel = "", overstyrtAvBruker = false)
-    }
+    private fun createFormue(type: String): JsonOkonomioversiktFormue = JsonOkonomioversiktFormue(kilde = JsonKilde.BRUKER, type = type, tittel = "", overstyrtAvBruker = false)
 }

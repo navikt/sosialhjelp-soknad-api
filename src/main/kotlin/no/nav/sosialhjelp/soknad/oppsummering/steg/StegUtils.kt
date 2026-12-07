@@ -16,7 +16,8 @@ object StegUtils {
         val fornavn: String? = navn.fornavn
         val mellomnavn: String? = navn.mellomnavn
         val etternavn: String? = navn.etternavn
-        return Stream.of(fornavn, mellomnavn, etternavn)
+        return Stream
+            .of(fornavn, mellomnavn, etternavn)
             .map { it ?: "" }
             .filter { s: String -> s.isNotBlank() }
             .collect(Collectors.joining(" "))
@@ -26,8 +27,8 @@ object StegUtils {
         tittel: String?,
         key: String?,
         verdi: Int?,
-    ): Sporsmal {
-        return Sporsmal(
+    ): Sporsmal =
+        Sporsmal(
             tittel = tittel,
             erUtfylt = verdi != null,
             felt =
@@ -41,24 +42,22 @@ object StegUtils {
                     )
                 },
         )
-    }
 
     fun booleanVerdiFelt(
         harSvartJa: Boolean,
         keyTrue: String,
         keyFalse: String,
-    ): List<Felt> {
-        return listOf(
+    ): List<Felt> =
+        listOf(
             Felt(
                 type = Type.CHECKBOX,
                 svar = createSvar(if (harSvartJa) keyTrue else keyFalse, SvarType.LOCALE_TEKST),
             ),
         )
-    }
 
     fun harSystemRegistrerteBarn(forsorgerplikt: JsonForsorgerplikt): Boolean {
         val harForsorgerplikt = forsorgerplikt.harForsorgerplikt
-        return harForsorgerplikt?.verdi == java.lang.Boolean.TRUE && harForsorgerplikt.kilde == JsonKilde.SYSTEM && forsorgerplikt.ansvar != null &&
+        return harForsorgerplikt?.verdi == java.lang.Boolean.TRUE && harForsorgerplikt?.kilde == JsonKilde.SYSTEM &&
             forsorgerplikt.ansvar
                 .any { it.barn?.kilde == JsonKilde.SYSTEM }
     }
@@ -66,7 +65,5 @@ object StegUtils {
     fun createSvar(
         value: String?,
         type: SvarType,
-    ): Svar {
-        return Svar(value, type)
-    }
+    ): Svar = Svar(value, type)
 }
