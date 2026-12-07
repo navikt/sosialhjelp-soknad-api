@@ -80,6 +80,7 @@ spec:
         - host: "sokos-utbetaldata.dev-fss-pub.nais.io"
         - host: "kodeverk-api.nav.no"
         - host: "inntekt.api.skatteetaten-test.no"
+        - host: "slack.com"
     inbound:
       rules:
         - application: sosialhjelp-soknad
@@ -105,6 +106,7 @@ spec:
     - secret: fiks-integrasjon-secret
     - secret: sosialhjelp-soknad-api-unleash-api-token
     - secret: idporten-sosialhjelp
+    - secret: digisos-slack-ikke-mottatte-soknader
   env:
     - name: SPRING_PROFILES_ACTIVE
       value: "preprod,log-kibana"
@@ -164,3 +166,9 @@ spec:
       value: "http://sosialhjelp-upload-dev"
     - name: SOSIALHJELP_UPLOAD_AUDIENCE
       value: "dev-gcp:teamdigisos:sosialhjelp-upload-dev"
+    - name: SLACK_CHANNEL_ID
+      value: "C0CP57G12UA"
+    - name: SLACK_ADMINPANEL_URL
+      value: "https://www.ansatt.dev.nav.no/sosialhjelp/adminpanel/ikke-mottatte-soknader"
+    - name: SJEKK_STATUS_SENDT_CRON
+      value: "0 */5 * * * *"

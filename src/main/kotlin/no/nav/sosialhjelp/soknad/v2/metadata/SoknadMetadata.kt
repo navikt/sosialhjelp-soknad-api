@@ -3,6 +3,7 @@ package no.nav.sosialhjelp.soknad.v2.metadata
 import no.nav.sosialhjelp.soknad.v2.config.repository.DomainRoot
 import no.nav.sosialhjelp.soknad.v2.config.repository.UpsertRepository
 import org.springframework.data.annotation.Id
+import org.springframework.data.jdbc.repository.query.Modifying
 import org.springframework.data.jdbc.repository.query.Query
 import org.springframework.data.relational.core.mapping.Embedded
 import org.springframework.data.relational.core.mapping.Table
@@ -30,6 +31,13 @@ interface SoknadMetadataRepository : UpsertRepository<SoknadMetadata>, ListCrudR
         personId: String,
         fromDate: LocalDateTime,
     ): List<SoknadMetadata>
+
+    @Modifying
+    @Query("update soknad_metadata set slack_message_ts = :slackMessageTs where soknad_id = :soknadId")
+    fun updateSlackMessageTs(
+        soknadId: UUID,
+        slackMessageTs: String,
+    )
 }
 
 @Table
@@ -42,6 +50,7 @@ data class SoknadMetadata(
     val mottakerKommunenummer: String? = null,
     val digisosId: UUID? = null,
     val soknadType: SoknadType = SoknadType.STANDARD,
+    val slackMessageTs: String? = null,
 ) : DomainRoot {
     override fun getDbId() = soknadId
 
