@@ -34,11 +34,15 @@ class SjekkStatusSendtJob(
                 val soknaderHasInnsynsfil = innsynsfilStatus.filterValues { it == true }.keys
                 val soknaderUtenInnsynsfil = innsynsfilStatus.filterValues { it == false }.keys
 
-                logger.info("Fant ${soknaderHasInnsynsfil.size} soknader med status SENDT som har innsynsfil. Oppdaterer status til MOTTATT_FSL.")
-                soknaderHasInnsynsfil.forEach { it.markAsMottatt() }
+                if (soknaderHasInnsynsfil.isNotEmpty()) {
+                    logger.info("Fant ${soknaderHasInnsynsfil.size} soknader med status SENDT som har innsynsfil. Markerer som MOTTATT_FSL.")
+                    soknaderHasInnsynsfil.forEach { it.markAsMottatt() }
+                }
 
-                logger.info("Fant ${soknaderUtenInnsynsfil.size} soknader med status SENDT som ikke har innsynsfil. Oppdaterer metrics.")
-                soknaderUtenInnsynsfil.forEach { varslingService.varsleNyIkkeMottatt(it) }
+                if (soknaderUtenInnsynsfil.isNotEmpty()) {
+                    logger.info("Fant ${soknaderUtenInnsynsfil.size} soknader med status SENDT som ikke har innsynsfil. Sjekk Slack-varsling for mer informasjon.")
+                    soknaderUtenInnsynsfil.forEach { varslingService.varsleNyIkkeMottatt(it) }
+                }
             }
 
             metadataJobService.findOldSoknaderStatusSendt()

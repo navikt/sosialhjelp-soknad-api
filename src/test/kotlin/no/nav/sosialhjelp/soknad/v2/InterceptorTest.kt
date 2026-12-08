@@ -1,7 +1,10 @@
 package no.nav.sosialhjelp.soknad.v2
 
+import io.mockk.every
 import no.nav.sosialhjelp.soknad.app.exceptions.SoknadApiError
 import no.nav.sosialhjelp.soknad.app.exceptions.SoknadApiErrorType
+import no.nav.sosialhjelp.soknad.app.security.texas.IdentityProvider
+import no.nav.sosialhjelp.soknad.app.security.texas.TokenResponse
 import no.nav.sosialhjelp.soknad.v2.familie.EktefelleInput
 import no.nav.sosialhjelp.soknad.v2.familie.FamilieRepository
 import no.nav.sosialhjelp.soknad.v2.familie.SivilstandInput
@@ -110,5 +113,44 @@ class InterceptorTest : AbstractIntegrationTest() {
             .also { apiError ->
                 assertThat(apiError!!.error).isEqualTo(SoknadApiErrorType.Forbidden)
             }
+    }
+
+    @Test
+    fun `Admin resolve av sendt soknad skal ikke blokkeres av SoknadAccessInterceptor`() {
+        val sendtSoknadId = UUID.randomUUID()
+
+        soknadMetadataRepository.save(
+            SoknadMetadata(
+                soknadId = sendtSoknadId,
+                personId = USER_ID,
+                status = SoknadStatus.SENDT,
+                tidspunkt =
+                    Tidspunkt(
+                        opprettet = LocalDateTime.now().minusDays(5),
+                        sendtInn = LocalDateTime.now().minusDays(4),
+                    ),
+                mottakerKommunenummer = "0301",
+                digisosId = UUID.randomUUID(),
+                soknadType = SoknadType.STANDARD,
+            ),
+        )
+
+        val entraToken = "valid-entra-token"
+        every {
+            texasClient.validateToken(IdentityProvider.ENTRA_ID.value, entraToken)
+        } returns
+            TokenResponse.ValidationResponse(active = true).apply {
+                claims["sub"] = "admin-user"
+                claims["oid"] = "admin-oid"
+            }
+
+        webTestClient.post()
+            .uri("/admin/soknad/$sendtSoknadId/resolve")
+            .header("Authorization", "Bearer $entraToken")
+            .exchange()
+            .expectStatus().isNoContent
+
+        assertThat(soknadMetadataRepository.findByIdOrNull(sendtSoknadId)?.status)
+            .isEqualTo(SoknadStatus.MANUELT_KVITTERT_UT)
     }
 }
