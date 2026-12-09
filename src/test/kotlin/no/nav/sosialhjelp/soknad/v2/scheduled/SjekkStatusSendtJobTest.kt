@@ -13,6 +13,7 @@ import io.mockk.unmockkObject
 import io.mockk.verify
 import no.nav.sosialhjelp.api.fiks.DigisosSak
 import no.nav.sosialhjelp.api.fiks.exceptions.FiksException
+import no.nav.sosialhjelp.soknad.app.exceptions.IkkeFunnetException
 import no.nav.sosialhjelp.soknad.innsending.digisosapi.FiksReadClient
 import no.nav.sosialhjelp.soknad.metrics.SoknadMottattMetricsService
 import no.nav.sosialhjelp.soknad.slack.IkkeMottattSoknadVarslingService
@@ -29,6 +30,9 @@ import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.dao.DataAccessResourceFailureException
 import org.springframework.data.repository.findByIdOrNull
+import org.springframework.http.HttpHeaders
+import org.springframework.http.HttpStatus
+import org.springframework.web.reactive.function.client.WebClientResponseException
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -196,6 +200,26 @@ class SjekkStatusSendtJobTest : AbstractJobTest() {
         verify(exactly = 0) { varslingService.varsleNyIkkeMottatt(feiletSoknad) }
         verify(exactly = 1) { varslingService.varsleLost(mottattSoknad, "Mottatt av fagsystem (innsynsfil)") }
         assertThat(capturedOutput.captured).isEqualTo(1)
+    }
+
+    @Test
+    fun `Skal varsle Slack nar Fiks svarer 404 Not Found og hoppe over ved 403 Forbidden`() {
+        val monday = findPreviousDayOfWeek(DayOfWeek.MONDAY, 12)
+        val ikkeFunnetSoknad = createSoknadSendtAtDay(monday)
+        val forbiddenSoknad = createSoknadSendtAtDay(monday)
+        val notFoundCause = WebClientResponseException.create(HttpStatus.NOT_FOUND.value(), "Not Found", HttpHeaders.EMPTY, ByteArray(0), null)
+        val forbiddenCause = WebClientResponseException.create(HttpStatus.FORBIDDEN.value(), "Forbidden", HttpHeaders.EMPTY, ByteArray(0), null)
+
+        every { fiksReadClient.getDigisosSakMedSporingsId(checkNotNull(ikkeFunnetSoknad.digisosId)) } throws
+            IkkeFunnetException("Hente digisosSak feilet: 404", notFoundCause)
+        every { fiksReadClient.getDigisosSakMedSporingsId(checkNotNull(forbiddenSoknad.digisosId)) } throws
+            IkkeFunnetException("Hente digisosSak feilet: 403", forbiddenCause)
+        every { TimestampUtil.nowWithMillis() } returns setTimestampForJob(monday.plusDays(2), 13)
+
+        sjekkStatusSendtJob.doCheckSoknaderStatusSendt()
+
+        verify(exactly = 1) { varslingService.varsleNyIkkeMottatt(match { it.soknadId == ikkeFunnetSoknad.soknadId }) }
+        verify(exactly = 0) { varslingService.varsleNyIkkeMottatt(match { it.soknadId == forbiddenSoknad.soknadId }) }
     }
 
     @Test

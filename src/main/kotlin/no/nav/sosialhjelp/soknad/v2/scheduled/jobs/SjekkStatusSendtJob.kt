@@ -12,6 +12,7 @@ import no.nav.sosialhjelp.soknad.v2.scheduled.AbstractJob
 import no.nav.sosialhjelp.soknad.v2.scheduled.LeaderElection
 import org.springframework.scheduling.annotation.Scheduled
 import org.springframework.stereotype.Component
+import org.springframework.web.reactive.function.client.WebClientResponseException
 
 @Component
 class SjekkStatusSendtJob(
@@ -55,8 +56,13 @@ class SjekkStatusSendtJob(
     private fun SoknadMetadata.hasInnsynsfil(): Boolean? =
         runCatching { fiksReadClient.getDigisosSakMedSporingsId(getDigisosId()).digisosSoker?.metadata != null }
             .getOrElse { e ->
-                logger.error("Feil ved henting av DigisosSak fra Fiks. digisosId=$digisosId", e)
-                null
+                if (e.cause is WebClientResponseException.NotFound) {
+                    logger.warn("DigisosSak ikke funnet hos Fiks (404). Behandler som manglende innsynsfil. digisosId=$digisosId")
+                    false
+                } else {
+                    logger.error("Feil ved henting av DigisosSak fra Fiks. digisosId=$digisosId", e)
+                    null
+                }
             }
 
     private fun SoknadMetadata.markAsMottatt() {
