@@ -170,5 +170,3 @@ spec:
       value: "C0CP57G12UA"
     - name: SLACK_ADMINPANEL_URL
       value: "https://www.ansatt.dev.nav.no/sosialhjelp/adminpanel/ikke-mottatte-soknader"
-    - name: SJEKK_STATUS_SENDT_CRON
-      value: "0 */5 * * * *"
