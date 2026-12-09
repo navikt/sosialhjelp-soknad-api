@@ -9,6 +9,8 @@ import no.nav.sosialhjelp.soknad.v2.okonomi.Utbetaling
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import java.util.UUID
+import no.nav.sosialhjelp.soknad.app.LoggingUtils.logger
+import tools.jackson.module.kotlin.jacksonObjectMapper
 
 interface InntektSkatteetatenService {
     fun getInntektSkatt(soknadId: UUID): Inntekt?
@@ -35,6 +37,7 @@ class InntektSkatteetatenServiceImpl(
         soknadId: UUID,
         utbetalinger: List<Utbetaling>,
     ) {
+        logger.info("*** LAGRER UTBETALINGER ***: ${jacksonObjectMapper().writeValueAsString(utbetalinger)}")
         if (utbetalinger.isNotEmpty()) {
             Inntekt(
                 type = UTBETALING_SKATTEETATEN,
@@ -55,5 +58,9 @@ class InntektSkatteetatenServiceImpl(
 
     override fun clearInntektSkatt(soknadId: UUID) {
         okonomiService.removeElementFromOkonomi(soknadId, UTBETALING_SKATTEETATEN)
+    }
+
+    companion object {
+        private val logger by logger()
     }
 }

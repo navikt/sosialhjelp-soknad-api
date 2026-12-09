@@ -19,6 +19,8 @@ import no.nav.sosialhjelp.soknad.v2.okonomi.OkonomiDetalj
 import no.nav.sosialhjelp.soknad.v2.okonomi.Organisasjon
 import no.nav.sosialhjelp.soknad.v2.okonomi.Utbetaling
 import no.nav.sosialhjelp.soknad.v2.okonomi.UtbetalingMedKomponent
+import org.slf4j.LoggerFactory
+import tools.jackson.module.kotlin.jacksonObjectMapper
 
 class InntektToJsonMapper(
     private val inntekter: Set<Inntekt>,
@@ -115,6 +117,9 @@ private fun Inntekt.toJsonOpplysingUtbetaling(detalj: OkonomiDetalj? = null): Js
         tittel = toTittel(),
         overstyrtAvBruker = false,
     ).let { opplysning -> detalj?.addDetaljToOpplysningForInntekt(opplysning) ?: opplysning }
+        .also {
+            LoggerFactory.getLogger(this::class.java).info("***INNTEKT TO JSON***: ${jacksonObjectMapper().writeValueAsString(this)}")
+        }
 
 private fun InntektType.toSoknadJsonTypeString(): String =
     OpplysningTypeMapper.getJsonVerdier(this).navn?.verdi
