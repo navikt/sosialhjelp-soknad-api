@@ -94,7 +94,7 @@ class SlackClientTest {
     }
 
     @Test
-    fun `addReaction sender forventet payload`() {
+    fun `addReaction sender forventet innhold`() {
         mockWebServer.enqueue(
             MockResponse()
                 .setResponseCode(200)
@@ -128,7 +128,7 @@ class SlackClientTest {
     }
 
     @Test
-    fun `klient er no-op nar token eller channelId mangler`() {
+    fun `klient sender ikke kall når token eller channelId mangler`() {
         val disabledClient =
             SlackClient(
                 botToken = "",

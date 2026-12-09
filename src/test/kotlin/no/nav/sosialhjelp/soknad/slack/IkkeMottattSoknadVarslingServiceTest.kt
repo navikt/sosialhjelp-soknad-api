@@ -32,7 +32,7 @@ class IkkeMottattSoknadVarslingServiceTest {
     }
 
     @Test
-    fun `varsleNyIkkeMottatt poster melding uten PII og lagrer ts`() {
+    fun `varsleNyIkkeMottatt poster melding uten personopplysninger og lagrer meldingstidspunkt`() {
         val metadata = createMetadata(slackMessageTs = null)
         val meldingSlot = slot<String>()
         every { slackClient.postMessage(capture(meldingSlot), null) } returns "1712345678.000100"

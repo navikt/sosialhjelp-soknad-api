@@ -41,7 +41,7 @@ class AdminControllerTest {
     }
 
     @Test
-    fun `resolveApplication er idempotent nar soknad allerede er kvittert ut`() {
+    fun `resolveApplication gjør ingenting nar soknad allerede er kvittert ut`() {
         val metadata = createMetadata(SoknadStatus.MANUELT_KVITTERT_UT, slackMessageTs = "1712345678.000100")
         every { soknadMetadataService.getMetadataForSoknad(metadata.soknadId) } returns metadata
 
@@ -52,7 +52,7 @@ class AdminControllerTest {
     }
 
     @Test
-    fun `resolveApplication er idempotent nar soknad allerede er mottatt av fagsystem`() {
+    fun `resolveApplication gjør ingenting nar soknad allerede er mottatt av fagsystem`() {
         val metadata = createMetadata(SoknadStatus.MOTTATT_FSL, slackMessageTs = "1712345678.000100")
         every { soknadMetadataService.getMetadataForSoknad(metadata.soknadId) } returns metadata
 
