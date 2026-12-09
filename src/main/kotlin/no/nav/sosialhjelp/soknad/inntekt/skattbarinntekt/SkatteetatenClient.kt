@@ -52,7 +52,7 @@ class SkatteetatenClient(
             .awaitSingleOrNull()
             .also {
                 if (MiljoUtils.isNonProduction()) {
-                    logger.info("*** INNTEKT FRA SKATT *** : $it")
+                    logger.info("*** INNTEKT FRA SKATT *** : ${if (it.isNullOrBlank()) "null" else it}")
                 }
             }?.let { SkattbarInntektResponse.Success(jacksonObjectMapper().readValue(it, SkattbarInntekt::class.java)) }
             ?: error("Respons fra Skatteetaten er null?")
