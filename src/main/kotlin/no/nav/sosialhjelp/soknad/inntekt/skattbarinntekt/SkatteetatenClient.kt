@@ -19,6 +19,8 @@ import org.springframework.web.reactive.function.client.WebClientResponseExcepti
 import org.springframework.web.reactive.function.client.bodyToMono
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
+import no.nav.sosialhjelp.soknad.app.LoggingUtils.logger
+import tools.jackson.module.kotlin.jacksonObjectMapper
 
 @Component
 class SkatteetatenClient(
@@ -47,6 +49,9 @@ class SkatteetatenClient(
             .retrieve()
             .bodyToMono<SkattbarInntekt>()
             .awaitSingleOrNull()
+            ?.also {
+                logger.info("*** INNTEKT FRA SKATT *** : ${jacksonObjectMapper().writeValueAsString(it)}")
+            }
             ?.let { SkattbarInntektResponse.Success(it) }
             ?: error("Respons fra Skatteetaten er null?")
 
@@ -77,6 +82,7 @@ class SkatteetatenClient(
 
     companion object {
         private val formatter = DateTimeFormatter.ofPattern("yyyy-MM")
+        private val logger by logger()
     }
 }
 
