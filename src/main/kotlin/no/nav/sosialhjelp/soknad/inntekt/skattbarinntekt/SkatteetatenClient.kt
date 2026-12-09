@@ -50,7 +50,7 @@ class SkatteetatenClient(
             .retrieve()
             .bodyToMono<SkattbarInntekt>()
             .awaitSingleOrNull()
-            ?.also {
+            .also {
                 if (MiljoUtils.isNonProduction()) {
                     logger.info("*** INNTEKT FRA SKATT *** : ${jacksonObjectMapper().writeValueAsString(it)}")
                 }
