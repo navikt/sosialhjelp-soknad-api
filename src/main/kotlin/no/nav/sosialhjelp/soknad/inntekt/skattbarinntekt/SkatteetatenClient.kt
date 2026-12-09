@@ -48,13 +48,13 @@ class SkatteetatenClient(
             ).accept(MediaType.APPLICATION_JSON)
             .header(HttpHeaders.AUTHORIZATION, BEARER + getMaskinportenToken())
             .retrieve()
-            .bodyToMono<SkattbarInntekt>()
+            .bodyToMono<String>()
             .awaitSingleOrNull()
             .also {
                 if (MiljoUtils.isNonProduction()) {
-                    logger.info("*** INNTEKT FRA SKATT *** : ${jacksonObjectMapper().writeValueAsString(it)}")
+                    logger.info("*** INNTEKT FRA SKATT *** : $it")
                 }
-            }?.let { SkattbarInntektResponse.Success(it) }
+            }?.let { SkattbarInntektResponse.Success(jacksonObjectMapper().readValue(it, SkattbarInntekt::class.java)) }
             ?: error("Respons fra Skatteetaten er null?")
 
     private fun handleError(e: Throwable): SkattbarInntektResponse =
