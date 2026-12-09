@@ -7,6 +7,8 @@ import java.time.OffsetDateTime
 
 // Forslag basert på Inntekt API 1.7.0 (OpenAPI) og Skatteetatens dokumentasjon.
 // Egen pakke for å unngå navnekollisjon med dagens klasser i dto-pakken.
+// Tilpasset rettighetspakken inntekt-api-digisos-v6 (oversikt_inntekt-api_2026-12-03.xlsx).
+// Utkommenterte felter og klasser leveres ikke i pakken (kolonnen digisos = Nei).
 
 data class SkattbarInntekt(
     val oppgaveInntektsmottaker: List<OppgaveInntektsmottaker> = emptyList(),
@@ -20,25 +22,29 @@ data class OppgaveInntektsmottaker(
     val inntektsmottaker: Inntektsmottaker? = null,
     val skjermet: Boolean? = null,
     val inntekt: List<Inntekt> = emptyList(),
-    val fradrag: List<Fradrag> = emptyList(),
+    // Ikke i digisos-pakken
+    // val fradrag: List<Fradrag> = emptyList(),
     val forskuddstrekk: List<Forskuddstrekk> = emptyList(),
     val oppsummeringstidspunkt: OffsetDateTime? = null,
-    val mottaksinformasjon: SkatteetatensMottaksinformasjon? = null,
-    val oppholdPaaSvalbardJanMayenOgBilandene: List<OppholdPaaSvalbardJanMayenOgBilandene> = emptyList(),
-    val sjoefolksrelatertInformasjon: SjoefolksrelatertInformasjon? = null,
+    // Ikke i digisos-pakken: mottaksinformasjon, oppholdPaaSvalbardJanMayenOgBilandene og sjoefolksrelatertInformasjon
+    // val mottaksinformasjon: SkatteetatensMottaksinformasjon? = null,
+    // val oppholdPaaSvalbardJanMayenOgBilandene: List<OppholdPaaSvalbardJanMayenOgBilandene> = emptyList(),
+    // val sjoefolksrelatertInformasjon: SjoefolksrelatertInformasjon? = null,
 )
 
 data class Inntektsmottaker(
     val personidentifikator: String? = null,
-    val avvik: List<Avvik> = emptyList(),
+    // Avvik leveres ikke i digisos-pakken (gjelder også inntekt, forskuddstrekk og fradrag)
+    // val avvik: List<Avvik> = emptyList(),
 )
 
-// Nøyaktig én av loennsinntekt, ytelseFraOffentlige, pensjonEllerTrygd og naeringsinntekt er satt (oneOf)
+// Nøyaktig én av loennsinntekt, pensjonEllerTrygd og naeringsinntekt er satt (oneOf). ytelseFraOffentlige leveres ikke i digisos-pakken.
 data class Inntekt(
     // F.eks. nettoloenn, svalbard, janMayenOgBilandene. Tom streng er lov.
     val skatteOgAvgiftsregel: String? = null,
-    val startdatoOpptjeningsperiode: LocalDate? = null,
-    val sluttdatoOpptjeningsperiode: LocalDate? = null,
+    // Ikke i digisos-pakken
+    // val startdatoOpptjeningsperiode: LocalDate? = null,
+    // val sluttdatoOpptjeningsperiode: LocalDate? = null,
     // kontantytelse, naturalytelse eller utgiftsgodtgjoerelse
     val fordel: String? = null,
     val utloeserArbeidsgiveravgift: Boolean? = null,
@@ -46,14 +52,16 @@ data class Inntekt(
     // Kan være negativt (f.eks. trekkILoennForFerie) og ha desimaler
     val beloep: Double? = null,
     val loennsinntekt: Loennsinntekt? = null,
-    val ytelseFraOffentlige: YtelseFraOffentlige? = null,
+    // Ikke i digisos-pakken: hele ytelseFraOffentlige filtreres bort (dagpenger, sykepenger, foreldrepenger osv. kommer ikke)
+    // val ytelseFraOffentlige: YtelseFraOffentlige? = null,
     val pensjonEllerTrygd: PensjonEllerTrygd? = null,
     val naeringsinntekt: Naeringsinntekt? = null,
-    val avvik: List<Avvik> = emptyList(),
+    // val avvik: List<Avvik> = emptyList(),
 )
 
 data class Loennsinntekt(
-    // Kodeliste, f.eks. fastloenn, timeloenn, bonus, feriepenger
+    // Kodeliste, f.eks. fastloenn, timeloenn, bonus, feriepenger.
+    // Leveres ikke i pakken: bedriftsbarnehageplass, tips, skattepliktigGodtgjoerelseSaeravtaleUtland, administrativForpleining
     val beskrivelse: String? = null,
     val tilleggsinformasjon: Tilleggsinformasjon? = null,
     val spesifikasjon: Spesifikasjon? = null,
@@ -68,13 +76,20 @@ data class YtelseFraOffentlige(
 )
 
 data class PensjonEllerTrygd(
-    // Kodeliste, f.eks. alderspensjon, ufoerepensjon, barnepensjon
+    // Kodeliste. Strukturen er med i pakken, men disse kodene leveres IKKE (filtreres bort hos Skatteetaten):
+    // alderspensjon, alderspensjonSkjermingstillegg, pensjonIDoedsmaaneden, etterlattepensjon,
+    // overgangsstoenadTilGjenlevendeEktefelle, ufoerepensjon, barnepensjon, barnepensjonFra2024, barnepensjonFra2025,
+    // krigspensjon, supplerendeStoenadTilPersonKortBotidNorge, supplerendeStoenadTilUfoerFlyktning, slitertillegg,
+    // overgangsstoenadTilEnsligMorEllerFarSomBegynteAaLoepe31Mars2014EllerTidligere
     val beskrivelse: String? = null,
     val tilleggsinformasjon: Tilleggsinformasjon? = null,
 )
 
 data class Naeringsinntekt(
-    // Kodeliste, f.eks. vederlagDagmammaIEgetHjem, sykepengerTilDagmamma, lottKunTrygdeavgift
+    // Kodeliste, f.eks. vederlagDagmammaIEgetHjem, lottKunTrygdeavgift.
+    // Leveres ikke i pakken: ytelser til selvstendige, dvs. sykepenger, foreldrepenger, pleiepenger, omsorgspenger,
+    // opplaeringspenger og svangerskapspenger (også variantene TilFisker, TilDagmamma og TilJordOgSkogbrukere),
+    // dagpengerVedArbeidsloeshet, dagpengerTilFisker og kompensasjonForTaptPersoninntekt
     val beskrivelse: String? = null,
     val tilleggsinformasjon: Tilleggsinformasjon? = null,
 )
@@ -93,6 +108,7 @@ data class Tilleggsinformasjon(
     val dagmammaIEgenBolig: DagmammaIEgenBolig? = null,
     val etterbetalingsperiode: Periode? = null,
     val inntektPaaNorskKontinentalsokkel: NorskKontinentalsokkel? = null,
+    // Leveres bare med rettighetssettet Utvidet
     val inntjeningsforhold: String? = null,
     val livrente: Livrente? = null,
     val lottOgPart: LottOgPartInnenFiske? = null,
@@ -171,42 +187,47 @@ data class Periode(
 )
 
 data class Forskuddstrekk(
-    // F.eks. svalbard, janMayenOgBilandene, kildeskattPaaPensjon, barnepensjon. Tom streng er lov.
+    // F.eks. ordinaert, frivillig, svalbard, janMayenOgBilandene, kildeskattPaaPensjon, barnepensjon. Tom streng er lov.
     val beskrivelse: String? = null,
     val beloep: Long? = null,
-    val avvik: List<Avvik> = emptyList(),
+    // val avvik: List<Avvik> = emptyList(),
 )
 
-data class Fradrag(
-    // F.eks. brakkeleie, premieTilFondOgTrygd, premieTilPensjonsordninger
-    val beskrivelse: String? = null,
-    val beloep: Double? = null,
-    val avvik: List<Avvik> = emptyList(),
-)
+// Ikke i digisos-pakken
+// data class Fradrag(
+//     // F.eks. brakkeleie, premieTilFondOgTrygd, premieTilPensjonsordninger
+//     val beskrivelse: String? = null,
+//     val beloep: Double? = null,
+//     val avvik: List<Avvik> = emptyList(),
+// )
 
-data class Avvik(
-    val id: String? = null,
-    val navn: String? = null,
-    // avvisning, oeyeblikkelig eller retningslinje
-    val alvorlighetsgrad: String? = null,
-)
+// Ikke i digisos-pakken
+// data class Avvik(
+//     val id: String? = null,
+//     val navn: String? = null,
+//     // avvisning, oeyeblikkelig eller retningslinje
+//     val alvorlighetsgrad: String? = null,
+// )
 
-data class SkatteetatensMottaksinformasjon(
-    val foersteMottakstidspunkt: OffsetDateTime? = null,
-    val sisteMottakstidspunkt: OffsetDateTime? = null,
-)
+// Ikke i digisos-pakken
+// data class SkatteetatensMottaksinformasjon(
+//     val foersteMottakstidspunkt: OffsetDateTime? = null,
+//     val sisteMottakstidspunkt: OffsetDateTime? = null,
+// )
 
-data class OppholdPaaSvalbardJanMayenOgBilandene(
-    val oppholdsId: String? = null,
-    val startdato: LocalDate? = null,
-    val sluttdato: LocalDate? = null,
-    val beskrivelse: String? = null,
-)
+// Ikke i digisos-pakken
+// data class OppholdPaaSvalbardJanMayenOgBilandene(
+//     val oppholdsId: String? = null,
+//     val startdato: LocalDate? = null,
+//     val sluttdato: LocalDate? = null,
+//     val beskrivelse: String? = null,
+// )
 
-data class SjoefolksrelatertInformasjon(
-    val antallDoegnOmbord: Long? = null,
-    val antallDoegnOmbordUtenDekkedeSmaautgifter: Long? = null,
-)
+// Ikke i digisos-pakken
+// data class SjoefolksrelatertInformasjon(
+//     val antallDoegnOmbord: Long? = null,
+//     val antallDoegnOmbordUtenDekkedeSmaautgifter: Long? = null,
+// )
 
 data class Feil(
     val kode: String? = null,

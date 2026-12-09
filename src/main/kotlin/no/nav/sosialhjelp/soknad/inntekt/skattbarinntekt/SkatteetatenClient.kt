@@ -76,7 +76,8 @@ class SkatteetatenClient(
     private suspend fun createSokedata(): Sokedata =
         Sokedata(
             identifikator = currentUserContext().userId,
-            fom = LocalDate.now().minusMonths(if (LocalDate.now().dayOfMonth > 10) 1 else 2.toLong()),
+            fom = LocalDate.now().minusMonths(16),
+//            fom = LocalDate.now().minusMonths(if (LocalDate.now().dayOfMonth > 10) 1 else 2.toLong()),
             tom = LocalDate.now(),
         )
 
