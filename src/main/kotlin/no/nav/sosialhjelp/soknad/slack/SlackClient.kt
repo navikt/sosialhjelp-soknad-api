@@ -38,7 +38,7 @@ class SlackClient(
         threadTs: String? = null,
     ): String? {
         if (!isEnabled) {
-            log.debug("Slack-varsling er deaktivert (mangler SLACK_BOT_TOKEN eller SLACK_CHANNEL_ID)")
+            log.debug("Hopper over chat.postMessage: Slack-varsling er deaktivert (mangler SLACK_BOT_TOKEN eller SLACK_CHANNEL_ID)")
             return null
         }
 
@@ -70,7 +70,7 @@ class SlackClient(
         emojiName: String,
     ) {
         if (!isEnabled) {
-            log.debug("Slack-varsling er deaktivert (mangler SLACK_BOT_TOKEN eller SLACK_CHANNEL_ID)")
+            log.debug("Hopper over reactions.add: Slack-varsling er deaktivert (mangler SLACK_BOT_TOKEN eller SLACK_CHANNEL_ID)")
             return
         }
 

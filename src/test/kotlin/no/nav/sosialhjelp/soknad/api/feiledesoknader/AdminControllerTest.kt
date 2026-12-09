@@ -29,7 +29,7 @@ class AdminControllerTest {
 
     @Test
     fun `resolveApplication oppdaterer status og varsler Slack`() {
-        val metadata = createMetadata(SoknadStatus.SENDT, slackMessageTs = "1712345678.000100")
+        val metadata = createMetadata(SoknadStatus.SENDT)
         every { soknadMetadataService.getMetadataForSoknad(metadata.soknadId) } returns metadata
         every { soknadMetadataService.updateSoknadStatus(metadata.soknadId, SoknadStatus.MANUELT_KVITTERT_UT) } just Runs
         every { varslingService.varsleLost(metadata, "Kvittert ut manuelt i adminpanel") } just Runs
@@ -41,8 +41,8 @@ class AdminControllerTest {
     }
 
     @Test
-    fun `resolveApplication gjør ingenting nar soknad allerede er kvittert ut`() {
-        val metadata = createMetadata(SoknadStatus.MANUELT_KVITTERT_UT, slackMessageTs = "1712345678.000100")
+    fun `resolveApplication gjor ingenting nar soknad allerede er kvittert ut`() {
+        val metadata = createMetadata(SoknadStatus.MANUELT_KVITTERT_UT)
         every { soknadMetadataService.getMetadataForSoknad(metadata.soknadId) } returns metadata
 
         adminController.resolveApplication(metadata.soknadId)
@@ -52,8 +52,8 @@ class AdminControllerTest {
     }
 
     @Test
-    fun `resolveApplication gjør ingenting nar soknad allerede er mottatt av fagsystem`() {
-        val metadata = createMetadata(SoknadStatus.MOTTATT_FSL, slackMessageTs = "1712345678.000100")
+    fun `resolveApplication gjor ingenting nar soknad allerede er mottatt av fagsystem`() {
+        val metadata = createMetadata(SoknadStatus.MOTTATT_FSL)
         every { soknadMetadataService.getMetadataForSoknad(metadata.soknadId) } returns metadata
 
         adminController.resolveApplication(metadata.soknadId)
@@ -62,10 +62,7 @@ class AdminControllerTest {
         verify(exactly = 0) { varslingService.varsleLost(any(), any()) }
     }
 
-    private fun createMetadata(
-        status: SoknadStatus,
-        slackMessageTs: String? = null,
-    ): SoknadMetadata =
+    private fun createMetadata(status: SoknadStatus): SoknadMetadata =
         SoknadMetadata(
             soknadId = UUID.randomUUID(),
             personId = "12345678901",
@@ -73,6 +70,6 @@ class AdminControllerTest {
             tidspunkt = Tidspunkt(sendtInn = LocalDateTime.now().minusDays(3)),
             mottakerKommunenummer = "0301",
             digisosId = UUID.randomUUID(),
-            slackMessageTs = slackMessageTs,
+            slackMessageTs = "1712345678.000100",
         )
 }
