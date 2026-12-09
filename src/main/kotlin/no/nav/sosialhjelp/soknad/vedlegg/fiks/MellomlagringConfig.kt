@@ -22,21 +22,22 @@ class MellomlagringConfig(
     webClientBuilder: WebClient.Builder,
 ) {
     @Bean
-    fun mellomlagringClient(): MellomlagringClient {
-        return MellomlagringClientImpl(
+    fun mellomlagringClient(): MellomlagringClient =
+        MellomlagringClientImpl(
             texasService,
             webClient,
         )
-    }
 
     // egen httpClient for opplasting av filer
     private val mellomlagerHttpClient: HttpClient =
-        HttpClient.create(fiksServiceConnectionProvider)
+        HttpClient
+            .create(fiksServiceConnectionProvider)
             .option(ChannelOption.CONNECT_TIMEOUT_MILLIS, CONNECT_TIMEOUT.toMillis().toInt())
             .responseTimeout(RESPONSE_TIMEOUT)
 
     private val webClient =
-        webClientBuilder.configureWebClientBuilder(mellomlagerHttpClient)
+        webClientBuilder
+            .configureWebClientBuilder(mellomlagerHttpClient)
             .baseUrl(digisosApiEndpoint)
             .defaultHeader(HEADER_INTEGRASJON_ID, integrasjonsidFiks)
             .defaultHeader(HEADER_INTEGRASJON_PASSORD, integrasjonpassordFiks)

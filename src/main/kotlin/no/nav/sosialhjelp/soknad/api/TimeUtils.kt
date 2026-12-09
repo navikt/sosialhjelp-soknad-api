@@ -9,9 +9,9 @@ object TimeUtils {
     fun toUtc(
         localDateTime: LocalDateTime,
         zoneId: ZoneId,
-    ): LocalDateTime {
-        return ZonedDateTime.of(localDateTime, zoneId)
+    ): LocalDateTime =
+        ZonedDateTime
+            .of(localDateTime, zoneId)
             .withZoneSameInstant(ZoneOffset.UTC)
             .toLocalDateTime()
-    }
 }

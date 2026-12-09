@@ -224,46 +224,34 @@ internal class OkonomiskeLivssituasjonOgDokumentasjonStegTest {
     private fun createInntekt(
         type: String,
         netto: Int?,
-    ): JsonOkonomioversiktInntekt {
-        return JsonOkonomioversiktInntekt(JsonKilde.BRUKER, type, "", false, netto = netto)
-    }
+    ): JsonOkonomioversiktInntekt = JsonOkonomioversiktInntekt(JsonKilde.BRUKER, type, "", false, netto = netto)
 
     private fun createFormue(
         type: String,
         belop: Int?,
-    ): JsonOkonomioversiktFormue {
-        return JsonOkonomioversiktFormue(JsonKilde.BRUKER, type, "", false, belop = belop)
-    }
+    ): JsonOkonomioversiktFormue = JsonOkonomioversiktFormue(JsonKilde.BRUKER, type, "", false, belop = belop)
 
     private fun createUtbetaling(
         type: String,
         belop: Int?,
-    ): JsonOkonomiOpplysningUtbetaling {
-        return JsonOkonomiOpplysningUtbetaling(JsonKilde.BRUKER, type, "", false, belop = belop)
-    }
+    ): JsonOkonomiOpplysningUtbetaling = JsonOkonomiOpplysningUtbetaling(JsonKilde.BRUKER, type, "", false, belop = belop)
 
     private fun createOpplysningUtgift(
         type: String,
         belop: Int?,
-    ): JsonOkonomiOpplysningUtgift {
-        return JsonOkonomiOpplysningUtgift(JsonKilde.BRUKER, type, "", false, belop = belop)
-    }
+    ): JsonOkonomiOpplysningUtgift = JsonOkonomiOpplysningUtgift(JsonKilde.BRUKER, type, "", false, belop = belop)
 
     private fun createOversiktUtgift(
         type: String,
         belop: Int?,
-    ): JsonOkonomioversiktUtgift {
-        return JsonOkonomioversiktUtgift(JsonKilde.BRUKER, type, "", false, belop = belop)
-    }
+    ): JsonOkonomioversiktUtgift = JsonOkonomioversiktUtgift(JsonKilde.BRUKER, type, "", false, belop = belop)
 
     private fun createVedlegg(
         type: String,
         tilleggsinfo: String,
         status: String,
         filer: List<JsonFiler>?,
-    ): JsonVedlegg {
-        return JsonVedlegg(type = type, tilleggsinfo = tilleggsinfo, status = status, filer = filer.orEmpty())
-    }
+    ): JsonVedlegg = JsonVedlegg(type = type, tilleggsinfo = tilleggsinfo, status = status, filer = filer.orEmpty())
 
     private fun createSoknad(): JsonInternalSoknad {
         val base = createValidEmptyJsonInternalSoknad()

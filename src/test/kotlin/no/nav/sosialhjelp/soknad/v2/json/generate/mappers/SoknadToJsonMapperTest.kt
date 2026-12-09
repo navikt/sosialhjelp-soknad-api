@@ -77,6 +77,4 @@ private fun JsonInternalSoknad.assertKategorier(kategorier: Kategorier) {
 private fun createKategorier(
     annet: String,
     vararg kategorier: Kategori,
-): Begrunnelse {
-    return Begrunnelse(kategorier = Kategorier(definerte = kategorier.toSet(), annet = annet))
-}
+): Begrunnelse = Begrunnelse(kategorier = Kategorier(definerte = kategorier.toSet(), annet = annet))

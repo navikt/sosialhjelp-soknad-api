@@ -33,15 +33,14 @@ class FiksReadClient(
             integrasjonpassordFiks,
         )
 
-    fun getSoknader(): List<DigisosSak> {
-        return runCatching { doGet<List<DigisosSak>>(PATH_SOKNADER, userToken) }
+    fun getSoknader(): List<DigisosSak> =
+        runCatching { doGet<List<DigisosSak>>(PATH_SOKNADER, userToken) }
             .getOrElse { e ->
                 when (e) {
                     is WebClientResponseException -> throw FiksException("Henting av søknader feilet: ${e.responseBodyAsString}", e)
                     else -> throw e
                 }
             }
-    }
 
     fun getDigisosSak(
         digisosId: UUID,
@@ -51,10 +50,17 @@ class FiksReadClient(
         return runCatching { doGet<DigisosSak>(PATH_DIGISOSSAK, userToken, digisosId.toString()) }
             .getOrElse { e ->
                 when (e) {
-                    is WebClientResponseException.NotFound, is WebClientResponseException.Forbidden ->
+                    is WebClientResponseException.NotFound, is WebClientResponseException.Forbidden -> {
                         throw IkkeFunnetException("Hente digisosSak feilet: ${e.responseBodyAsString}", e)
-                    is WebClientResponseException -> throw FiksException("Henting av $digisosId feilet: ${e.responseBodyAsString}", e)
-                    else -> throw e
+                    }
+
+                    is WebClientResponseException -> {
+                        throw FiksException("Henting av $digisosId feilet: ${e.responseBodyAsString}", e)
+                    }
+
+                    else -> {
+                        throw e
+                    }
                 }
             }.also { log.debug("Hentet søknad. digisosId={}", digisosId) }
     }
@@ -66,10 +72,17 @@ class FiksReadClient(
         return runCatching { doGet<DigisosSak>(PATH_DIGOSSAK_MED_SPORINGSID, maskinportenToken, digisosId.toString(), sporingsId) }
             .getOrElse { e ->
                 when (e) {
-                    is WebClientResponseException.NotFound, is WebClientResponseException.Forbidden ->
+                    is WebClientResponseException.NotFound, is WebClientResponseException.Forbidden -> {
                         throw IkkeFunnetException("Hente digisosSak feilet: ${e.responseBodyAsString}. SporingsId: $sporingsId", e)
-                    is WebClientResponseException -> throw FiksException("Henting av $digisosId feilet: ${e.responseBodyAsString}. SporingsId: $sporingsId", e)
-                    else -> throw e
+                    }
+
+                    is WebClientResponseException -> {
+                        throw FiksException("Henting av $digisosId feilet: ${e.responseBodyAsString}. SporingsId: $sporingsId", e)
+                    }
+
+                    else -> {
+                        throw e
+                    }
                 }
             }
     }
@@ -115,7 +128,8 @@ class FiksReadClient(
         token: String,
         vararg variables: String?,
     ): T =
-        fiksWebClient.get()
+        fiksWebClient
+            .get()
             .uri(uri, *variables)
             .accept(MediaType.APPLICATION_JSON)
             .header(AUTHORIZATION, "Bearer $token")
@@ -129,7 +143,8 @@ class FiksReadClient(
         body: Any,
         uri: String,
     ): T =
-        fiksWebClient.post()
+        fiksWebClient
+            .post()
             .uri(uri)
             .accept(MediaType.APPLICATION_JSON)
             .contentType(MediaType.APPLICATION_JSON)

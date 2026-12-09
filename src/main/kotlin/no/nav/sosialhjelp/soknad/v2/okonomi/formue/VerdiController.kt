@@ -22,15 +22,14 @@ class VerdiController(
     @GetMapping
     fun getVerdier(
         @PathVariable("soknadId") soknadId: UUID,
-    ): VerdierDto {
-        return verdiService.getVerdier(soknadId)?.let { verdier ->
+    ): VerdierDto =
+        verdiService.getVerdier(soknadId)?.let { verdier ->
             if (verdier.isEmpty()) {
                 VerdierDto(bekreftelse = verdiService.getBekreftelse(soknadId))
             } else {
                 verdier.toVerdierDto(hasBekreftelse = true)
             }
         } ?: VerdierDto()
-    }
 
     @PutMapping
     fun updateVerdier(
@@ -38,21 +37,28 @@ class VerdiController(
         @RequestBody(required = true) input: VerdierInput,
     ): VerdierDto {
         when (input) {
-            is HarVerdierInput ->
+            is HarVerdierInput -> {
                 verdiService.updateVerdier(
                     soknadId = soknadId,
                     existingTypes = input.toTypeSet(),
                     beskrivelseAnnet = if (input.hasBeskrivelseVerdi) input.beskrivelseVerdi else null,
                 )
-            is HarIkkeVerdierInput -> verdiService.removeVerdier(soknadId)
-            else -> error("Ukjent VerdiInput-type")
+            }
+
+            is HarIkkeVerdierInput -> {
+                verdiService.removeVerdier(soknadId)
+            }
+
+            else -> {
+                error("Ukjent VerdiInput-type")
+            }
         }
         return getVerdier(soknadId = soknadId)
     }
 }
 
-private fun Set<Formue>.toVerdierDto(hasBekreftelse: Boolean): VerdierDto {
-    return VerdierDto(
+private fun Set<Formue>.toVerdierDto(hasBekreftelse: Boolean): VerdierDto =
+    VerdierDto(
         bekreftelse = hasBekreftelse,
         hasBolig = any { it.type == FormueType.VERDI_BOLIG },
         hasCampingvogn = any { it.type == FormueType.VERDI_CAMPINGVOGN },
@@ -61,7 +67,6 @@ private fun Set<Formue>.toVerdierDto(hasBekreftelse: Boolean): VerdierDto {
         hasAnnetVerdi = any { it.type == FormueType.VERDI_ANNET },
         beskrivelseVerdi = find { it.type == FormueType.VERDI_ANNET }?.beskrivelse,
     )
-}
 
 data class VerdierDto(
     val bekreftelse: Boolean? = null,
@@ -102,13 +107,12 @@ data class HarVerdierInput(
     val beskrivelseVerdi: String? = null,
 ) : VerdierInput
 
-private fun HarVerdierInput.toTypeSet(): Set<FormueType> {
-    return setOf(
+private fun HarVerdierInput.toTypeSet(): Set<FormueType> =
+    setOf(
         if (hasBolig) FormueType.VERDI_BOLIG else null,
         if (hasCampingvogn) FormueType.VERDI_CAMPINGVOGN else null,
         if (hasKjoretoy) FormueType.VERDI_KJORETOY else null,
         if (hasFritidseiendom) FormueType.VERDI_FRITIDSEIENDOM else null,
         if (hasBeskrivelseVerdi) FormueType.VERDI_ANNET else null,
-    )
-        .filterNotNull().toSet()
-}
+    ).filterNotNull()
+        .toSet()

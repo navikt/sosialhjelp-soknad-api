@@ -35,19 +35,16 @@ internal class JsonDokumentasjonUtilsTest {
             .isNotEqualTo(jsonVedleggSpesifikasjon.vedlegg[1].hendelseReferanse)
     }
 
-    private fun createJsonVedleggSpesifikasjon(): JsonVedleggSpesifikasjon {
-        return JsonVedleggSpesifikasjon(
+    private fun createJsonVedleggSpesifikasjon(): JsonVedleggSpesifikasjon =
+        JsonVedleggSpesifikasjon(
             listOf(
                 JsonVedlegg(type = "annet", tilleggsinfo = "tilleggsinfo1", status = Vedleggstatus.VedleggKreves.name),
                 JsonVedlegg(type = "type1", tilleggsinfo = "annet", status = Vedleggstatus.LastetOpp.name, filer = lagJsonFiler()),
                 JsonVedlegg(type = VedleggskravStatistikkUtil.ANNET, tilleggsinfo = VedleggskravStatistikkUtil.ANNET, status = Vedleggstatus.LastetOpp.name, filer = lagJsonFiler()),
             ),
         )
-    }
 
-    private fun lagJsonFiler(): List<JsonFiler> {
-        return listOf(JsonFiler(filnavn = "filnavn", sha512 = "sha1"))
-    }
+    private fun lagJsonFiler(): List<JsonFiler> = listOf(JsonFiler(filnavn = "filnavn", sha512 = "sha1"))
 }
 
 private fun isVedleggskravAnnet(vedlegg: JsonVedlegg) =

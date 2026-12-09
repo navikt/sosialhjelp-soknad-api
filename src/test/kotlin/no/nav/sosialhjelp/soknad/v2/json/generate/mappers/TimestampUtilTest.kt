@@ -25,7 +25,8 @@ class TimestampUtilTest {
     fun `Timestamp sommertid skal skille 2 timer`() {
         val timestamp = LocalDateTime.of(2024, 6, 6, 6, 6, 6)
 
-        TimestampUtil.convertToOffsettDateTimeUTCString(timestamp)
+        TimestampUtil
+            .convertToOffsettDateTimeUTCString(timestamp)
             .also { assertThat(it).contains("0${timestamp.hour - 2}:0${timestamp.minute}:0${timestamp.second}") }
     }
 
@@ -33,7 +34,8 @@ class TimestampUtilTest {
     fun `Timestamp vintertid skal skille 1 time`() {
         val timestamp = LocalDateTime.of(2024, 12, 12, 6, 6, 6)
 
-        TimestampUtil.convertToOffsettDateTimeUTCString(timestamp)
+        TimestampUtil
+            .convertToOffsettDateTimeUTCString(timestamp)
             .also { assertThat(it).contains("0${timestamp.hour - 1}:0${timestamp.minute}:0${timestamp.second}") }
     }
 
@@ -52,7 +54,8 @@ class TimestampUtilTest {
         val longNow = Instant.now().toEpochMilli()
         val localDateTimeNow = ZonedDateTime.now().withZoneSameInstant(ZoneId.of("Europe/Oslo")).toLocalDateTime()
 
-        TimestampUtil.convertInstantToLocalDateTime(Instant.ofEpochMilli(longNow))
+        TimestampUtil
+            .convertInstantToLocalDateTime(Instant.ofEpochMilli(longNow))
             .also {
                 assertThat(it.hour).isEqualTo(localDateTimeNow.hour)
             }

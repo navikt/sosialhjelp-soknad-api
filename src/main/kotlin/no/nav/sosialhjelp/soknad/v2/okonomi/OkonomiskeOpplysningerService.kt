@@ -22,11 +22,11 @@ class OkonomiskeOpplysningerServiceImpl(
     private val okonomiService: OkonomiService,
     private val dokumentasjonService: DokumentasjonService,
 ) : OkonomiskeOpplysningerService {
-    override fun getOkonomiskeOpplysninger(soknadId: UUID): List<OkonomiOpplysning> {
-        return dokumentasjonService.findDokumentasjonForSoknad(soknadId)
+    override fun getOkonomiskeOpplysninger(soknadId: UUID): List<OkonomiOpplysning> =
+        dokumentasjonService
+            .findDokumentasjonForSoknad(soknadId)
             .filter { it.type is OkonomiOpplysningType }
             .mapNotNull { findElementOrNull(soknadId, it.type as OkonomiOpplysningType) }
-    }
 
     override fun updateOkonomiskeOpplysninger(
         soknadId: UUID,
@@ -52,8 +52,8 @@ class OkonomiskeOpplysningerServiceImpl(
         soknadId: UUID,
         type: OkonomiOpplysningType,
         detaljer: List<OkonomiDetalj>,
-    ): OkonomiOpplysning {
-        return findElement(soknadId, type)
+    ): OkonomiOpplysning =
+        findElement(soknadId, type)
             .run {
                 when (this) {
                     is Inntekt -> copy(inntektDetaljer = OkonomiDetaljer(detaljer))
@@ -61,18 +61,16 @@ class OkonomiskeOpplysningerServiceImpl(
                     is Formue -> copy(formueDetaljer = OkonomiDetaljer(detaljer.map { it as Belop }))
                 }
             }
-    }
 
     private fun findElementOrNull(
         soknadId: UUID,
         type: OkonomiOpplysningType,
-    ): OkonomiOpplysning? {
-        return when (type) {
+    ): OkonomiOpplysning? =
+        when (type) {
             is InntektType -> okonomiService.getInntekter(soknadId).find { it.type == type }
             is UtgiftType -> okonomiService.getUtgifter(soknadId).find { it.type == type }
             is FormueType -> okonomiService.getFormuer(soknadId).find { it.type == type }
         }
-    }
 
     private fun findElement(
         soknadId: UUID,

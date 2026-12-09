@@ -13,8 +13,8 @@ open class NavMessageSource : ReloadableResourceBundleMessageSource() {
     fun getBundleFor(
         type: String?,
         locale: Locale,
-    ): Properties {
-        return if (basenames.containsKey(type)) {
+    ): Properties =
+        if (basenames.containsKey(type)) {
             val properties = Properties()
             try {
                 properties.putAll(hentProperties(fellesBasename, locale))
@@ -31,7 +31,6 @@ open class NavMessageSource : ReloadableResourceBundleMessageSource() {
                 locale,
             ).properties ?: throw SosialhjelpSoknadApiException("Noe feilet ved henting av tekster for locale=$locale")
         }
-    }
 
     private fun hentProperties(
         propertiesFile: String?,
@@ -55,9 +54,7 @@ open class NavMessageSource : ReloadableResourceBundleMessageSource() {
     private fun calculateFilenameForLocale(
         type: String?,
         locale: Locale,
-    ): String {
-        return type + "_" + locale.language + if ("" == locale.country) "" else "_" + locale.country
-    }
+    ): String = type + "_" + locale.language + if ("" == locale.country) "" else "_" + locale.country
 
     fun setBasenames(
         fellesBundle: Bundle,
@@ -73,11 +70,12 @@ open class NavMessageSource : ReloadableResourceBundleMessageSource() {
         setBasenames(*basenameStrings.filterNotNull().toTypedArray())
     }
 
-    fun getBasenames(): Map<String, String> {
-        return basenames
-    }
+    fun getBasenames(): Map<String, String> = basenames
 
-    class Bundle(var type: String, var propertiesFile: String)
+    class Bundle(
+        var type: String,
+        var propertiesFile: String,
+    )
 
     companion object {
         val log by logger()

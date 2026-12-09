@@ -69,8 +69,7 @@ class SlettSoknaderMottattAvFagsystemJobTest : AbstractJobTest() {
                 opprettSoknadMetadata(
                     status = SoknadStatus.SENDT,
                     innsendtDato = LocalDateTime.now(),
-                )
-                    .let { metadataRepository.save(it) }
+                ).let { metadataRepository.save(it) }
             val soknadId = opprettSoknad(id = metadata.soknadId).let { soknadRepository.save(it).id }
 
             assertThat(soknadRepository.findById(soknadId)).isNotEmpty

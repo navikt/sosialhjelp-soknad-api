@@ -27,20 +27,34 @@ object OpplysningTypeMapper {
         when (utgiftType) {
             // JsonOpplysningUtgift
             UtgiftType.UTGIFTER_ANDRE_UTGIFTER -> JsonVerdi(SoknadJsonTypeEnum.UTBETALING_ANNET, VedleggType.AnnetAnnet)
+
             UtgiftType.UTGIFTER_ANNET_BO -> JsonVerdi(SoknadJsonTypeEnum.UTGIFTER_ANNET_BO, VedleggType.DokumentasjonAnnetBoutgift)
+
             UtgiftType.UTGIFTER_ANNET_BARN -> JsonVerdi(SoknadJsonTypeEnum.UTGIFTER_ANNET_BARN, VedleggType.FakturaAnnetBarnutgift)
+
             UtgiftType.UTGIFTER_BARN_TANNREGULERING -> JsonVerdi(SoknadJsonTypeEnum.UTGIFTER_BARN_TANNREGULERING, VedleggType.FakturaTannbehandling)
+
             UtgiftType.UTGIFTER_KOMMUNAL_AVGIFT -> JsonVerdi(SoknadJsonTypeEnum.UTGIFTER_KOMMUNAL_AVGIFT, VedleggType.FakturaKommunaleavgifter)
+
             UtgiftType.UTGIFTER_BARN_FRITIDSAKTIVITETER -> JsonVerdi(SoknadJsonTypeEnum.UTGIFTER_BARN_FRITIDSAKTIVITETER, VedleggType.FakturaFritidsaktivitet)
+
             UtgiftType.UTGIFTER_OPPVARMING -> JsonVerdi(SoknadJsonTypeEnum.UTGIFTER_OPPVARMING, VedleggType.FakturaOppvarming)
+
             UtgiftType.UTGIFTER_STROM -> JsonVerdi(SoknadJsonTypeEnum.UTGIFTER_STROM, VedleggType.FakturaStrom)
+
             // JsonOversiktUtgift
             UtgiftType.BARNEBIDRAG_BETALER -> JsonVerdi(SoknadJsonTypeEnum.BARNEBIDRAG, VedleggType.BarnebidragBetaler)
+
             UtgiftType.UTGIFTER_SFO -> JsonVerdi(SoknadJsonTypeEnum.UTGIFTER_SFO, VedleggType.FakturaSfo)
+
             UtgiftType.UTGIFTER_BARNEHAGE -> JsonVerdi(SoknadJsonTypeEnum.UTGIFTER_BARNEHAGE, VedleggType.FakturaBarnehage)
+
             UtgiftType.UTGIFTER_BOLIGLAN_AVDRAG -> JsonVerdi(SoknadJsonTypeEnum.UTGIFTER_BOLIGLAN_AVDRAG, VedleggType.NedbetalingsplanAvdragslan)
+
             UtgiftType.UTGIFTER_BOLIGLAN_RENTER -> JsonVerdi(SoknadJsonTypeEnum.UTGIFTER_BOLIGLAN_RENTER, null)
+
             UtgiftType.UTGIFTER_BOLIGLAN -> JsonVerdi(SoknadJsonTypeEnum.UTGIFTER_BOLIGLAN_AVDRAG, VedleggType.NedbetalingsplanAvdragslan)
+
             UtgiftType.UTGIFTER_HUSLEIE -> JsonVerdi(SoknadJsonTypeEnum.UTGIFTER_HUSLEIE, VedleggType.FakturaHusleie)
         }
 
@@ -48,17 +62,28 @@ object OpplysningTypeMapper {
         when (inntektType) {
             // JsonOversiktInntekt
             InntektType.BARNEBIDRAG_MOTTAR -> JsonVerdi(SoknadJsonTypeEnum.BARNEBIDRAG, VedleggType.BarnebidragMottar)
+
             InntektType.JOBB -> JsonVerdi(SoknadJsonTypeEnum.JOBB, VedleggType.LonnslippArbeid)
+
             InntektType.STUDIELAN_INNTEKT -> JsonVerdi(SoknadJsonTypeEnum.STUDIELAN, VedleggType.StudentVedtak)
+
             // JsonOpplysningUtbetaling
             InntektType.UTBETALING_FORSIKRING -> JsonVerdi(SoknadJsonTypeEnum.UTBETALING_FORSIKRING, VedleggType.DokumentasjonForsikringsutbetaling)
+
             InntektType.UTBETALING_ANNET -> JsonVerdi(SoknadJsonTypeEnum.UTBETALING_ANNET, VedleggType.DokumentasjonAnnetInntekter)
+
             InntektType.UTBETALING_UTBYTTE -> JsonVerdi(SoknadJsonTypeEnum.UTBETALING_UTBYTTE, VedleggType.DokumentasjonUtbytte)
+
             InntektType.UTBETALING_SALG -> JsonVerdi(SoknadJsonTypeEnum.UTBETALING_SALG, VedleggType.SalgsoppgjorEiendom)
+
             InntektType.SLUTTOPPGJOER -> JsonVerdi(SoknadJsonTypeEnum.SLUTTOPPGJOER, VedleggType.SluttoppgjorArbeid)
+
             InntektType.UTBETALING_HUSBANKEN -> JsonVerdi(SoknadJsonTypeEnum.UTBETALING_HUSBANKEN, VedleggType.HusbankenVedtak)
+
             InntektType.UTBETALING_SKATTEETATEN -> JsonVerdi(SoknadJsonTypeEnum.UTBETALING_SKATTEETATEN, null)
+
             InntektType.UTBETALING_NAVYTELSE -> JsonVerdi(SoknadJsonTypeEnum.UTBETALING_NAVYTELSE, null)
+
             // Dette er akkurat det samme som JOBB, men brukes kun for kategori valg for opplastet dokument i kort søknad.
             // Grunnen for dette er at JOBB blir slettet pga skatteetatenSamtykke, og for å beholde det i frontend så må vi ha en egen
             // type for det som vi kan brukke litt som et mellomledd.

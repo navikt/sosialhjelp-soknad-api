@@ -62,9 +62,7 @@ object ArbeidOgUtdanningSteg {
         return sporsmal
     }
 
-    private fun arbeidsforholdFelter(arbeidsforholdList: List<JsonArbeidsforhold>): List<Felt> {
-        return arbeidsforholdList.map { toFelt(it) }
-    }
+    private fun arbeidsforholdFelter(arbeidsforholdList: List<JsonArbeidsforhold>): List<Felt> = arbeidsforholdList.map { toFelt(it) }
 
     private fun toFelt(arbeidsforhold: JsonArbeidsforhold): Felt {
         // arbeidsgiver, startet i jobben, (sluttet i jobben), stillingsprosent
@@ -89,14 +87,13 @@ object ArbeidOgUtdanningSteg {
         )
     }
 
-    private fun kommentarFelter(kommentar: JsonKommentarTilArbeidsforhold): List<Felt> {
-        return listOf(
+    private fun kommentarFelter(kommentar: JsonKommentarTilArbeidsforhold): List<Felt> =
+        listOf(
             Felt(
                 type = Type.TEKST,
                 svar = createSvar(kommentar.verdi, SvarType.TEKST),
             ),
         )
-    }
 
     private fun utdanningSporsmal(utdanning: JsonUtdanning): List<Sporsmal> {
         val erUtdanningUtfylt = utdanning.erStudent != null

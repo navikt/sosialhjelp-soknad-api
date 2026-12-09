@@ -22,8 +22,7 @@ class OrganisasjonService(
                     noekkelinfo.navn.navnelinje3,
                     noekkelinfo.navn.navnelinje4,
                     noekkelinfo.navn.navnelinje5,
-                )
-                    .filterNotNull()
+                ).filterNotNull()
                     .filter { it.isNotEmpty() }
                     .joinToString(separator = ", ") { it }
             } catch (e: Exception) {

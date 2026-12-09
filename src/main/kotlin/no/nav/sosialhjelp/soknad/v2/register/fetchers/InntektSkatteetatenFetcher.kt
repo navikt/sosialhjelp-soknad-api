@@ -34,11 +34,10 @@ class InntektSkatteetatenFetcher(
         }
     }
 
-    suspend fun fetchInntekt(): List<V2Utbetaling> {
-        return skattbarInntektService
+    suspend fun fetchInntekt(): List<V2Utbetaling> =
+        skattbarInntektService
             .hentInntekt()
             .map { it.toUtbetalingDomain() }
-    }
 
     private fun OldUtbetaling.toUtbetalingDomain() =
         V2Utbetaling(

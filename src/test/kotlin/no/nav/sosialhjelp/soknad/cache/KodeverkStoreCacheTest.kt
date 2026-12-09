@@ -87,7 +87,8 @@ class KodeverkStoreCacheTest : AbstractIntegrationTest() {
 
         every { kodeverkClient.hentKodeverk(Kodeverksnavn.LANDKODER) } returns createKommuner(null)
 
-        kodeverkService.getLand(landkode)
+        kodeverkService
+            .getLand(landkode)
             .also { assertThat(it).isEqualTo(land) }
 
         verify(exactly = 1) { kodeverkClient.hentKodeverk(Kodeverksnavn.LANDKODER) }
@@ -111,12 +112,14 @@ class KodeverkStoreCacheTest : AbstractIntegrationTest() {
         verify(exactly = 1) { kodeverkClient.hentKodeverk(Kodeverksnavn.LANDKODER) }
 
         // tømmer cachen for nevnt key
-        kodeverkStore.hentKodeverkNoCache(Kodeverksnavn.KOMMUNER)[kommunenummerOslo]
+        kodeverkStore
+            .hentKodeverkNoCache(Kodeverksnavn.KOMMUNER)[kommunenummerOslo]
             .also { assertThat(it).isEqualTo(kommunenavnOslo) }
 
         assertCacheExists(Kodeverksnavn.LANDKODER, landkode, land)
 
-        cacheManager.getCache(KodeverkCacheConfig.CACHE_NAME)!!
+        cacheManager
+            .getCache(KodeverkCacheConfig.CACHE_NAME)!!
             .let { cache -> cache.get(Kodeverksnavn.KOMMUNER)?.get() }
             .also { assertThat(it).isNull() }
 
@@ -127,18 +130,18 @@ class KodeverkStoreCacheTest : AbstractIntegrationTest() {
         cacheKey: Kodeverksnavn,
         kode: String,
         kodeValue: String,
-    ) =
-        cacheManager.getCache(KodeverkCacheConfig.CACHE_NAME)!!
-            .let { cache -> cache.get(cacheKey)!!.get() }
-            .let { mapper.convertValue(it, object : TypeReference<Map<String, String?>>() {}) }
-            .also { assertThat(it[kode]).isEqualTo(kodeValue) }
+    ) = cacheManager
+        .getCache(KodeverkCacheConfig.CACHE_NAME)!!
+        .let { cache -> cache.get(cacheKey)!!.get() }
+        .let { mapper.convertValue(it, object : TypeReference<Map<String, String?>>() {}) }
+        .also { assertThat(it[kode]).isEqualTo(kodeValue) }
 }
 
 private fun createKommuner(
     kommunenummer: String? = "0301",
     navn: String? = "Oslo",
-): KodeverkDto {
-    return if (kommunenummer == null || navn == null) {
+): KodeverkDto =
+    if (kommunenummer == null || navn == null) {
         KodeverkDto(betydninger = emptyMap())
     } else {
         KodeverkDto(
@@ -162,10 +165,9 @@ private fun createKommuner(
                 ),
         )
     }
-}
 
-private fun createPoststed(postnummer: String? = "2730"): KodeverkDto {
-    return if (postnummer == null) {
+private fun createPoststed(postnummer: String? = "2730"): KodeverkDto =
+    if (postnummer == null) {
         KodeverkDto(betydninger = emptyMap())
     } else {
         KodeverkDto(
@@ -189,10 +191,9 @@ private fun createPoststed(postnummer: String? = "2730"): KodeverkDto {
                 ),
         )
     }
-}
 
-private fun createLand(landkode: String? = "nor"): KodeverkDto {
-    return if (landkode == null) {
+private fun createLand(landkode: String? = "nor"): KodeverkDto =
+    if (landkode == null) {
         KodeverkDto(betydninger = emptyMap())
     } else {
         KodeverkDto(
@@ -216,4 +217,3 @@ private fun createLand(landkode: String? = "nor"): KodeverkDto {
                 ),
         )
     }
-}

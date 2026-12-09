@@ -30,13 +30,15 @@ class SoknadMottakerValidator(
     }
 
     private fun harSoknadMottaker(soknadId: UUID): NavEnhet =
-        adresseService.findMottaker(soknadId)
+        adresseService
+            .findMottaker(soknadId)
             ?.also { if (it.kommunenummer == null) error("Mottaker Mangler kommunenummer") }
             ?: error("Søknad mangler NavEnhet")
 
     private fun kanKommuneMottaSoknad(mottaker: NavEnhet) {
         val kommunenummer = mottaker.kommunenummer ?: error("NavEnhet ${mottaker.enhetsnavn} mangler kommunenummer")
-        kommuneInfoService.hentAlleKommuneInfo()
+        kommuneInfoService
+            .hentAlleKommuneInfo()
             ?.let { kommuneInfoMap -> kommuneInfoMap[kommunenummer] }
             ?.also { kommuneInfo ->
                 kommuneInfo.validateKanMottaSoknader()
@@ -68,9 +70,12 @@ class SoknadMottakerValidator(
 
 @Component
 @Profile("prodgcp|test")
-class AntallSoknaderSendtValidator(private val mineSakerService: MineSakerService) : SoknadValidator {
+class AntallSoknaderSendtValidator(
+    private val mineSakerService: MineSakerService,
+) : SoknadValidator {
     override fun validate(soknadId: UUID) {
-        mineSakerService.hentInnsendteSoknaderSisteDogn()
+        mineSakerService
+            .hentInnsendteSoknaderSisteDogn()
             .also { (antall, innsendingTillattFra) ->
                 if (antall >= MAX_ANTALL_SOKNADER) {
                     if (innsendingTillattFra == null) error("Soker har $MAX_ANTALL_SOKNADER eller flere soknader sendt siste 24 timer, men innsendingTillattFra er null")
@@ -84,4 +89,5 @@ data class AntallSoknaderSendtException(
     val antall: Int,
     val soknadId: UUID,
     val innsendingTillattFra: LocalDateTime,
-) : SosialhjelpSoknadApiException("$antall soknader sendt siste 24 timer", null, soknadId.toString()), HandledException
+) : SosialhjelpSoknadApiException("$antall soknader sendt siste 24 timer", null, soknadId.toString()),
+    HandledException

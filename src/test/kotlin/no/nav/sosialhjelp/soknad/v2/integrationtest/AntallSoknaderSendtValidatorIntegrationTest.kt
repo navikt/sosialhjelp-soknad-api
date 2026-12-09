@@ -59,13 +59,12 @@ class AntallSoknaderSendtValidatorIntegrationTest : AbstractIntegrationTest() {
 
         assertThatThrownBy {
             antallSoknaderSendtValidator.validate(UUID.randomUUID())
+        }.isInstanceOfSatisfying(AntallSoknaderSendtException::class.java) { exception ->
+            assertThat(exception.antall).isEqualTo(maksAntallSoknader + 1)
+            assertThat(exception.innsendingTillattFra).isEqualTo(
+                maksgrenseTeNyeste.plusDays(1).plusMinutes(1).truncatedTo(ChronoUnit.MINUTES),
+            )
         }
-            .isInstanceOfSatisfying(AntallSoknaderSendtException::class.java) { exception ->
-                assertThat(exception.antall).isEqualTo(maksAntallSoknader + 1)
-                assertThat(exception.innsendingTillattFra).isEqualTo(
-                    maksgrenseTeNyeste.plusDays(1).plusMinutes(1).truncatedTo(ChronoUnit.MINUTES),
-                )
-            }
     }
 
     @Test

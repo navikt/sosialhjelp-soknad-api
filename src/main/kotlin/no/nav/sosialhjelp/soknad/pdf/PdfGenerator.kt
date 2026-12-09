@@ -267,13 +267,9 @@ class PdfGenerator {
         return splitByNewlines
     }
 
-    private fun characterIsLegal(codePoint: Int): Boolean {
-        return codePoint in BASIC_LATIN_START..BASIC_LATIN_END || codePoint in EXTENDED_LATIN_START..EXTENDED_LATIN_END
-    }
+    private fun characterIsLegal(codePoint: Int): Boolean = codePoint in BASIC_LATIN_START..BASIC_LATIN_END || codePoint in EXTENDED_LATIN_START..EXTENDED_LATIN_END
 
-    private fun characterIsLinebreak(codePoint: Int): Boolean {
-        return codePoint == 0x000A || codePoint == 0x000D
-    }
+    private fun characterIsLinebreak(codePoint: Int): Boolean = codePoint == 0x000A || codePoint == 0x000D
 
     private fun addLogo() {
         val ximage = PDImageXObject.createFromByteArray(document, logo(), "logo")
@@ -304,9 +300,7 @@ class PdfGenerator {
         const val EXTENDED_LATIN_START = 0x00A0
         const val EXTENDED_LATIN_END = 0x0170
 
-        fun calculateStartY(): Float {
-            return MEDIA_BOX.upperRightY - MARGIN
-        }
+        fun calculateStartY(): Float = MEDIA_BOX.upperRightY - MARGIN
 
         private fun logo(): ByteArray {
             try {

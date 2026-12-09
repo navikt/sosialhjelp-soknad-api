@@ -183,14 +183,11 @@ internal class AndreInntekterTest {
         validateFeltMedSvar(annetBeskrivelseSporsmal.felt!![0], Type.TEKST, SvarType.TEKST, "ANNEN")
     }
 
-    private fun createOpplysninger(harBekreftelse: Boolean): JsonOkonomiopplysninger {
-        return JsonOkonomiopplysninger(
+    private fun createOpplysninger(harBekreftelse: Boolean): JsonOkonomiopplysninger =
+        JsonOkonomiopplysninger(
             utbetaling = emptyList(),
             bekreftelse = listOf(JsonOkonomibekreftelse(JsonKilde.BRUKER, SoknadJsonTyper.BEKREFTELSE_UTBETALING, "", harBekreftelse)),
         )
-    }
 
-    private fun createUtbetaling(type: String): JsonOkonomiOpplysningUtbetaling {
-        return JsonOkonomiOpplysningUtbetaling(kilde = JsonKilde.BRUKER, type = type, tittel = "", overstyrtAvBruker = false)
-    }
+    private fun createUtbetaling(type: String): JsonOkonomiOpplysningUtbetaling = JsonOkonomiOpplysningUtbetaling(kilde = JsonKilde.BRUKER, type = type, tittel = "", overstyrtAvBruker = false)
 }

@@ -29,31 +29,26 @@ object Utils {
     fun hentUtbetalinger(
         okonomi: JsonOkonomi,
         type: String,
-    ): List<JsonOkonomiOpplysningUtbetaling> {
-        return okonomi.opplysninger.utbetaling
+    ): List<JsonOkonomiOpplysningUtbetaling> =
+        okonomi.opplysninger.utbetaling
             .filter { it.type == type }
-    }
 
     fun hentBekreftelser(
         okonomi: JsonOkonomi,
         type: String,
-    ): List<JsonOkonomibekreftelse> {
-        return okonomi.opplysninger.bekreftelse
+    ): List<JsonOkonomibekreftelse> =
+        okonomi.opplysninger.bekreftelse
             ?.filter { it.type == type } ?: emptyList()
-    }
 
     fun formaterDato(
         dato: String?,
         format: String,
-    ): String {
-        return dato?.let { LocalDate.parse(it).format(ofPattern(format, locale)) } ?: ""
-    }
+    ): String = dato?.let { LocalDate.parse(it).format(ofPattern(format, locale)) } ?: ""
 
-    fun formaterDatoOgTidspunkt(isoTimestamp: String?): String {
-        return isoTimestamp?.let {
+    fun formaterDatoOgTidspunkt(isoTimestamp: String?): String =
+        isoTimestamp?.let {
             ZonedDateTime.parse(it).withZoneSameInstant(ZoneId.of("Europe/Oslo")).format(ofPattern(DATO_OG_TID_FORMAT))
         } ?: ""
-    }
 
     fun getJsonNavnTekst(navn: JsonNavn?): String =
         navn

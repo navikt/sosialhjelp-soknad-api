@@ -18,16 +18,21 @@ class BostotteSakToJsonMapperTest : AbstractOkonomiMapperTest() {
 
         with(jsonOkonomi.opplysninger) {
             assertThat(bostotte).isNotNull
-            assertThat(requireNotNull(bostotte).saker).hasSize(2)
+            assertThat(requireNotNull(bostotte).saker)
+                .hasSize(2)
                 .allMatch { it.type == InntektType.UTBETALING_HUSBANKEN.toJsonInntektType() }
 
-            requireNotNull(bostotte).saker.find { it.status == BostotteStatus.VEDTATT.name }!!
+            requireNotNull(bostotte)
+                .saker
+                .find { it.status == BostotteStatus.VEDTATT.name }!!
                 .let { jsonSak ->
                     bostotteSaker.map { it.dato.toString() }.let { datoer -> assertThat(datoer).contains(jsonSak.dato) }
                     assertThat(jsonSak.beskrivelse).isEqualTo("Annen beskrivelse av Bostotte")
                     assertThat(jsonSak.vedtaksstatus).isEqualTo(JsonBostotteSak.Vedtaksstatus.AVVIST)
                 }
-            requireNotNull(bostotte).saker.find { it.status == BostotteStatus.UNDER_BEHANDLING.name }!!
+            requireNotNull(bostotte)
+                .saker
+                .find { it.status == BostotteStatus.UNDER_BEHANDLING.name }!!
                 .let { jsonSak ->
                     bostotteSaker.map { it.dato.toString() }.let { datoer -> assertThat(datoer).contains(jsonSak.dato) }
                     assertThat(jsonSak.beskrivelse).isEqualTo("Beskrivelse av bostotte")
@@ -37,6 +42,4 @@ class BostotteSakToJsonMapperTest : AbstractOkonomiMapperTest() {
     }
 }
 
-private fun InntektType.toJsonInntektType(): String {
-    return OpplysningTypeMapper.getJsonVerdier(this).navn?.verdi ?: error("Finner ikke InntektType")
-}
+private fun InntektType.toJsonInntektType(): String = OpplysningTypeMapper.getJsonVerdier(this).navn?.verdi ?: error("Finner ikke InntektType")

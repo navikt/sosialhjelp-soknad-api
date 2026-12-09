@@ -38,8 +38,7 @@ class AdresseController(
     }
 }
 
-private fun AdresseInput.toDomainAdresse(): Adresse? =
-    this.takeIf { it is VegAdresse || it is MatrikkelAdresse } as? Adresse
+private fun AdresseInput.toDomainAdresse(): Adresse? = this.takeIf { it is VegAdresse || it is MatrikkelAdresse } as? Adresse
 
 data class AdresserInput(
     val adresseValg: AdresseValg,

@@ -32,7 +32,8 @@ class PersonService(
     suspend fun hentPerson(): Person? {
         val personDto = hentPersonClient.hentPerson(currentUserContext().userId) ?: return null
         val person =
-            mapper.personDtoToDomain(personDto, currentUserContext().userId)
+            mapper
+                .personDtoToDomain(personDto, currentUserContext().userId)
                 .apply {
                     ektefelle = hentEktefelle(personDto)
                     barn = hentBarnForPerson(personDto) ?: emptyList()
@@ -78,8 +79,7 @@ class PersonService(
                 loggHvisIdentIkkeErFnr(it.relatertPersonsIdent)
                 val pdlBarn = hentPersonClient.hentBarn(it.relatertPersonsIdent)
                 mapper.barnDtoToDomain(pdlBarn, it.relatertPersonsIdent, personDto)
-            }
-            .filterNotNull()
+            }.filterNotNull()
     }
 
     private suspend fun hentEktefelle(personDto: PersonDto?): Ektefelle? {
@@ -103,9 +103,7 @@ class PersonService(
         return null
     }
 
-    private fun erFDAT(ident: String): Boolean {
-        return ident.length == 11 && ident.substring(6).equals("00000", ignoreCase = true)
-    }
+    private fun erFDAT(ident: String): Boolean = ident.length == 11 && ident.substring(6).equals("00000", ignoreCase = true)
 
     private fun loggHvisIdentIkkeErFnr(ektefelleIdent: String) {
         if (ektefelleIdent.length == 11 && ektefelleIdent.substring(0, 2).toInt() > 31) {

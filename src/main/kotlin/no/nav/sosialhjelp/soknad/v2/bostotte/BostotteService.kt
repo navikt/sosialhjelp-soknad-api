@@ -43,8 +43,8 @@ class BostotteServiceImpl(
     private val dokumentasjonService: DokumentasjonService,
 ) : BostotteService {
     @Transactional(readOnly = true)
-    override fun getBostotteInfo(soknadId: UUID): BostotteInfo {
-        return getBekreftelseAndSamtykke(okonomiService.getBekreftelser(soknadId))
+    override fun getBostotteInfo(soknadId: UUID): BostotteInfo =
+        getBekreftelseAndSamtykke(okonomiService.getBekreftelser(soknadId))
             .let { (bostotte, samtykke) ->
                 BostotteInfo(
                     bostotte = bostotte,
@@ -53,7 +53,6 @@ class BostotteServiceImpl(
                     utbetalinger = okonomiService.getInntekter(soknadId).filter { it.type == InntektType.UTBETALING_HUSBANKEN },
                 )
             }
-    }
 
     @Transactional
     override fun updateBostotte(
@@ -106,8 +105,10 @@ class BostotteServiceImpl(
     }
 
     private fun hasBostotte(soknadId: UUID): Boolean =
-        okonomiService.getBekreftelser(soknadId)
-            .find { it.type == BOSTOTTE }?.verdi == true
+        okonomiService
+            .getBekreftelser(soknadId)
+            .find { it.type == BOSTOTTE }
+            ?.verdi == true
 
     @Transactional
     override fun resetBostotte(soknadId: UUID) {

@@ -12,30 +12,22 @@ object InntektFormueUtils {
     fun harBekreftelse(
         opplysninger: JsonOkonomiopplysninger,
         type: String,
-    ): Boolean {
-        return opplysninger.bekreftelse != null && opplysninger.bekreftelse.any { type == it.type }
-    }
+    ): Boolean = opplysninger.bekreftelse != null && opplysninger.bekreftelse.any { type == it.type }
 
     fun harBekreftelseTrue(
         opplysninger: JsonOkonomiopplysninger,
         type: String,
-    ): Boolean {
-        return opplysninger.bekreftelse.any { type == it.type && java.lang.Boolean.TRUE == it.verdi }
-    }
+    ): Boolean = opplysninger.bekreftelse.any { type == it.type && java.lang.Boolean.TRUE == it.verdi }
 
     fun getBekreftelse(
         opplysninger: JsonOkonomiopplysninger,
         type: String,
-    ): JsonOkonomibekreftelse? {
-        return opplysninger.bekreftelse.firstOrNull { type == it.type }
-    }
+    ): JsonOkonomibekreftelse? = opplysninger.bekreftelse.firstOrNull { type == it.type }
 
     fun harValgtFormueType(
         oversikt: JsonOkonomioversikt?,
         type: String,
-    ): Boolean {
-        return oversikt?.formue?.any { type == it.type } ?: false
-    }
+    ): Boolean = oversikt?.formue?.any { type == it.type } ?: false
 
     fun addFormueIfPresent(
         oversikt: JsonOkonomioversikt?,
@@ -43,7 +35,8 @@ object InntektFormueUtils {
         type: String,
         key: String,
     ) {
-        oversikt?.formue
+        oversikt
+            ?.formue
             ?.firstOrNull { type == it.type }
             ?.let {
                 felter.add(

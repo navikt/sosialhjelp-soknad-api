@@ -39,17 +39,15 @@ class OppsummeringService(
         }
     }
 
-    private fun useActiveJsonInternalSoknad(soknadId: UUID): JsonInternalSoknad {
-        return jsonGenerator.createJsonInternalSoknad(soknadId)
-    }
+    private fun useActiveJsonInternalSoknad(soknadId: UUID): JsonInternalSoknad = jsonGenerator.createJsonInternalSoknad(soknadId)
 
     private fun getVedleggInfo(soknadId: UUID) =
         mellomlagerService.getAllDokumenterMetadata(soknadId).map {
             OppsummeringVedleggInfo(it.filnavn, it.filId)
         }
 
-    private fun kortSoknadOppsummering(json: JsonInternalSoknad): Oppsummering {
-        return Oppsummering(
+    private fun kortSoknadOppsummering(json: JsonInternalSoknad): Oppsummering =
+        Oppsummering(
             listOf(
                 PersonopplysningerSteg.get(json),
                 BehovSteg.get(json),
@@ -57,13 +55,12 @@ class OppsummeringService(
                 SituasjonsendringSteg.get(json),
             ),
         )
-    }
 
     private fun soknadOppsummering(
         json: JsonInternalSoknad,
         vedleggInfo: List<OppsummeringVedleggInfo>,
-    ): Oppsummering {
-        return Oppsummering(
+    ): Oppsummering =
+        Oppsummering(
             listOf(
                 PersonopplysningerSteg.get(json),
                 BegrunnelseSteg.get(json),
@@ -75,5 +72,4 @@ class OppsummeringService(
                 OkonomiskeOpplysningerOgVedleggSteg.get(json, vedleggInfo),
             ),
         )
-    }
 }

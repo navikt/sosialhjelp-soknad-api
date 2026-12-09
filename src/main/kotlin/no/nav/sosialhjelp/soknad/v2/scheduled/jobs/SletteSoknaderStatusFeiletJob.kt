@@ -22,7 +22,8 @@ class SletteSoknaderStatusFeiletJob(
     fun sletteSoknaderStatusFeilet() = doInJob { findAndDeleteSoknaderStatusFeilet() }
 
     private fun findAndDeleteSoknaderStatusFeilet() {
-        soknadJobService.findSoknadIdsOlderThanWithStatus(getTimeStamp(), SoknadStatus.INNSENDING_FEILET)
+        soknadJobService
+            .findSoknadIdsOlderThanWithStatus(getTimeStamp(), SoknadStatus.INNSENDING_FEILET)
             .also { if (it.isNotEmpty()) handleSoknaderInnsendingFeilet(it) }
     }
 

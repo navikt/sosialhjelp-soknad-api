@@ -34,7 +34,6 @@ class IntegrasjonstatusToJsonMapper(
             return json.copy(soknad = soknad.copy(driftsinformasjon = integrasjonstatus.toJsonDriftsinformasjon()))
         }
 
-        private fun Integrasjonstatus.toJsonDriftsinformasjon(): JsonDriftsinformasjon =
-            JsonDriftsinformasjon(feilInntektSkatteetaten, feilUtbetalingerNav, feilStotteHusbanken)
+        private fun Integrasjonstatus.toJsonDriftsinformasjon(): JsonDriftsinformasjon = JsonDriftsinformasjon(feilInntektSkatteetaten, feilUtbetalingerNav, feilStotteHusbanken)
     }
 }

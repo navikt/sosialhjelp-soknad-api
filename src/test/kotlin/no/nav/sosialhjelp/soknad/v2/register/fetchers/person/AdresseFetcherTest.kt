@@ -24,7 +24,9 @@ class AdresseFetcherTest : AbstractPersonDataFetcherTest() {
             fetchPerson.fetchAndSave(soknad.id)
 
             kontaktRepository
-                .findByIdOrNull(soknad.id)?.adresser?.folkeregistrert
+                .findByIdOrNull(soknad.id)
+                ?.adresser
+                ?.folkeregistrert
                 ?.let {
                     val vegAdresse = it as VegAdresse
                     assertThat(vegAdresse.gatenavn).isEqualTo(dto.adressenavn)

@@ -58,7 +58,8 @@ class SoknadIntegrationTest : AbstractIntegrationTest() {
         assertThat(id).isNotNull()
         assertThat(useKortSoknad).isFalse()
 
-        metadataRepository.findByIdOrNull(id)!!
+        metadataRepository
+            .findByIdOrNull(id)!!
             .also { assertThat(it.soknadType).isEqualTo(SoknadType.STANDARD) }
     }
 
@@ -68,8 +69,8 @@ class SoknadIntegrationTest : AbstractIntegrationTest() {
 
         doDelete(
             uri = "/soknad/$lagretSoknadId/delete",
-        )
-            .expectStatus().isNoContent
+        ).expectStatus()
+            .isNoContent
 
         assertThat(soknadRepository.findById(lagretSoknadId).getOrNull()).isNull()
     }
@@ -80,8 +81,8 @@ class SoknadIntegrationTest : AbstractIntegrationTest() {
 
         doDelete(
             uri = "/soknad/$randomUUID/delete",
-        )
-            .expectStatus().isNotFound
+        ).expectStatus()
+            .isNotFound
     }
 
     companion object {

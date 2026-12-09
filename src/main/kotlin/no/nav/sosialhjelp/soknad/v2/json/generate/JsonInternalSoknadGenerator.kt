@@ -32,12 +32,11 @@ class JsonInternalSoknadGenerator(
     private val mappers: List<DomainToJsonMapper>,
     private val metadataService: SoknadMetadataServiceImpl,
 ) {
-    fun createJsonInternalSoknad(soknadId: UUID): JsonInternalSoknad {
-        return mappers
+    fun createJsonInternalSoknad(soknadId: UUID): JsonInternalSoknad =
+        mappers
             .fold(JsonInternalSoknad()) { json, mapper ->
                 if (metadataService.isKort(soknadId)) mapper.mapToKortJson(soknadId, json) else mapper.mapToJson(soknadId, json)
             }.also { JsonSosialhjelpValidator.ensureValidInternalSoknad(toJson(it)) }
-    }
 
     private companion object {
         private val objectMapper = JsonSosialhjelpObjectMapper.createObjectMapper()
@@ -53,8 +52,7 @@ object TimestampUtil {
     private const val TIMESTAMP_REGEX = "^[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]T[0-9][0-9]:[0-9][0-9]:[0-9][0-9].[0-9][0-9]*Z$"
     private const val MILLISECOND = 1000000L
 
-    fun nowWithMillis(): LocalDateTime =
-        ZonedDateTime.now(ZoneId.of(ZONE_STRING)).toLocalDateTime().truncatedTo(ChronoUnit.MILLIS)
+    fun nowWithMillis(): LocalDateTime = ZonedDateTime.now(ZoneId.of(ZONE_STRING)).toLocalDateTime().truncatedTo(ChronoUnit.MILLIS)
 
     fun convertToOffsettDateTimeUTCString(localDateTime: LocalDateTime) = localDateTime.toUTCTimestampStringWithMillis()
 
@@ -64,8 +62,7 @@ object TimestampUtil {
             .atZoneSameInstant(ZoneId.of(ZONE_STRING))
             .toLocalDateTime()
 
-    fun convertInstantToLocalDateTime(instant: Instant): LocalDateTime =
-        LocalDateTime.ofInstant(instant, ZoneId.of(ZONE_STRING))
+    fun convertInstantToLocalDateTime(instant: Instant): LocalDateTime = LocalDateTime.ofInstant(instant, ZoneId.of(ZONE_STRING))
 
     private fun validateTimestamp(timestampString: String) {
         if (!Regex(TIMESTAMP_REGEX).matches(timestampString)) error("Tidspunkt $timestampString matcher ikke formatet")

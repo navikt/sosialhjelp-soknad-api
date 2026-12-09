@@ -37,7 +37,8 @@ interface SivilstandService {
 class FamilieServiceImpl(
     private val familieRepository: FamilieRepository,
     private val okonomiService: OkonomiService,
-) : ForsorgerService, SivilstandService {
+) : ForsorgerService,
+    SivilstandService {
     override fun findForsorger(soknadId: UUID) = familieRepository.findByIdOrNull(soknadId)?.toForsorger()
 
     override fun updateForsorger(
@@ -52,8 +53,7 @@ class FamilieServiceImpl(
                         barnebidrag = barnebidrag,
                         ansvar = mapAnsvar(ansvar, updated),
                     )
-                }
-                .let { familieRepository.save(it) }
+                }.let { familieRepository.save(it) }
                 .toForsorger()
 
         handleBarnebidrag(soknadId, barnebidrag)
@@ -98,16 +98,14 @@ class FamilieServiceImpl(
     private fun mapAnsvar(
         existing: Map<UUID, Barn>,
         updated: Map<UUID, Barn>,
-    ): Map<UUID, Barn> {
-        return existing
+    ): Map<UUID, Barn> =
+        existing
             .map { (uuid, existing) ->
                 updated.entries
                     .find { (key, updatedBarn) -> key == uuid || updatedBarn.personId == existing.personId }
                     ?.let { (_, updatedBarn) -> uuid to existing.copy(deltBosted = updatedBarn.deltBosted, samvarsgrad = updatedBarn.samvarsgrad) }
                     ?: (uuid to existing)
-            }
-            .toMap()
-    }
+            }.toMap()
 
     override fun findSivilstand(soknadId: UUID) = familieRepository.findByIdOrNull(soknadId)?.toSivilstand()
 
@@ -115,25 +113,21 @@ class FamilieServiceImpl(
         soknadId: UUID,
         sivilstatus: Sivilstatus,
         ektefelle: Ektefelle?,
-    ): Sivilstand {
-        return findOrCreate(soknadId)
+    ): Sivilstand =
+        findOrCreate(soknadId)
             .also {
                 if (it.ektefelle?.kildeErSystem == true) {
                     error("Kan ikke oppdatere ektefelle når ektefelle er innhentet fra folkeregisteret")
                 }
-            }
-            .copy(
+            }.copy(
                 sivilstatus = sivilstatus,
                 ektefelle = ektefelle,
-            )
-            .let { familieRepository.save(it) }
+            ).let { familieRepository.save(it) }
             .toSivilstand()
-    }
 
-    private fun findOrCreate(soknadId: UUID): Familie {
-        return familieRepository.findByIdOrNull(soknadId)
+    private fun findOrCreate(soknadId: UUID): Familie =
+        familieRepository.findByIdOrNull(soknadId)
             ?: familieRepository.save(Familie(soknadId))
-    }
 }
 
 // wrapper-klasse (midlertidig sålenge vi har et såpass fragmentert controller-lag?)

@@ -25,8 +25,7 @@ class EierRegisterService(
                     statsborgerskap = eier.statsborgerskap,
                     nordiskBorger = eier.nordiskBorger,
                 )
-            }
-            ?.also { eierRepository.save(it) }
+            }?.also { eierRepository.save(it) }
             // lagre hvis ikke finnes
             ?: eierRepository.save(eier)
 
@@ -41,15 +40,15 @@ class EierRegisterService(
         soknadId: UUID,
         kontonummerRegister: String,
     ) {
-        eierRepository.findByIdOrNull(soknadId)
+        eierRepository
+            .findByIdOrNull(soknadId)
             ?.run {
                 if (kontonummer.harIkkeKonto == true) {
                     null
                 } else {
                     copy(kontonummer = kontonummer.copy(fraRegister = kontonummerRegister))
                 }
-            }
-            ?.also { eier -> eierRepository.save(eier) }
+            }?.also { eier -> eierRepository.save(eier) }
     }
 
     private suspend fun resolveOppholdstillatelse(eier: Eier) {

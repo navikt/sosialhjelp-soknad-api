@@ -7,22 +7,21 @@ import no.nav.sosialhjelp.soknad.kodeverk.Kodeverksnavn.POSTNUMMER
 import org.springframework.stereotype.Service
 
 @Service
-class KodeverkService(private val kodeverkStore: KodeverkStore) {
-    fun getKommunenavn(kommunenummer: String): String? =
-        hentKodeverk(KOMMUNER)[kommunenummer]
+class KodeverkService(
+    private val kodeverkStore: KodeverkStore,
+) {
+    fun getKommunenavn(kommunenummer: String): String? = hentKodeverk(KOMMUNER)[kommunenummer]
 
-    fun gjettKommunenummer(kommunenavn: String): String? =
-        hentKodeverk(KOMMUNER).entries.find { it.value == kommunenavn }?.key
+    fun gjettKommunenummer(kommunenavn: String): String? = hentKodeverk(KOMMUNER).entries.find { it.value == kommunenavn }?.key
 
     fun getPoststed(postnummer: String): String? = hentKodeverk(POSTNUMMER)[postnummer]
 
     fun getLand(landkode: String): String? = hentKodeverk(LANDKODER)[landkode]
 
-    private fun hentKodeverk(navn: Kodeverksnavn): Map<String, String?> {
-        return doHentKodeverk { kodeverkStore.hentKodeverk(navn) }
+    private fun hentKodeverk(navn: Kodeverksnavn): Map<String, String?> =
+        doHentKodeverk { kodeverkStore.hentKodeverk(navn) }
             ?: doHentKodeverk { kodeverkStore.hentKodeverkNoCache(navn) }
             ?: emptyMap()
-    }
 
     private fun doHentKodeverk(getKodeverkFunc: () -> Map<String, String?>): Map<String, String?>? =
         runCatching { getKodeverkFunc.invoke().takeIf { it.isNotEmpty() } }
@@ -34,7 +33,9 @@ class KodeverkService(private val kodeverkStore: KodeverkStore) {
     }
 }
 
-enum class Kodeverksnavn(val value: String) {
+enum class Kodeverksnavn(
+    val value: String,
+) {
     POSTNUMMER("Postnummer"),
     KOMMUNER("Kommuner"),
     LANDKODER("Landkoder"),

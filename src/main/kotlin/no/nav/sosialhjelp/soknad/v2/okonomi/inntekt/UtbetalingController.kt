@@ -23,8 +23,8 @@ class UtbetalingController(
     @GetMapping
     fun getUtbetalinger(
         @PathVariable("soknadId") soknadId: UUID,
-    ): UtbetalingerDto {
-        return utbetalingService.getUtbetalinger(soknadId)?.let { utbetalinger ->
+    ): UtbetalingerDto =
+        utbetalingService.getUtbetalinger(soknadId)?.let { utbetalinger ->
             if (utbetalinger.isEmpty()) {
                 UtbetalingerDto(hasBekreftelse = false)
             } else {
@@ -32,7 +32,6 @@ class UtbetalingController(
             }
         }
             ?: UtbetalingerDto()
-    }
 
     @PutMapping
     fun updateUtbetalinger(
@@ -40,27 +39,30 @@ class UtbetalingController(
         @RequestBody input: UtbetalingerInput,
     ): UtbetalingerDto {
         when (input) {
-            is HarUtbetalingerInput ->
+            is HarUtbetalingerInput -> {
                 utbetalingService.updateUtbetalinger(
                     soknadId = soknadId,
                     eksisterendeTyper = input.toTypeSet(),
                     beskrivelseAnnet = if (input.hasAnnet) input.beskrivelseUtbetaling else null,
                 )
-            else -> utbetalingService.removeUtbetalinger(soknadId)
+            }
+
+            else -> {
+                utbetalingService.removeUtbetalinger(soknadId)
+            }
         }
         return getUtbetalinger(soknadId)
     }
 }
 
-private fun HarUtbetalingerInput.toTypeSet(): Set<InntektType> {
-    return setOf(
+private fun HarUtbetalingerInput.toTypeSet(): Set<InntektType> =
+    setOf(
         if (hasUtbytte) InntektType.UTBETALING_UTBYTTE else null,
         if (hasSalg) InntektType.UTBETALING_SALG else null,
         if (hasForsikring) InntektType.UTBETALING_FORSIKRING else null,
         if (hasAnnet) InntektType.UTBETALING_ANNET else null,
-    )
-        .filterNotNull().toSet()
-}
+    ).filterNotNull()
+        .toSet()
 
 data class UtbetalingerDto(
     val hasBekreftelse: Boolean? = null,

@@ -22,7 +22,12 @@ internal class DtoTest {
         val jsonString = IOUtils.toString(resourceAsStream, StandardCharsets.UTF_8)
         val pdlAdressebeskyttelse = pdlMapper.readValue<HentPersonDto<PersonAdressebeskyttelseDto>>(jsonString)
         assertThat(pdlAdressebeskyttelse).isNotNull
-        assertThat(pdlAdressebeskyttelse.data.hentPerson?.adressebeskyttelse?.get(0)?.gradering).isEqualTo(Gradering.STRENGT_FORTROLIG)
+        assertThat(
+            pdlAdressebeskyttelse.data.hentPerson
+                ?.adressebeskyttelse
+                ?.get(0)
+                ?.gradering,
+        ).isEqualTo(Gradering.STRENGT_FORTROLIG)
     }
 
     @Test
@@ -34,7 +39,12 @@ internal class DtoTest {
         val barnDto = pdlMapper.readValue<HentPersonDto<BarnDto>>(jsonString)
 
         assertThat(barnDto).isNotNull
-        assertThat(barnDto.data.hentPerson?.adressebeskyttelse?.get(0)?.gradering).isEqualTo(Gradering.UGRADERT)
+        assertThat(
+            barnDto.data.hentPerson
+                ?.adressebeskyttelse
+                ?.get(0)
+                ?.gradering,
+        ).isEqualTo(Gradering.UGRADERT)
     }
 
     @Test
@@ -46,7 +56,12 @@ internal class DtoTest {
         val ektefelleDto = pdlMapper.readValue<HentPersonDto<EktefelleDto>>(jsonString)
 
         assertThat(ektefelleDto).isNotNull
-        assertThat(ektefelleDto.data.hentPerson?.adressebeskyttelse?.get(0)?.gradering).isEqualTo(Gradering.UGRADERT)
+        assertThat(
+            ektefelleDto.data.hentPerson
+                ?.adressebeskyttelse
+                ?.get(0)
+                ?.gradering,
+        ).isEqualTo(Gradering.UGRADERT)
     }
 
     @Test
@@ -58,7 +73,17 @@ internal class DtoTest {
         val personDto = pdlMapper.readValue<HentPersonDto<PersonDto>>(jsonString)
 
         assertThat(personDto).isNotNull
-        assertThat(personDto.data.hentPerson?.navn?.get(0)?.fornavn).isEqualTo("TEST")
-        assertThat(personDto.data.hentPerson?.navn?.get(0)?.etternavn).isEqualTo("PERSON")
+        assertThat(
+            personDto.data.hentPerson
+                ?.navn
+                ?.get(0)
+                ?.fornavn,
+        ).isEqualTo("TEST")
+        assertThat(
+            personDto.data.hentPerson
+                ?.navn
+                ?.get(0)
+                ?.etternavn,
+        ).isEqualTo("PERSON")
     }
 }

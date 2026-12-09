@@ -37,8 +37,8 @@ class DokumentController(
         @PathVariable("soknadId") soknadId: UUID,
         @PathVariable("dokumentId") dokumentId: UUID,
         response: HttpServletResponse,
-    ): ResponseEntity<ByteArray> {
-        return run { mellomlagerService.getDokument(soknadId, dokumentId) }
+    ): ResponseEntity<ByteArray> =
+        run { mellomlagerService.getDokument(soknadId, dokumentId) }
             .let { mellomlagretDokument ->
                 require(mellomlagretDokument.data != null) { "Fant ikke data for dokument $dokumentId" }
 
@@ -46,12 +46,11 @@ class DokumentController(
                     HttpHeaders.CONTENT_DISPOSITION,
                     "attachment; filename=\"${mellomlagretDokument.filnavn}\"",
                 )
-                ResponseEntity.ok()
+                ResponseEntity
+                    .ok()
                     .contentType(mellomlagretDokument.data.toMediaType())
                     .body(mellomlagretDokument.data)
             }
-    }
 }
 
-private fun ByteArray.toMediaType(): MediaType =
-    FileDetectionUtils.detectMimeType(this).let { MediaType.parseMediaType(it) }
+private fun ByteArray.toMediaType(): MediaType = FileDetectionUtils.detectMimeType(this).let { MediaType.parseMediaType(it) }

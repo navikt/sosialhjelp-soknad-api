@@ -21,23 +21,26 @@ class UtdanningController(
     @GetMapping
     fun getUtdanning(
         @PathVariable("soknadId") soknadId: UUID,
-    ): UtdanningDto {
-        return utdanningService.findUtdanning(soknadId)?.toUtdanningDto() ?: UtdanningDto()
-    }
+    ): UtdanningDto = utdanningService.findUtdanning(soknadId)?.toUtdanningDto() ?: UtdanningDto()
 
     @PutMapping
     fun updateUtdanning(
         @PathVariable("soknadId") soknadId: UUID,
         @RequestBody input: UtdanningInput,
-    ): UtdanningDto {
-        return when (input) {
-            is IkkeStudentInput ->
+    ): UtdanningDto =
+        when (input) {
+            is IkkeStudentInput -> {
                 utdanningService.updateUtdanning(soknadId, erStudent = false, studentgrad = null)
-            is StudentgradInput ->
+            }
+
+            is StudentgradInput -> {
                 utdanningService.updateUtdanning(soknadId, erStudent = true, studentgrad = input.studentgrad)
-            else -> throw IllegalArgumentException("Ukjent type for UtdanningInput")
+            }
+
+            else -> {
+                throw IllegalArgumentException("Ukjent type for UtdanningInput")
+            }
         }.toUtdanningDto()
-    }
 }
 
 data class UtdanningDto(

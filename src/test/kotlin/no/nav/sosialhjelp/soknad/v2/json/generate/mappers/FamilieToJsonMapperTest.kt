@@ -35,7 +35,8 @@ class FamilieToJsonMapperTest : AbstractMapperTest() {
         val familie = requireNotNull(soknad.data.familie)
         json = json.copy(soknad = soknad.copy(data = soknad.data.copy(familie = familie.copy(sivilstatus = requireNotNull(familie.sivilstatus).copy(ektefelle = null)))))
 
-        objectMapper.writeValueAsString(json.soknad)
+        objectMapper
+            .writeValueAsString(json.soknad)
             .also {
                 assertThatThrownBy { validator.ensureValidSoknad(it) }
                     .isInstanceOf(JsonSosialhjelpValidationException::class.java)
@@ -47,7 +48,11 @@ class FamilieToJsonMapperTest : AbstractMapperTest() {
         val barn = Barn(navn = Navn("Ola", null, "Nordmann"), folkeregistrertSammen = true)
         json = FamilieToJsonMapper.doMapping(Familie(soknadId = UUID.randomUUID(), ansvar = mapOf(UUID.randomUUID() to barn)), json)
 
-        val jsonBarn = requireNotNull(json.soknad?.data?.familie).forsorgerplikt.ansvar.single().barn
+        val jsonBarn =
+            requireNotNull(json.soknad?.data?.familie)
+                .forsorgerplikt.ansvar
+                .single()
+                .barn
         assertThat(requireNotNull(jsonBarn).harDiskresjonskode).isFalse()
     }
 
@@ -56,7 +61,14 @@ class FamilieToJsonMapperTest : AbstractMapperTest() {
         val ektefelle = Ektefelle(navn = null, fodselsdato = null, personId = null)
         json = FamilieToJsonMapper.doMapping(Familie(soknadId = UUID.randomUUID(), sivilstatus = Sivilstatus.GIFT, ektefelle = ektefelle), json)
 
-        val navn = requireNotNull(json.soknad?.data?.familie?.sivilstatus?.ektefelle).navn
+        val navn =
+            requireNotNull(
+                json.soknad
+                    ?.data
+                    ?.familie
+                    ?.sivilstatus
+                    ?.ektefelle,
+            ).navn
         assertThat(listOf(navn.fornavn, navn.mellomnavn, navn.etternavn)).allMatch { it.isEmpty() }
     }
 
@@ -72,7 +84,13 @@ class FamilieToJsonMapperTest : AbstractMapperTest() {
             )
         json = FamilieToJsonMapper.doMapping(Familie(UUID.randomUUID(), sivilstatus = Sivilstatus.GIFT, ektefelle = ektefelle), json)
 
-        val sivilstatus = requireNotNull(json.soknad?.data?.familie?.sivilstatus)
+        val sivilstatus =
+            requireNotNull(
+                json.soknad
+                    ?.data
+                    ?.familie
+                    ?.sivilstatus,
+            )
         assertThat(sivilstatus.kilde).isEqualTo(JsonKilde.SYSTEM)
         assertThat(sivilstatus.ektefelleHarDiskresjonskode).isFalse()
         assertThat(sivilstatus.folkeregistrertMedEktefelle).isTrue()
@@ -92,7 +110,13 @@ class FamilieToJsonMapperTest : AbstractMapperTest() {
             )
         json = FamilieToJsonMapper.doMapping(Familie(UUID.randomUUID(), sivilstatus = Sivilstatus.GIFT, ektefelle = ektefelle), json)
 
-        val sivilstatus = requireNotNull(json.soknad?.data?.familie?.sivilstatus)
+        val sivilstatus =
+            requireNotNull(
+                json.soknad
+                    ?.data
+                    ?.familie
+                    ?.sivilstatus,
+            )
         assertThat(sivilstatus.kilde).isEqualTo(JsonKilde.BRUKER)
         assertThat(sivilstatus.ektefelleHarDiskresjonskode).isNull()
         assertThat(sivilstatus.folkeregistrertMedEktefelle).isNull()
@@ -110,7 +134,14 @@ class FamilieToJsonMapperTest : AbstractMapperTest() {
                 json,
             )
 
-        with(requireNotNull(json.soknad?.data?.familie?.sivilstatus)) {
+        with(
+            requireNotNull(
+                json.soknad
+                    ?.data
+                    ?.familie
+                    ?.sivilstatus,
+            ),
+        ) {
             assertThat(status).isEqualTo(JsonSivilstatus.Status.valueOf(Sivilstatus.GIFT.name))
             assertThat(ektefelle).isNotNull
             assertThat(requireNotNull(ektefelle).navn).isNotNull

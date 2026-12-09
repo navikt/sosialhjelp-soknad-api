@@ -11,20 +11,21 @@ import java.util.UUID
 
 @RestController
 @RequestMapping("/soknad/{soknadId}/inntekt/navytelse", produces = [MediaType.APPLICATION_JSON_VALUE])
-class NavYtelseController(private val navYtelseService: NavYtelseService) {
+class NavYtelseController(
+    private val navYtelseService: NavYtelseService,
+) {
     @GetMapping
     fun getNavYtelse(
         @PathVariable("soknadId") soknadId: UUID,
-    ): NavYtelseDto {
-        return NavYtelseDto(
+    ): NavYtelseDto =
+        NavYtelseDto(
             utbetalinger = navYtelseService.getNavYtelse(soknadId)?.toUtbetalingerDto() ?: emptyList(),
             fetchUtbetalingerFeilet = navYtelseService.getIntegrasjonStatusNavYtelse(soknadId),
         )
-    }
 }
 
-private fun Inntekt.toUtbetalingerDto(): List<NavUtbetalingerDto> {
-    return inntektDetaljer.detaljer
+private fun Inntekt.toUtbetalingerDto(): List<NavUtbetalingerDto> =
+    inntektDetaljer.detaljer
         .map { it as UtbetalingMedKomponent }
         .map {
             NavUtbetalingerDto(
@@ -34,7 +35,6 @@ private fun Inntekt.toUtbetalingerDto(): List<NavUtbetalingerDto> {
                 belop = it.utbetaling.belop,
             )
         }
-}
 
 data class NavYtelseDto(
     val utbetalinger: List<NavUtbetalingerDto> = emptyList(),

@@ -14,7 +14,8 @@ class KontonummerFetcher(
     override suspend fun fetchAndSave(
         soknadId: UUID,
     ) {
-        kontonummerService.getKontonummer()
+        kontonummerService
+            .getKontonummer()
             ?.let { eierService.updateKontonummerFromRegister(soknadId, kontonummerRegister = it) }
     }
 }

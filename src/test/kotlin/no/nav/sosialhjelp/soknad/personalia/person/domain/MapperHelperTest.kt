@@ -316,14 +316,13 @@ internal class MapperHelperTest {
         master: String,
         kilde: String,
         registrert: LocalDateTime,
-    ): SivilstandDto {
-        return createSivilstandMedEndringerOgFolkeregisterMetadata(
+    ): SivilstandDto =
+        createSivilstandMedEndringerOgFolkeregisterMetadata(
             type,
             master,
             listOf(EndringDto(kilde, registrert, "Opprettet")),
             null,
         )
-    }
 
     private fun createSivilstandMedFolkeregisterMetadata(
         type: SivilstandType,
@@ -331,50 +330,45 @@ internal class MapperHelperTest {
         kilde: String,
         registrert: LocalDateTime,
         ajourholdtidspunkt: LocalDateTime,
-    ): SivilstandDto {
-        return createSivilstandMedEndringerOgFolkeregisterMetadata(
+    ): SivilstandDto =
+        createSivilstandMedEndringerOgFolkeregisterMetadata(
             type,
             master,
             listOf(EndringDto(kilde, registrert, "Opprettet")),
             ajourholdtidspunkt,
         )
-    }
 
     private fun createSivilstandMedEndringer(
         type: SivilstandType,
         master: String,
         endringer: List<EndringDto>,
-    ): SivilstandDto {
-        return createSivilstandMedEndringerOgFolkeregisterMetadata(type, master, endringer, null)
-    }
+    ): SivilstandDto = createSivilstandMedEndringerOgFolkeregisterMetadata(type, master, endringer, null)
 
     private fun createSivilstandMedEndringerOgFolkeregisterMetadata(
         type: SivilstandType,
         master: String,
         endringer: List<EndringDto>,
         ajourholdtidspunkt: LocalDateTime?,
-    ): SivilstandDto {
-        return SivilstandDto(
+    ): SivilstandDto =
+        SivilstandDto(
             type,
             null,
             MetadataDto(master, endringer),
             ajourholdtidspunkt?.let { FolkeregisterMetadataDto(it, null) },
         )
-    }
 
     private fun createNavn(
         fornavn: String,
         master: String,
         kilde: String,
         registrert: LocalDateTime,
-    ): NavnDto {
-        return createNavnMedEndringerOgFolkeregisterMetadata(
+    ): NavnDto =
+        createNavnMedEndringerOgFolkeregisterMetadata(
             fornavn,
             master,
             listOf(EndringDto(kilde, registrert, "Opprettet")),
             null,
         )
-    }
 
     private fun createNavnMedFolkeregisterMetadata(
         fornavn: String,
@@ -382,27 +376,25 @@ internal class MapperHelperTest {
         kilde: String,
         registrert: LocalDateTime,
         ajourholdtidspunkt: LocalDateTime,
-    ): NavnDto {
-        return createNavnMedEndringerOgFolkeregisterMetadata(
+    ): NavnDto =
+        createNavnMedEndringerOgFolkeregisterMetadata(
             fornavn,
             master,
             listOf(EndringDto(kilde, registrert, "Opprettet")),
             ajourholdtidspunkt,
         )
-    }
 
     private fun createNavnMedEndringerOgFolkeregisterMetadata(
         fornavn: String,
         master: String,
         endringer: List<EndringDto>,
         ajourholdtidspunkt: LocalDateTime?,
-    ): NavnDto {
-        return NavnDto(
+    ): NavnDto =
+        NavnDto(
             fornavn,
             "mellomnavn",
             "etternavn",
             MetadataDto(master, endringer),
             ajourholdtidspunkt?.let { FolkeregisterMetadataDto(it, null) },
         )
-    }
 }

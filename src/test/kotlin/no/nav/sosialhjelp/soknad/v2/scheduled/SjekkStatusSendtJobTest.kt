@@ -241,15 +241,12 @@ class SjekkStatusSendtJobTest : AbstractJobTest() {
             status = SoknadStatus.SENDT,
             opprettetDato = localDateTime.minusHours(1),
             innsendtDato = localDateTime,
-        )
-            .let { metadataRepository.save(it) }
+        ).let { metadataRepository.save(it) }
 
     private fun setTimestampForJob(
         timestamp: LocalDateTime,
         hour: Int,
-    ): LocalDateTime {
-        return LocalDateTime.of(timestamp.toLocalDate(), LocalTime.of(hour, 0))
-    }
+    ): LocalDateTime = LocalDateTime.of(timestamp.toLocalDate(), LocalTime.of(hour, 0))
 
     private fun findPreviousDayOfWeek(
         dayOfWeek: DayOfWeek,

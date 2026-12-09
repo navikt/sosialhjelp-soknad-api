@@ -287,21 +287,15 @@ internal class BostotteHusbankenTest {
         validateFeltMedSvar(ingenUtbetalingerEllerSakerSporsmal.felt!![0], Type.TEKST, SvarType.LOCALE_TEKST, "inntekt.bostotte.ikkefunnet")
     }
 
-    private fun createOpplysninger(bekreftelser: List<JsonOkonomibekreftelse>): JsonOkonomiopplysninger {
-        return JsonOkonomiopplysninger(emptyList(), bekreftelser, null, emptyList(), null)
-    }
+    private fun createOpplysninger(bekreftelser: List<JsonOkonomibekreftelse>): JsonOkonomiopplysninger = JsonOkonomiopplysninger(emptyList(), bekreftelser, null, emptyList(), null)
 
     private fun createBekreftelse(
         type: String,
         verdi: Boolean,
-    ): JsonOkonomibekreftelse {
-        return JsonOkonomibekreftelse(JsonKilde.BRUKER, type, "", verdi, "2018-10-04T13:37:00.134Z")
-    }
+    ): JsonOkonomibekreftelse = JsonOkonomibekreftelse(JsonKilde.BRUKER, type, "", verdi, "2018-10-04T13:37:00.134Z")
 
     private fun createUtbetaling(
         belop: Double,
         utbetalingsdato: String,
-    ): JsonOkonomiOpplysningUtbetaling {
-        return JsonOkonomiOpplysningUtbetaling(JsonKilde.SYSTEM, SoknadJsonTyper.UTBETALING_HUSBANKEN, "", false, netto = belop, utbetalingsdato = utbetalingsdato, mottaker = JsonOkonomiOpplysningUtbetaling.Mottaker.HUSSTAND)
-    }
+    ): JsonOkonomiOpplysningUtbetaling = JsonOkonomiOpplysningUtbetaling(JsonKilde.SYSTEM, SoknadJsonTyper.UTBETALING_HUSBANKEN, "", false, netto = belop, utbetalingsdato = utbetalingsdato, mottaker = JsonOkonomiOpplysningUtbetaling.Mottaker.HUSSTAND)
 }

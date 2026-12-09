@@ -14,7 +14,9 @@ import java.util.UUID
 
 @RestController
 @RequestMapping("/soknad/{soknadId}/familie/sivilstatus", produces = [MediaType.APPLICATION_JSON_VALUE])
-class SivilstandController(private val sivilstandService: SivilstandService) {
+class SivilstandController(
+    private val sivilstandService: SivilstandService,
+) {
     @GetMapping
     fun getSivilstand(
         @PathVariable("soknadId") soknadId: UUID,

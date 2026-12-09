@@ -34,12 +34,11 @@ object FamiliesituasjonSteg {
         )
     }
 
-    private fun sivilstatusAvsnitt(sivilstatus: JsonSivilstatus?): Avsnitt {
-        return Avsnitt(
+    private fun sivilstatusAvsnitt(sivilstatus: JsonSivilstatus?): Avsnitt =
+        Avsnitt(
             tittel = "system.familie.sivilstatus.sporsmal",
             sporsmal = sivilstatusSporsmal(sivilstatus),
         )
-    }
 
     private fun sivilstatusSporsmal(sivilstatus: JsonSivilstatus?): List<Sporsmal> {
         if (sivilstatus == null) {
@@ -73,8 +72,8 @@ object FamiliesituasjonSteg {
     private fun brukerSivilstatusSporsmal(
         erUtfylt: Boolean,
         status: JsonSivilstatus.Status?,
-    ): Sporsmal {
-        return Sporsmal(
+    ): Sporsmal =
+        Sporsmal(
             tittel = "familie.sivilstatus.sporsmal",
             erUtfylt = erUtfylt,
             felt =
@@ -89,7 +88,6 @@ object FamiliesituasjonSteg {
                     null
                 },
         )
-    }
 
     private fun statusToTekstKey(status: JsonSivilstatus.Status?): String {
         val key: String =
@@ -144,16 +142,12 @@ object FamiliesituasjonSteg {
         }
     }
 
-    private fun borSammenMedSvar(sivilstatus: JsonSivilstatus): String? {
-        return if (sivilstatus.borSammenMed != null) borSammenKey(sivilstatus) else null
-    }
+    private fun borSammenMedSvar(sivilstatus: JsonSivilstatus): String? = if (sivilstatus.borSammenMed != null) borSammenKey(sivilstatus) else null
 
-    private fun borSammenKey(sivilstatus: JsonSivilstatus): String {
-        return if (java.lang.Boolean.TRUE == sivilstatus.borSammenMed) "familie.sivilstatus.gift.ektefelle.borsammen.true" else "familie.sivilstatus.gift.ektefelle.borsammen.false"
-    }
+    private fun borSammenKey(sivilstatus: JsonSivilstatus): String = if (java.lang.Boolean.TRUE == sivilstatus.borSammenMed) "familie.sivilstatus.gift.ektefelle.borsammen.true" else "familie.sivilstatus.gift.ektefelle.borsammen.false"
 
-    private fun systemEktefelleMedAdressebeskyttelseSporsmal(): Sporsmal {
-        return Sporsmal(
+    private fun systemEktefelleMedAdressebeskyttelseSporsmal(): Sporsmal =
+        Sporsmal(
             tittel = "system.familie.sivilstatus",
             erUtfylt = true,
             felt =
@@ -164,7 +158,6 @@ object FamiliesituasjonSteg {
                     ),
                 ),
         )
-    }
 
     private fun systemEktefelleSporsmal(sivilstatus: JsonSivilstatus): Sporsmal {
         val ektefelle = requireNotNull(sivilstatus.ektefelle)
@@ -197,12 +190,11 @@ object FamiliesituasjonSteg {
         )
     }
 
-    private fun forsorgerpliktAvsnitt(forsorgerplikt: JsonForsorgerplikt): Avsnitt {
-        return Avsnitt(
+    private fun forsorgerpliktAvsnitt(forsorgerplikt: JsonForsorgerplikt): Avsnitt =
+        Avsnitt(
             tittel = "familierelasjon.faktum.sporsmal",
             sporsmal = forsorgerpliktSporsmal(forsorgerplikt),
         )
-    }
 
     private fun forsorgerpliktSporsmal(forsorgerplikt: JsonForsorgerplikt): List<Sporsmal> {
         val harSystemBarn = harSystemRegistrerteBarn(forsorgerplikt)
@@ -225,8 +217,8 @@ object FamiliesituasjonSteg {
         return sporsmal
     }
 
-    private fun ingenRegistrerteBarnSporsmal(): Sporsmal {
-        return Sporsmal(
+    private fun ingenRegistrerteBarnSporsmal(): Sporsmal =
+        Sporsmal(
             tittel = "familierelasjon.ingen_registrerte_barn_tittel",
             erUtfylt = true,
             felt =
@@ -237,7 +229,6 @@ object FamiliesituasjonSteg {
                     ),
                 ),
         )
-    }
 
     private fun systemBarnSporsmal(barn: JsonAnsvar): Sporsmal {
         val labelSvarMap = LinkedHashMap<String, Svar>()

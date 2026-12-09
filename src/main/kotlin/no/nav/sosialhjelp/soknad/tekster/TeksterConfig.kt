@@ -35,9 +35,7 @@ class TeksterConfig(
         navMessageSource().clearCache()
     }
 
-    private fun getBundle(bundleName: String): Bundle {
-        return Bundle(bundleName, "classpath:/$bundleName")
-    }
+    private fun getBundle(bundleName: String): Bundle = Bundle(bundleName, "classpath:/$bundleName")
 
     companion object {
         private const val FEM_MINUTTER = 1000 * 60 * 5L

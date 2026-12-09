@@ -45,18 +45,16 @@ class MineSakerIntegrationTest : AbstractIntegrationTest(useTokenX = true) {
             .isUnauthorized
     }
 
-    private fun createMetadata(status: SoknadStatus): UUID {
-        return SoknadMetadata(
+    private fun createMetadata(status: SoknadStatus): UUID =
+        SoknadMetadata(
             soknadId = UUID.randomUUID(),
             status = status,
             personId = USER_ID,
             digisosId = UUID.randomUUID(),
             mottakerKommunenummer = "0301",
             tidspunkt = Tidspunkt(sendtInn = nowWithMillis()),
-        )
-            .also { metadataRepository.save(it) }
+        ).also { metadataRepository.save(it) }
             .soknadId
-    }
 
     companion object {
         private val url get() = "/minesaker/innsendte"

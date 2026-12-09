@@ -10,7 +10,9 @@ import org.springframework.stereotype.Component
 import java.time.Duration
 
 @Component
-class KodeverkStore(private val client: KodeverkClient) {
+class KodeverkStore(
+    private val client: KodeverkClient,
+) {
     @KeyRequiredCache(
         cacheNames = [CACHE_NAME],
         key = "#kodeverksnavn",
@@ -23,8 +25,14 @@ class KodeverkStore(private val client: KodeverkClient) {
 
 private fun KodeverkDto.toMap(): Map<String, String?> =
     betydninger
-        .map { it.key to it.value.firstOrNull()?.beskrivelser?.get(KodeverkClient.SPRAK_NORSK_BOKMAL)?.term }
-        .toMap()
+        .map {
+            it.key to
+                it.value
+                    .firstOrNull()
+                    ?.beskrivelser
+                    ?.get(KodeverkClient.SPRAK_NORSK_BOKMAL)
+                    ?.term
+        }.toMap()
 
 @Configuration
 class KodeverkCacheConfig : SoknadApiCacheConfig(CACHE_NAME, cacheValueType<Map<String, String?>>(), kodeverkTTL) {

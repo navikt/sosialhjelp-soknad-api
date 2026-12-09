@@ -3,9 +3,7 @@ package no.nav.sosialhjelp.soknad.api
 import no.nav.sosialhjelp.soknad.app.MiljoUtils
 
 object LenkeUtils {
-    fun lenkeTilPabegyntSoknad(behandlingsId: String): String {
-        return "$lagContextLenke/skjema/$behandlingsId/1"
-    }
+    fun lenkeTilPabegyntSoknad(behandlingsId: String): String = "$lagContextLenke/skjema/$behandlingsId/1"
 
     private val lagContextLenke: String
         get() {

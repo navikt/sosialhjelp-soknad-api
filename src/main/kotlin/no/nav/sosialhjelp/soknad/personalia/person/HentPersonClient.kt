@@ -45,18 +45,15 @@ class HentPersonClientImpl(
     @param:Value("\${pdl_api_audience}") private val pdlAudience: String,
     private val texasService: NonBlockingTexasService,
     webClientBuilder: WebClient.Builder,
-) : PdlClient(webClientBuilder, baseurl), HentPersonClient {
-    override suspend fun hentPerson(personId: String): PersonDto? =
-        doPdlRequest(PdlRequest(HENT_PERSON, variables(personId)), "hentPerson", currentUserContext().exchangeToken())
+) : PdlClient(webClientBuilder, baseurl),
+    HentPersonClient {
+    override suspend fun hentPerson(personId: String): PersonDto? = doPdlRequest(PdlRequest(HENT_PERSON, variables(personId)), "hentPerson", currentUserContext().exchangeToken())
 
-    override suspend fun hentAdressebeskyttelse(): PersonAdressebeskyttelseDto? =
-        doPdlRequest(PdlRequest(HENT_ADRESSEBESKYTTELSE, variables(currentUserContext().userId)), "adressebeskyttelse", currentUserContext().exchangeToken())
+    override suspend fun hentAdressebeskyttelse(): PersonAdressebeskyttelseDto? = doPdlRequest(PdlRequest(HENT_ADRESSEBESKYTTELSE, variables(currentUserContext().userId)), "adressebeskyttelse", currentUserContext().exchangeToken())
 
-    override suspend fun hentEktefelle(ektefelleIdent: String): EktefelleDto? =
-        doPdlRequest(PdlRequest(HENT_EKTEFELLE, variables(ektefelleIdent)), "hentEktefelle", azureAdToken())
+    override suspend fun hentEktefelle(ektefelleIdent: String): EktefelleDto? = doPdlRequest(PdlRequest(HENT_EKTEFELLE, variables(ektefelleIdent)), "hentEktefelle", azureAdToken())
 
-    override suspend fun hentBarn(barnIdent: String): BarnDto? =
-        doPdlRequest(PdlRequest(HENT_BARN, variables(barnIdent)), "hentBarn", azureAdToken())
+    override suspend fun hentBarn(barnIdent: String): BarnDto? = doPdlRequest(PdlRequest(HENT_BARN, variables(barnIdent)), "hentBarn", azureAdToken())
 
     private suspend inline fun <reified T> doPdlRequest(
         pdlRequest: PdlRequest,
@@ -65,14 +62,12 @@ class HentPersonClientImpl(
     ): T? =
         runCatching {
             doRequest(pdlRequest, token) ?: throw PdlApiException("Noe feilet mot PDL - $typeRequest - response null?")
-        }
-            .getOrElse {
-                when (it) {
-                    is PdlApiException -> throw it
-                    else -> throw TjenesteUtilgjengeligException("Noe uventet feilet ved kall til PDL", it)
-                }
+        }.getOrElse {
+            when (it) {
+                is PdlApiException -> throw it
+                else -> throw TjenesteUtilgjengeligException("Noe uventet feilet ved kall til PDL", it)
             }
-            .let { response -> parseResponse(response) }
+        }.let { response -> parseResponse(response) }
 
     private inline fun <reified T> parseResponse(response: String): T? =
         parse<HentPersonDto<T>>(response)

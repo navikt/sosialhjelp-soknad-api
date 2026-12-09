@@ -39,12 +39,11 @@ class InformasjonIntegrationTest : AbstractIntegrationTest() {
         doGet(
             uri = SESSION_URL,
             responseBodyClass = SessionResponse::class.java,
-        )
-            .also { response ->
-                assertThat(response.open)
-                    .hasSize(2)
-                    .allMatch { pabegynt -> savedIds.find { it == pabegynt.soknadId } != null }
-            }
+        ).also { response ->
+            assertThat(response.open)
+                .hasSize(2)
+                .allMatch { pabegynt -> savedIds.find { it == pabegynt.soknadId } != null }
+        }
     }
 
     @Test
@@ -58,9 +57,11 @@ class InformasjonIntegrationTest : AbstractIntegrationTest() {
             )
 
         doGetFullResponse(uri = SESSION_URL)
-            .expectStatus().isForbidden
+            .expectStatus()
+            .isForbidden
             .expectBody(SoknadApiError::class.java)
-            .returnResult().responseBody
+            .returnResult()
+            .responseBody
             .also { assertThat(it?.error).isEqualTo(SoknadApiErrorType.NoAccess) }
 
         assertThat(metadataRepository.findAllById(soknadIds)).isEmpty()
@@ -76,11 +77,10 @@ class InformasjonIntegrationTest : AbstractIntegrationTest() {
         doGet(
             uri = SESSION_URL,
             responseBodyClass = SessionResponse::class.java,
-        )
-            .also { response ->
-                assertThat(response.userBlocked).isFalse()
-                assertThat(response.numRecentlySent).isEqualTo(2)
-            }
+        ).also { response ->
+            assertThat(response.userBlocked).isFalse()
+            assertThat(response.numRecentlySent).isEqualTo(2)
+        }
     }
 
     @Test
@@ -93,9 +93,11 @@ class InformasjonIntegrationTest : AbstractIntegrationTest() {
             .also { metadataRepository.save(it) }
 
         doGetFullResponse(uri = SESSION_URL)
-            .expectStatus().isForbidden
+            .expectStatus()
+            .isForbidden
             .expectBody(SoknadApiError::class.java)
-            .returnResult().responseBody
+            .returnResult()
+            .responseBody
             .also {
                 assertThat(it?.error).isEqualTo(SoknadApiErrorType.NoAccess)
             }
@@ -106,12 +108,11 @@ class InformasjonIntegrationTest : AbstractIntegrationTest() {
     private fun createAndSaveSoknad(
         status: SoknadStatus = SoknadStatus.OPPRETTET,
         opprettet: LocalDateTime = nowWithMillis(),
-    ): UUID {
-        return opprettSoknadMetadata(status = status, opprettetDato = opprettet)
+    ): UUID =
+        opprettSoknadMetadata(status = status, opprettetDato = opprettet)
             .also { metadataRepository.save(it) }
             .also { soknadRepository.save(opprettSoknad(id = it.soknadId)) }
             .soknadId
-    }
 
     companion object {
         const val SESSION_URL = "/informasjon/session"

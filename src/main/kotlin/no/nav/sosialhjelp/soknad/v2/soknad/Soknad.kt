@@ -18,7 +18,9 @@ import java.time.LocalDateTime
 import java.util.UUID
 
 @Repository
-interface SoknadRepository : UpsertRepository<Soknad>, ListCrudRepository<Soknad, UUID> {
+interface SoknadRepository :
+    UpsertRepository<Soknad>,
+    ListCrudRepository<Soknad, UUID> {
     @Query(
         "SELECT id FROM soknad WHERE id IN " +
             "(SELECT soknad_id FROM soknad_metadata WHERE opprettet < :timestamp AND status = :status)",

@@ -78,8 +78,7 @@ class KortSoknadIntegrationTest : AbstractIntegrationTest() {
         doGet(
             uri = isKortUrl(soknadId),
             responseBodyClass = Boolean::class.java,
-        )
-            .also { assertThat(it).isFalse() }
+        ).also { assertThat(it).isFalse() }
 
         verify(exactly = 1) { kortSoknadUseCaseHandler.resolveKortSoknad(any(), any(), any(), any()) }
     }
@@ -103,7 +102,8 @@ class KortSoknadIntegrationTest : AbstractIntegrationTest() {
         doGet(uri = isKortUrl(soknadId), responseBodyClass = Boolean::class.java)
             .also { assertThat(it).isTrue() }
 
-        okonomiService.getFormuer(soknadId)
+        okonomiService
+            .getFormuer(soknadId)
             .also { formuer ->
                 assertThat(formuer.toList())
                     .hasSize(1)
@@ -139,7 +139,8 @@ class KortSoknadIntegrationTest : AbstractIntegrationTest() {
     fun `Mottaker og adressevalg er ikke endret, og soknad skal ikke ta skifte type`() {
         val soknadId = createSoknadWithMetadata()
 
-        kontaktRepository.findByIdOrNull(soknadId)!!
+        kontaktRepository
+            .findByIdOrNull(soknadId)!!
             .run {
                 copy(
                     adresser =
@@ -148,8 +149,7 @@ class KortSoknadIntegrationTest : AbstractIntegrationTest() {
                         ),
                     mottaker = createNavEnhet(),
                 )
-            }
-            .also { kontaktRepository.save(it) }
+            }.also { kontaktRepository.save(it) }
 
         doUpdateAdresse(soknadId)
 
@@ -168,8 +168,7 @@ class KortSoknadIntegrationTest : AbstractIntegrationTest() {
         doGet(
             uri = isKortUrl(soknadId),
             responseBodyClass = Boolean::class.java,
-        )
-            .also { assertThat(it).isFalse() }
+        ).also { assertThat(it).isFalse() }
 
         verify(exactly = 1) { digisosApiService.getSoknaderForUser() }
     }
@@ -183,8 +182,7 @@ class KortSoknadIntegrationTest : AbstractIntegrationTest() {
         doGet(
             uri = isKortUrl(soknadId),
             responseBodyClass = Boolean::class.java,
-        )
-            .also { assertThat(it).isFalse() }
+        ).also { assertThat(it).isFalse() }
 
         verify(exactly = 1) { digisosApiService.getSoknaderForUser() }
     }
@@ -205,8 +203,7 @@ class KortSoknadIntegrationTest : AbstractIntegrationTest() {
         doGet(
             uri = isKortUrl(soknadId),
             responseBodyClass = Boolean::class.java,
-        )
-            .also { assertThat(it).isFalse() }
+        ).also { assertThat(it).isFalse() }
     }
 
     @Test
@@ -226,8 +223,7 @@ class KortSoknadIntegrationTest : AbstractIntegrationTest() {
         doGet(
             uri = isKortUrl(soknadId),
             responseBodyClass = Boolean::class.java,
-        )
-            .also { assertThat(it).isFalse() }
+        ).also { assertThat(it).isFalse() }
     }
 
     @Test
@@ -250,30 +246,25 @@ class KortSoknadIntegrationTest : AbstractIntegrationTest() {
         doGet(
             uri = isKortUrl(soknadId),
             responseBodyClass = Boolean::class.java,
-        )
-            .also { assertThat(it).isFalse() }
+        ).also { assertThat(it).isFalse() }
     }
 
     private fun createEksisterendeSoknad(
         sendtInn: LocalDateTime? = null,
-    ): UUID {
-        return saveSoknadAndMetadata(
+    ): UUID =
+        saveSoknadAndMetadata(
             createSoknadMetadata(sendtInn = sendtInn, soknadStatus = SoknadStatus.SENDT),
         )
-    }
 
-    private fun createSoknadWithMetadata(metadata: SoknadMetadata = createSoknadMetadata()): UUID {
-        return saveSoknadAndMetadata(metadata)
-    }
+    private fun createSoknadWithMetadata(metadata: SoknadMetadata = createSoknadMetadata()): UUID = saveSoknadAndMetadata(metadata)
 
-    private fun saveSoknadAndMetadata(soknadMetadata: SoknadMetadata): UUID {
-        return soknadMetadata
+    private fun saveSoknadAndMetadata(soknadMetadata: SoknadMetadata): UUID =
+        soknadMetadata
             .let { metadataRepository.save(it) }
             .let { opprettSoknad(id = it.soknadId) }
             .let { soknadRepository.save(it) }
             .also { kontaktRepository.save(createKontakt(it.id)) }
             .id
-    }
 
     private fun createSoknadMetadata(
         opprettet: LocalDateTime = nowWithMillis().minusDays(2),
@@ -281,8 +272,8 @@ class KortSoknadIntegrationTest : AbstractIntegrationTest() {
         soknadStatus: SoknadStatus = SoknadStatus.OPPRETTET,
         mottakerKommunenummer: String = "1234",
         soknadType: SoknadType = SoknadType.STANDARD,
-    ): SoknadMetadata {
-        return SoknadMetadata(
+    ): SoknadMetadata =
+        SoknadMetadata(
             soknadId = UUID.randomUUID(),
             soknadType = soknadType,
             personId = USER_ID,
@@ -296,29 +287,26 @@ class KortSoknadIntegrationTest : AbstractIntegrationTest() {
                     sendtInn = sendtInn,
                 ),
         )
-    }
 
     private fun doUpdateAdresse(
         soknadId: UUID,
         adresseValg: AdresseValg = AdresseValg.FOLKEREGISTRERT,
         brukerAdresse: AdresseInput? = null,
-    ): AdresserDto {
-        return doPut(
+    ): AdresserDto =
+        doPut(
             uri = updateAdresseUrl(soknadId),
             requestBody = AdresserInput(adresseValg = adresseValg, brukerAdresse = brukerAdresse),
             responseBodyClass = AdresserDto::class.java,
         )
-    }
 
-    private fun createKontakt(soknadId: UUID): Kontakt {
-        return Kontakt(
+    private fun createKontakt(soknadId: UUID): Kontakt =
+        Kontakt(
             soknadId = soknadId,
             adresser =
                 Adresser(
                     folkeregistrert = opprettFolkeregistrertAdresse(kommunenummer = "1234"),
                 ),
         )
-    }
 
     @Autowired
     private lateinit var dokumentasjonRepository: DokumentasjonRepository
@@ -351,28 +339,26 @@ class KortSoknadIntegrationTest : AbstractIntegrationTest() {
     }
 }
 
-private fun createBrukerAdresseInput(): AdresseInput {
-    return VegAdresse(
+private fun createBrukerAdresseInput(): AdresseInput =
+    VegAdresse(
         landkode = "NOR",
         kommunenummer = "4444",
         poststed = "Et annet sted",
         gatenavn = "En annen gate",
     )
-}
 
 private fun createNavEnhet(
     enhetsnavn: String = "NAV",
     kommunenummer: String = "1234",
     kommunenavn: String = "Oslo",
-): NavEnhet {
-    return NavEnhet(
+): NavEnhet =
+    NavEnhet(
         enhetsnavn = enhetsnavn,
         orgnummer = "123456789",
         enhetsnummer = kommunenummer,
         kommunenummer = kommunenummer,
         kommunenavn = kommunenavn,
     )
-}
 
 private fun createDigisosSak(
     fiksDigisosId: String = "90ab535d-86a8-4eee-8292-e52920770b1a",
@@ -393,5 +379,4 @@ private fun createDigisosSak(
 
 private fun createJsonDigisosSoker(hendelser: List<JsonHendelse> = emptyList()): JsonDigisosSoker = JsonDigisosSoker(version = "1", avsender = JsonAvsender("test", "1"), hendelser = hendelser)
 
-private fun createMottattHendelse(tidspunkt: String): JsonHendelse =
-    JsonSoknadsStatus(JsonSoknadsStatus.Status.MOTTATT, tidspunkt)
+private fun createMottattHendelse(tidspunkt: String): JsonHendelse = JsonSoknadsStatus(JsonSoknadsStatus.Status.MOTTATT, tidspunkt)

@@ -11,13 +11,17 @@ import java.time.LocalDateTime
 import java.time.temporal.ChronoUnit
 
 @Component
-class MineSakerService(private val metadataService: SoknadMetadataService) {
+class MineSakerService(
+    private val metadataService: SoknadMetadataService,
+) {
     fun hentInnsendteSoknader(): List<SoknadMetadata> =
-        metadataService.getAllMetadataForPerson(getUserIdFromToken())
+        metadataService
+            .getAllMetadataForPerson(getUserIdFromToken())
             .filter { it.status == SoknadStatus.SENDT || it.status == SoknadStatus.MOTTATT_FSL }
 
     fun hentInnsendteSoknaderSisteDogn(): Pair<Int, LocalDateTime?> =
-        metadataService.findMetadataForPersonSendtInnAfter(getUserIdFromToken(), nowWithMillis().minusDays(1))
+        metadataService
+            .findMetadataForPersonSendtInnAfter(getUserIdFromToken(), nowWithMillis().minusDays(1))
             .also { if (it.size >= MAX_ANTALL_SOKNADER) logger.warn("Bruker har sendt inn ${it.size} søknader siste 24 timer") }
             .let { metadatas -> Pair(metadatas.size, metadatas.findInnsendingTillattFra()) }
 
@@ -25,7 +29,8 @@ class MineSakerService(private val metadataService: SoknadMetadataService) {
         if (size < MAX_ANTALL_SOKNADER) {
             return null
         } else {
-            mapNotNull { it.tidspunkt.sendtInn }.sortedByDescending { it }[MAX_ANTALL_SOKNADER - 1]
+            mapNotNull { it.tidspunkt.sendtInn }
+                .sortedByDescending { it }[MAX_ANTALL_SOKNADER - 1]
                 // ett døgn etter den MAX_ANTALL_SOKNADER nyeste søknaden
                 .plusDays(1)
                 // pluss ett minutt så bruker ikke må forholde seg til sekunder

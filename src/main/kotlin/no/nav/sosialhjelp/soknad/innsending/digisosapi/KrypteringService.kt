@@ -21,7 +21,9 @@ import java.util.concurrent.TimeUnit
 import java.util.concurrent.TimeoutException
 
 @Component
-class KrypteringService(private val dokumentlagerClient: DokumentlagerClient) {
+class KrypteringService(
+    private val dokumentlagerClient: DokumentlagerClient,
+) {
     private val executor = ExecutorCompletionService<Void>(Executors.newCachedThreadPool())
     private val kryptering: CMSStreamKryptering = CMSKrypteringImpl()
 
@@ -30,13 +32,12 @@ class KrypteringService(private val dokumentlagerClient: DokumentlagerClient) {
     fun krypter(
         dokumentStream: InputStream,
         krypteringFutureList: MutableList<Future<Void>>,
-    ): InputStream {
-        return krypter(
+    ): InputStream =
+        krypter(
             dokumentStream = dokumentStream,
             krypteringFutureList = krypteringFutureList,
             fiksX509Certificate = certificate,
         )
-    }
 
     fun krypter(
         dokumentStream: InputStream,

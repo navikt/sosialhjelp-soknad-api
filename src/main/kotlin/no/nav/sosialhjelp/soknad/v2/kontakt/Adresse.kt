@@ -40,7 +40,8 @@ data class VegAdresse(
     val husnummer: String? = null,
     val husbokstav: String? = null,
     val bydelsnummer: String? = null,
-) : Adresse, AdresseInput
+) : Adresse,
+    AdresseInput
 
 data class MatrikkelAdresse(
     val kommunenummer: String,
@@ -50,7 +51,8 @@ data class MatrikkelAdresse(
     val seksjonsnummer: String? = null,
     val undernummer: String? = null,
     val bydelsnummer: String? = null,
-) : Adresse, AdresseInput
+) : Adresse,
+    AdresseInput
 
 data class PostboksAdresse(
     val postboks: String,

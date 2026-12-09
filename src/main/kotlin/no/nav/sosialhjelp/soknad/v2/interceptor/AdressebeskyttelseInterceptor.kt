@@ -37,15 +37,15 @@ class AdressebeskyttelseInterceptor(
     private fun HttpServletRequest.isSendPath() = requestURI.matchesRegex(BASE_PATH + SEND_PATH)
 
     // henter ikke fra cache ved sending for å sjekke at person ikke har fått adressebeskyttelse underveis i søknaden
-    private fun hasAdressebeskyttelse(isSendPath: Boolean): Boolean {
-        return when (isSendPath) {
+    private fun hasAdressebeskyttelse(isSendPath: Boolean): Boolean =
+        when (isSendPath) {
             true -> personService.onSendSoknadHasAdressebeskyttelse(getUserIdFromToken())
             false -> personService.hasAdressebeskyttelse(getUserIdFromToken())
         }
-    }
 
     private fun handleHasAdressebeskyttelse() {
-        soknadService.findOpenSoknadIds(getUserIdFromToken())
+        soknadService
+            .findOpenSoknadIds(getUserIdFromToken())
             .takeIf { it.isNotEmpty() }
             ?.also { metadataService.deleteAll(it) }
 

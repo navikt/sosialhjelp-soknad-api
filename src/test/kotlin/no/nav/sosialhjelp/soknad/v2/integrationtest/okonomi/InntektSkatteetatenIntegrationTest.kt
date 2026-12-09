@@ -59,8 +59,7 @@ class InntektSkatteetatenIntegrationTest : AbstractOkonomiIntegrationTest() {
                         assertThat(orgDtos)
                             .anyMatch { domainUtbetaling.organisasjon?.navn == it.organisasjonsnavn }
                             .anyMatch { domainUtbetaling.organisasjon?.orgnummer == it.orgnr }
-                    }
-                    .flatMap { it.utbetalinger }
+                    }.flatMap { it.utbetalinger }
                     .also { dtoUtbetalinger ->
                         assertThat(dtoUtbetalinger)
                             .anyMatch { domainUtbetaling.brutto == it.brutto }
@@ -95,8 +94,7 @@ class InntektSkatteetatenIntegrationTest : AbstractOkonomiIntegrationTest() {
                         assertThat(orgDtos)
                             .anyMatch { domainUtbetaling.organisasjon?.navn == it.organisasjonsnavn }
                             .anyMatch { domainUtbetaling.organisasjon?.orgnummer == it.orgnr }
-                    }
-                    .flatMap { it.utbetalinger }
+                    }.flatMap { it.utbetalinger }
                     .also { dtoUtbetalinger ->
                         assertThat(dtoUtbetalinger)
                             .anyMatch { domainUtbetaling.brutto == it.brutto }
@@ -119,8 +117,8 @@ class InntektSkatteetatenIntegrationTest : AbstractOkonomiIntegrationTest() {
         return okonomiService.getInntekter(soknad.id).first()
     }
 
-    private fun utbetalingerSammePeriode(): List<Utbetaling> {
-        return listOf(
+    private fun utbetalingerSammePeriode(): List<Utbetaling> =
+        listOf(
             Utbetaling(
                 brutto = 2500.0,
                 skattetrekk = 500.0,
@@ -145,10 +143,9 @@ class InntektSkatteetatenIntegrationTest : AbstractOkonomiIntegrationTest() {
                     ),
             ),
         )
-    }
 
-    private fun utbetalingerForskjelligePeriode(): List<Utbetaling> {
-        return listOf(
+    private fun utbetalingerForskjelligePeriode(): List<Utbetaling> =
+        listOf(
             Utbetaling(
                 brutto = 2500.0,
                 skattetrekk = 500.0,
@@ -173,7 +170,6 @@ class InntektSkatteetatenIntegrationTest : AbstractOkonomiIntegrationTest() {
                     ),
             ),
         )
-    }
 
     companion object {
         private fun skattUrl(soknadId: UUID) = "/soknad/$soknadId/inntekt/skattbarinntekt"

@@ -20,9 +20,7 @@ data class Sporsmal(
     val felt: List<Felt>?,
     val erUtfylt: Boolean,
 ) {
-    fun containsFeltWithSvar(svar: String): Boolean {
-        return felt != null && felt.any { svar == it.svar?.value }
-    }
+    fun containsFeltWithSvar(svar: String): Boolean = felt != null && felt.any { svar == it.svar?.value }
 }
 
 data class Felt(

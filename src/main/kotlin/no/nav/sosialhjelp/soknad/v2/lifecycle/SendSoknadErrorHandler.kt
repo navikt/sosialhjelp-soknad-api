@@ -23,9 +23,7 @@ object SendSoknadErrorHandler {
     private fun handleError(
         soknadId: UUID,
         response: SendSoknadResponse.Error,
-    ): Nothing {
-        throw FiksException("Opplasting av $soknadId til fiks-digisos-api feilet etter ${System.currentTimeMillis() - response.startTime} ms", response.e)
-    }
+    ): Nothing = throw FiksException("Opplasting av $soknadId til fiks-digisos-api feilet etter ${System.currentTimeMillis() - response.startTime} ms", response.e)
 
     private fun handleFiksError(
         soknadId: UUID,

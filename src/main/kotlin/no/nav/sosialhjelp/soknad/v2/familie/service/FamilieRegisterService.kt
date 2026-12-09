@@ -12,7 +12,9 @@ import org.springframework.transaction.annotation.Transactional
 import java.util.UUID
 
 @Service
-class FamilieRegisterService(private val familieRepository: FamilieRepository) {
+class FamilieRegisterService(
+    private val familieRepository: FamilieRepository,
+) {
     private val logger by logger()
 
     @Transactional
@@ -25,8 +27,7 @@ class FamilieRegisterService(private val familieRepository: FamilieRepository) {
             .copy(
                 sivilstatus = sivilstatus,
                 ektefelle = ektefelle,
-            )
-            .also { familieRepository.save(it) }
+            ).also { familieRepository.save(it) }
     }
 
     @Transactional
@@ -41,13 +42,11 @@ class FamilieRegisterService(private val familieRepository: FamilieRepository) {
                     harForsorgerplikt = harForsorgerplikt,
                     ansvar = barn.associateBy { UUID.randomUUID() },
                 )
-            }
-            .also { familieRepository.save(it) }
+            }.also { familieRepository.save(it) }
             .also { logger.info("Lagret info om forsorgerplikt fra PDL") }
     }
 
-    private fun findOrCreate(soknadId: UUID): Familie {
-        return familieRepository.findByIdOrNull(soknadId)
+    private fun findOrCreate(soknadId: UUID): Familie =
+        familieRepository.findByIdOrNull(soknadId)
             ?: familieRepository.save(Familie(soknadId))
-    }
 }

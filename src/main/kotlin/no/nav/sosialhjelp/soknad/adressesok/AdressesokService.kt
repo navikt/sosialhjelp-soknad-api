@@ -162,8 +162,8 @@ class AdressesokService(
     }
 }
 
-private fun VegadresseDto.toAdresseForslag(): AdresseForslag {
-    return AdresseForslag(
+private fun VegadresseDto.toAdresseForslag(): AdresseForslag =
+    AdresseForslag(
         adresse = adressenavn,
         husnummer = husnummer.toString(),
         husbokstav = husbokstav,
@@ -175,4 +175,3 @@ private fun VegadresseDto.toAdresseForslag(): AdresseForslag {
         type = AdresseForslagType.GATEADRESSE,
         bydelsnummer = bydelsnummer,
     )
-}

@@ -7,7 +7,9 @@ import no.nav.sosialhjelp.soknad.v2.okonomi.OpplysningType
 import no.nav.sosialhjelp.soknad.v2.okonomi.UtgiftType
 
 // OpplysningType inneholder også typer som ikke skal ha dokumentasjon - frontend trenger en eksplisitt liste
-enum class DokumentasjonType(val opplysningType: OpplysningType) {
+enum class DokumentasjonType(
+    val opplysningType: OpplysningType,
+) {
     // UTGIFTER
     UTGIFTER_ANNET_BO(UtgiftType.UTGIFTER_ANNET_BO),
     UTGIFTER_KOMMUNAL_AVGIFT(UtgiftType.UTGIFTER_KOMMUNAL_AVGIFT),

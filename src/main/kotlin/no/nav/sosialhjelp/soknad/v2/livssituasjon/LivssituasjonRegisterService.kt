@@ -42,11 +42,7 @@ class LivssituasjonRegisterService(
             ?: repository.save(Livssituasjon(soknadId))
 }
 
-private fun List<Arbeidsforhold>.hasSluttoppgjor(): Boolean {
-    return any { it.slutt != null && isBeforeNextMonth(it.slutt) }
-}
+private fun List<Arbeidsforhold>.hasSluttoppgjor(): Boolean = any { it.slutt != null && isBeforeNextMonth(it.slutt) }
 
 // VedleggforventningMaster#isWithinOneMonthAheadInTime
-private fun isBeforeNextMonth(date: LocalDate): Boolean {
-    return date.isBefore(LocalDate.now().plusMonths(1).plusDays(1))
-}
+private fun isBeforeNextMonth(date: LocalDate): Boolean = date.isBefore(LocalDate.now().plusMonths(1).plusDays(1))

@@ -29,8 +29,7 @@ class SlackClient(
                 createDefaultHttpClient()
                     .option(ChannelOption.CONNECT_TIMEOUT_MILLIS, Duration.ofSeconds(5).toMillis().toInt())
                     .responseTimeout(Duration.ofSeconds(10)),
-            )
-            .baseUrl(baseUrl)
+            ).baseUrl(baseUrl)
             .defaultHeader(HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_JSON_VALUE)
             .build()
 
@@ -44,7 +43,8 @@ class SlackClient(
         }
 
         val response =
-            webClient.post()
+            webClient
+                .post()
                 .uri("/chat.postMessage")
                 .header(HttpHeaders.AUTHORIZATION, "Bearer $botToken")
                 .bodyValue(
@@ -53,8 +53,7 @@ class SlackClient(
                         text = text,
                         threadTs = threadTs,
                     ),
-                )
-                .retrieve()
+                ).retrieve()
                 .bodyToMono<SlackPostMessageResponse>()
                 .block()
 
@@ -76,7 +75,8 @@ class SlackClient(
         }
 
         val response =
-            webClient.post()
+            webClient
+                .post()
                 .uri("/reactions.add")
                 .header(HttpHeaders.AUTHORIZATION, "Bearer $botToken")
                 .bodyValue(
@@ -85,8 +85,7 @@ class SlackClient(
                         timestamp = timestamp,
                         name = emojiName,
                     ),
-                )
-                .retrieve()
+                ).retrieve()
                 .bodyToMono<SlackApiResponse>()
                 .block()
 

@@ -37,8 +37,7 @@ class EierToJsonMapper(
             return json.copy(soknad = soknad.copy(data = data.copy(personalia = personalia.copy(navn = eier.navn.toJsonSokerNavn(), nordiskBorger = eier.toJsonNordiskBorger(), statsborgerskap = eier.toJsonStatsborgerskap(), kontonummer = requireNotNull(eier.kontonummer.toJsonKontonummer())))))
         }
 
-        private fun Navn.toJsonSokerNavn(): JsonSokernavn =
-            JsonSokernavn(JsonSokernavn.Kilde.SYSTEM, fornavn ?: "", mellomnavn ?: "", etternavn ?: "")
+        private fun Navn.toJsonSokerNavn(): JsonSokernavn = JsonSokernavn(JsonSokernavn.Kilde.SYSTEM, fornavn ?: "", mellomnavn ?: "", etternavn ?: "")
 
         private fun Eier.toJsonNordiskBorger(): JsonNordiskBorger? =
             nordiskBorger?.let {
@@ -52,15 +51,23 @@ class EierToJsonMapper(
 
         private fun Kontonummer.toJsonKontonummer(): JsonKontonummer? =
             when {
-                harIkkeKonto == true ->
+                harIkkeKonto == true -> {
                     JsonKontonummer(JsonKilde.BRUKER, harIkkeKonto)
-                fraBruker != null ->
+                }
+
+                fraBruker != null -> {
                     JsonKontonummer(JsonKilde.BRUKER, false, fraBruker)
+                }
+
                 // Merkelig nok skal HarIkkeKonto ikke være false når det er systemverdi
-                fraRegister != null ->
+                fraRegister != null -> {
                     JsonKontonummer(JsonKilde.SYSTEM, verdi = fraRegister)
+                }
+
                 // Kontonummer kreves i modellen og kilde kreves selv uten(!!) noe informasjon
-                else -> JsonKontonummer(JsonKilde.SYSTEM)
+                else -> {
+                    JsonKontonummer(JsonKilde.SYSTEM)
+                }
             }
     }
 }

@@ -16,24 +16,24 @@ import java.util.UUID
 class VerdierIntegrationTest : AbstractOkonomiIntegrationTest() {
     @Test
     fun `Hente verdier skal returnere lagrede data`() {
-        opprettOkonomi(soknad.id).copy(
-            bekreftelser = setOf(Bekreftelse(BekreftelseType.BEKREFTELSE_VERDI, verdi = true)),
-            formuer =
-                setOf(
-                    Formue(FormueType.VERDI_BOLIG),
-                    Formue(FormueType.VERDI_ANNET, beskrivelse = "beskrivelse"),
-                ),
-        ).also { okonomiRepository.save(it) }
+        opprettOkonomi(soknad.id)
+            .copy(
+                bekreftelser = setOf(Bekreftelse(BekreftelseType.BEKREFTELSE_VERDI, verdi = true)),
+                formuer =
+                    setOf(
+                        Formue(FormueType.VERDI_BOLIG),
+                        Formue(FormueType.VERDI_ANNET, beskrivelse = "beskrivelse"),
+                    ),
+            ).also { okonomiRepository.save(it) }
 
         doGet(
             uri = getUrl(soknad.id),
             responseBodyClass = VerdierDto::class.java,
-        )
-            .also { dto ->
-                assertThat(dto.hasBolig).isTrue()
-                assertThat(dto.hasAnnetVerdi).isTrue()
-                assertThat(dto.beskrivelseVerdi).isEqualTo("beskrivelse")
-            }
+        ).also { dto ->
+            assertThat(dto.hasBolig).isTrue()
+            assertThat(dto.hasAnnetVerdi).isTrue()
+            assertThat(dto.beskrivelseVerdi).isEqualTo("beskrivelse")
+        }
     }
 
     @Test
@@ -45,9 +45,11 @@ class VerdierIntegrationTest : AbstractOkonomiIntegrationTest() {
         )
 
         okonomiRepository.findByIdOrNull(soknad.id)!!.also { okonomi ->
-            assertThat(okonomi.bekreftelser.toList()).hasSize(1)
+            assertThat(okonomi.bekreftelser.toList())
+                .hasSize(1)
                 .allMatch { it.type == BekreftelseType.BEKREFTELSE_VERDI && it.verdi }
-            assertThat(okonomi.formuer.toList()).hasSize(1)
+            assertThat(okonomi.formuer.toList())
+                .hasSize(1)
                 .allMatch { it.type == FormueType.VERDI_ANNET && it.beskrivelse == "beskrivelse" }
         }
         // har ikke dokumentasjonskrav
@@ -56,10 +58,11 @@ class VerdierIntegrationTest : AbstractOkonomiIntegrationTest() {
 
     @Test
     fun `Sette bekreftelse false skal fjerne elementer`() {
-        opprettOkonomi(soknad.id).copy(
-            bekreftelser = setOf(Bekreftelse(BekreftelseType.BEKREFTELSE_VERDI, verdi = true)),
-            formuer = setOf(Formue(FormueType.VERDI_BOLIG)),
-        ).also { okonomiRepository.save(it) }
+        opprettOkonomi(soknad.id)
+            .copy(
+                bekreftelser = setOf(Bekreftelse(BekreftelseType.BEKREFTELSE_VERDI, verdi = true)),
+                formuer = setOf(Formue(FormueType.VERDI_BOLIG)),
+            ).also { okonomiRepository.save(it) }
 
         doGet(getUrl(soknad.id), VerdierDto::class.java).also { assertThat(it.hasBolig).isTrue() }
 
@@ -70,7 +73,8 @@ class VerdierIntegrationTest : AbstractOkonomiIntegrationTest() {
         )
 
         okonomiRepository.findByIdOrNull(soknad.id)!!.also { okonomi ->
-            assertThat(okonomi.bekreftelser.toList()).hasSize(1)
+            assertThat(okonomi.bekreftelser.toList())
+                .hasSize(1)
                 .allMatch { it.type == BekreftelseType.BEKREFTELSE_VERDI && !it.verdi }
             assertThat(okonomi.formuer).isEmpty()
         }

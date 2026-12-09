@@ -10,18 +10,19 @@ import org.springframework.stereotype.Component
 import java.time.Duration
 
 @Component
-class NorgService(private val norgClient: NorgClient) {
+class NorgService(
+    private val norgClient: NorgClient,
+) {
     @KeyRequiredCache(
         cacheNames = [NorgCacheConfig.CACHE_NAME],
         key = "#geografiskTilknytning",
         unless = "#result == null",
     )
-    fun getEnhetForGt(geografiskTilknytning: String): NavEnhet? {
-        return runCatching { norgClient.hentNavEnhetForGeografiskTilknytning(GeografiskTilknytning(geografiskTilknytning)) }
+    fun getEnhetForGt(geografiskTilknytning: String): NavEnhet? =
+        runCatching { norgClient.hentNavEnhetForGeografiskTilknytning(GeografiskTilknytning(geografiskTilknytning)) }
             .onSuccess { dto -> if (dto != null) logger.info("Hentet NavEnhet fra Norg: $dto") }
             .getOrThrow()
             ?.toNavEnhet()
-    }
 
     companion object {
         private val logger by logger()
@@ -29,7 +30,9 @@ class NorgService(private val norgClient: NorgClient) {
 }
 
 @JvmInline
-value class GeografiskTilknytning(val value: String) {
+value class GeografiskTilknytning(
+    val value: String,
+) {
     init {
         if (!value.matches(Regex("^[0-9]+$"))) {
             throw IllegalArgumentException("GT ikke på gyldig format: $value")
@@ -45,11 +48,10 @@ class NorgCacheConfig : SoknadApiCacheConfig(CACHE_NAME, cacheValueType<NavEnhet
     }
 }
 
-fun NavEnhetDto.toNavEnhet(): NavEnhet {
-    return NavEnhet(
+fun NavEnhetDto.toNavEnhet(): NavEnhet =
+    NavEnhet(
         enhetsnummer = enhetNr,
         enhetsnavn = navn,
         kommunenavn = null,
         orgnummer = null,
     )
-}

@@ -14,7 +14,9 @@ import java.time.format.DateTimeFormatter
 import java.util.UUID
 
 @Repository
-interface LivssituasjonRepository : UpsertRepository<Livssituasjon>, ListCrudRepository<Livssituasjon, UUID>
+interface LivssituasjonRepository :
+    UpsertRepository<Livssituasjon>,
+    ListCrudRepository<Livssituasjon, UUID>
 
 @Table
 data class Livssituasjon(

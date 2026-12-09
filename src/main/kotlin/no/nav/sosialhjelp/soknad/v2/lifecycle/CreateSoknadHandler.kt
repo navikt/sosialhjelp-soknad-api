@@ -24,16 +24,15 @@ class CreateSoknadHandler(
     fun createSoknad(
         soknadId: UUID,
         isKort: Boolean,
-    ): UUID {
-        return metadataService.createSoknadMetadata(soknadId, isKort)
+    ): UUID =
+        metadataService
+            .createSoknadMetadata(soknadId, isKort)
             .let {
                 soknadService.createSoknad(
                     eierId = personId(),
                     soknadId = it.soknadId,
                 )
-            }
-            .also { createObligatoriskDokumentasjon(soknadId, isKort) }
-    }
+            }.also { createObligatoriskDokumentasjon(soknadId, isKort) }
 
     @Transactional(propagation = Propagation.NEVER)
     fun runRegisterDataFetchers(soknadId: UUID) {
@@ -41,7 +40,10 @@ class CreateSoknadHandler(
             .getOrElse {
                 metadataService.deleteMetadata(soknadId)
                 when (it) {
-                    is AuthorizationException -> throw it
+                    is AuthorizationException -> {
+                        throw it
+                    }
+
                     else -> {
                         logger.error("Uopprettelig feil ved henting av registerdata for søknad", it)
                         throw it

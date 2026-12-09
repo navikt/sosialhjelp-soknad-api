@@ -26,12 +26,17 @@ class KvitteringIntegrationTest : AbstractIntegrationTest() {
         every { fiksReadClient.getDigisosSak(digisosId) } returns sak()
 
         doGetFullResponse("/kvittering/$digisosId")
-            .expectStatus().isOk
+            .expectStatus()
+            .isOk
             .expectBody()
-            .jsonPath("$.digisosId").isEqualTo(digisosId.toString())
-            .jsonPath("$.tidspunktSendt").isEqualTo("2026-01-15T11:00:00")
-            .jsonPath("$.filnavn").isEqualTo("Soknad.pdf")
-            .jsonPath("$.soknadPdfUrl").value<String> { assert(it.endsWith("/dokumentlager/nedlasting/niva4/dok-1")) }
+            .jsonPath("$.digisosId")
+            .isEqualTo(digisosId.toString())
+            .jsonPath("$.tidspunktSendt")
+            .isEqualTo("2026-01-15T11:00:00")
+            .jsonPath("$.filnavn")
+            .isEqualTo("Soknad.pdf")
+            .jsonPath("$.soknadPdfUrl")
+            .value<String> { assert(it.endsWith("/dokumentlager/nedlasting/niva4/dok-1")) }
     }
 
     @Test
@@ -67,7 +72,8 @@ class KvitteringIntegrationTest : AbstractIntegrationTest() {
             .uri("/kvittering/$digisosId")
             .accept(MediaType.APPLICATION_JSON)
             .exchange()
-            .expectStatus().isUnauthorized
+            .expectStatus()
+            .isUnauthorized
     }
 
     @Test
@@ -84,10 +90,10 @@ class KvitteringIntegrationTest : AbstractIntegrationTest() {
                         issuer = TOKENX,
                         audience = "localhost:teamdigisos:sosialhjelp-soknad-api",
                     ).serialize(),
-            )
-            .accept(MediaType.APPLICATION_JSON)
+            ).accept(MediaType.APPLICATION_JSON)
             .exchange()
-            .expectStatus().isUnauthorized
+            .expectStatus()
+            .isUnauthorized
     }
 
     private fun sak(

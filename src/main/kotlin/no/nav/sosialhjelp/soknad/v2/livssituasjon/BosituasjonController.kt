@@ -16,21 +16,19 @@ class BosituasjonController(
     @GetMapping
     fun getBosituasjon(
         @PathVariable("soknadId") soknadId: UUID,
-    ): BosituasjonDto {
-        return bosituasjonService.findBosituasjon(soknadId)?.toBosituasjonDto() ?: BosituasjonDto()
-    }
+    ): BosituasjonDto = bosituasjonService.findBosituasjon(soknadId)?.toBosituasjonDto() ?: BosituasjonDto()
 
     @PutMapping
     fun updateBosituasjon(
         @PathVariable("soknadId") soknadId: UUID,
         @RequestBody bosituasjonDto: BosituasjonDto,
-    ): BosituasjonDto {
-        return bosituasjonService.updateBosituasjon(
-            soknadId,
-            botype = bosituasjonDto.botype,
-            antallHusstand = bosituasjonDto.antallPersoner,
-        ).toBosituasjonDto()
-    }
+    ): BosituasjonDto =
+        bosituasjonService
+            .updateBosituasjon(
+                soknadId,
+                botype = bosituasjonDto.botype,
+                antallHusstand = bosituasjonDto.antallPersoner,
+            ).toBosituasjonDto()
 }
 
 data class BosituasjonDto(

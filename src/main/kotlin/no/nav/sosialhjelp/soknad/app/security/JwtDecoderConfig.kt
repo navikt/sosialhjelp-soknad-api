@@ -26,8 +26,7 @@ class JwtDecoderConfig(
             JwtValidators.createDefaultWithIssuer(issuer),
             AudienceValidator(audience),
             AcrValidator(),
-        )
-            .also { jwtDecoder.setJwtValidator(it) }
+        ).also { jwtDecoder.setJwtValidator(it) }
 
         return jwtDecoder
     }
@@ -47,8 +46,7 @@ class AudienceValidator(
 }
 
 class AcrValidator : OAuth2TokenValidator<Jwt> {
-    fun error(actualAcr: String): OAuth2Error =
-        OAuth2Error("invalid_token", "Wrong acr. Expected one of [Level4, idporten-loa-high], but was $actualAcr", null)
+    fun error(actualAcr: String): OAuth2Error = OAuth2Error("invalid_token", "Wrong acr. Expected one of [Level4, idporten-loa-high], but was $actualAcr", null)
 
     override fun validate(jwt: Jwt): OAuth2TokenValidatorResult {
         val acr = jwt.getClaimAsString("acr")

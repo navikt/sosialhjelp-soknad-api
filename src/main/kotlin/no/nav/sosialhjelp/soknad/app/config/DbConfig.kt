@@ -9,7 +9,5 @@ import java.time.Clock
 @EnableTransactionManagement
 class DbConfig {
     @Bean
-    fun clock(): Clock {
-        return Clock.systemDefaultZone()
-    }
+    fun clock(): Clock = Clock.systemDefaultZone()
 }

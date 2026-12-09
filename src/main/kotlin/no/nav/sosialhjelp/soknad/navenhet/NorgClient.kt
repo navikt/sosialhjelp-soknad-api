@@ -25,40 +25,43 @@ class NorgClient(
         return doHentNavEnhet(gt.value)
     }
 
-    private fun doHentNavEnhet(gt: String): NavEnhetDto? {
-        return runCatching {
-            webClient.get()
+    private fun doHentNavEnhet(gt: String): NavEnhetDto? =
+        runCatching {
+            webClient
+                .get()
                 .uri("$norgUrl/enhet/navkontor/{geografiskTilknytning}", gt)
                 .retrieve()
                 .bodyToMono<NavEnhetDto>()
                 .retryWhen(RetryUtils.DEFAULT_RETRY_SERVER_ERRORS)
                 .block()
-        }
-            .getOrElse { e ->
-                when (e) {
-                    is NotFound -> {
-                        log.warn("Fant ikke norgenhet for gt $gt", e)
-                        null
-                    }
-                    is WebClientResponseException -> {
-                        log.warn("Feil statuskode ved kall mot NORG/gt: ${e.statusCode}, respons: ${e.responseBodyAsString}", e)
-                        null
-                    }
-                    else -> {
-                        log.warn("Noe uventet feilet ved kall til NORG/gt", e)
-                        throw TjenesteUtilgjengeligException("NORG", e)
-                    }
+        }.getOrElse { e ->
+            when (e) {
+                is NotFound -> {
+                    log.warn("Fant ikke norgenhet for gt $gt", e)
+                    null
+                }
+
+                is WebClientResponseException -> {
+                    log.warn("Feil statuskode ved kall mot NORG/gt: ${e.statusCode}, respons: ${e.responseBodyAsString}", e)
+                    null
+                }
+
+                else -> {
+                    log.warn("Noe uventet feilet ved kall til NORG/gt", e)
+                    throw TjenesteUtilgjengeligException("NORG", e)
                 }
             }
-    }
+        }
 
     companion object {
         private val log by logger()
     }
 }
 
-class TjenesteUtilgjengeligException(message: String, throwable: Throwable?) :
-    SosialhjelpSoknadApiException(message, throwable)
+class TjenesteUtilgjengeligException(
+    message: String,
+    throwable: Throwable?,
+) : SosialhjelpSoknadApiException(message, throwable)
 
 data class NavEnhetDto(
     val navn: String,

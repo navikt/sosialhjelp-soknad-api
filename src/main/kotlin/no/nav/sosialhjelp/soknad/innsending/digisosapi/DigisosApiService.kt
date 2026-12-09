@@ -39,7 +39,8 @@ class DigisosApiServiceImpl(
     private val sendSoknadClient: SendSoknadClient,
     private val krypteringService: KrypteringService,
     private val dokumentlagerClient: DokumentlagerClient,
-) : DigisosApiService, DigisosApiJobService {
+) : DigisosApiService,
+    DigisosApiJobService {
     private val fiksX509Certificate get() = dokumentlagerClient.getDokumentlagerPublicKeyX509Certificate()
 
     override fun sendSoknad(
@@ -83,17 +84,16 @@ class DigisosApiServiceImpl(
         dokumentId: String,
     ): JsonDigisosSoker = fiksReadClient.getInnsynsfil(fiksDigisosId, dokumentId)
 
-    override fun getDigisosIdsStatusMottatt(digisosIds: List<UUID>): List<UUID> {
-        return if (digisosIds.isEmpty()) {
+    override fun getDigisosIdsStatusMottatt(digisosIds: List<UUID>): List<UUID> =
+        if (digisosIds.isEmpty()) {
             emptyList()
         } else {
             fiksReadClient
-                .getStatusForSoknader(digisosIds).statusListe
+                .getStatusForSoknader(digisosIds)
+                .statusListe
                 .filter { it.levertFagsystem }
                 .map { it.digisosId }
         }
-    }
 
-    override fun checkSoknaderMottatt(soknadIds: List<UUID>): List<InnsendingStatusDto> =
-        soknadIds.chunked(50).flatMap { fiksReadClient.getInnsendingsstatus(it) }
+    override fun checkSoknaderMottatt(soknadIds: List<UUID>): List<InnsendingStatusDto> = soknadIds.chunked(50).flatMap { fiksReadClient.getInnsendingsstatus(it) }
 }

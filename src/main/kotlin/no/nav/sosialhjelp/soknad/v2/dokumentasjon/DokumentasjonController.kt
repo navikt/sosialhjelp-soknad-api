@@ -16,11 +16,11 @@ class DokumentasjonController(
     @GetMapping
     fun getForventetDokumentasjon(
         @PathVariable("soknadId") soknadId: UUID,
-    ): ForventetDokumentasjonDto {
-        return handler.findForventetDokumentasjon(soknadId)
+    ): ForventetDokumentasjonDto =
+        handler
+            .findForventetDokumentasjon(soknadId)
             .map { it.toDokumentasjonDto() }
             .let { ForventetDokumentasjonDto(it) }
-    }
 
     @PutMapping
     fun updateDokumentasjonStatus(
@@ -43,12 +43,11 @@ data class DokumentasjonDto(
     val dokumentasjonStatus: DokumentasjonStatus,
 )
 
-private fun Dokumentasjon.toDokumentasjonDto(): DokumentasjonDto {
-    return DokumentasjonDto(
+private fun Dokumentasjon.toDokumentasjonDto(): DokumentasjonDto =
+    DokumentasjonDto(
         type = type.toDokumentasjonType(),
         dokumentasjonStatus = status,
     )
-}
 
 data class DokumentasjonInput(
     val type: DokumentasjonType,

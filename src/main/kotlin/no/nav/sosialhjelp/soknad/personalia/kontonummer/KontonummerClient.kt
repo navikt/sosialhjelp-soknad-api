@@ -37,26 +37,25 @@ class KontonummerClientImpl(
     override suspend fun getKontonummer(): KontoDto? =
         withContext(Dispatchers.IO) {
             runCatching {
-                webClient.get()
+                webClient
+                    .get()
                     .uri("$kontoregisterUrl/api/borger/v1/hent-aktiv-konto")
                     .header(AUTHORIZATION, BEARER + getTokenX(currentUserContext().userToken))
                     .retrieve()
                     .bodyToMono<KontoDto>()
                     .retryWhen(RetryUtils.DEFAULT_RETRY_SERVER_ERRORS)
                     .awaitSingleOrNull()
-            }
-                .getOrElse {
-                    when (it) {
-                        is Unauthorized -> log.warn("Kontoregister konto - 401 Unauthorized - ${it.message}")
-                        is NotFound -> log.info("Fant ingen konto i kontoregister - ${it.message}")
-                        else -> log.error("Kontoregister konto  - Noe uventet feilet", it)
-                    }
-                    null
+            }.getOrElse {
+                when (it) {
+                    is Unauthorized -> log.warn("Kontoregister konto - 401 Unauthorized - ${it.message}")
+                    is NotFound -> log.info("Fant ingen konto i kontoregister - ${it.message}")
+                    else -> log.error("Kontoregister konto  - Noe uventet feilet", it)
                 }
+                null
+            }
         }
 
-    private suspend fun getTokenX(personId: String) =
-        texasService.exchangeToken(personId, IdentityProvider.TOKENX, kontoregisterAudience)
+    private suspend fun getTokenX(personId: String) = texasService.exchangeToken(personId, IdentityProvider.TOKENX, kontoregisterAudience)
 
     companion object {
         private val log = getLogger(KontonummerClientImpl::class.java)

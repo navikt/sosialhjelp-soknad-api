@@ -17,9 +17,9 @@ class BostotteConfig(
     fun husbankenClient(): HusbankenClient = HusbankenClient(husbankenWebClient)
 
     private val husbankenWebClient: WebClient =
-        webClientBuilder.configureWebClientBuilder(
-            httpClient = createDefaultHttpClient().responseTimeout(Duration.ofSeconds(10L)),
-        )
-            .baseUrl(bostotteBaseUrl)
+        webClientBuilder
+            .configureWebClientBuilder(
+                httpClient = createDefaultHttpClient().responseTimeout(Duration.ofSeconds(10L)),
+            ).baseUrl(bostotteBaseUrl)
             .build()
 }

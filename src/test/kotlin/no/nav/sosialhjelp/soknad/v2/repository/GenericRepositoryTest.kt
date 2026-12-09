@@ -110,7 +110,8 @@ class GenericRepositoryTest : AbstractGenericRepositoryTest() {
         val soknadMetadata = opprettSoknadMetadata()
 
         soknadMetadataRepository.save(soknadMetadata)
-        soknadMetadataRepository.findByIdOrNull(soknadMetadata.soknadId)!!
+        soknadMetadataRepository
+            .findByIdOrNull(soknadMetadata.soknadId)!!
             .also { assertThat(it).isEqualTo(soknadMetadata) }
 
         val oppdatertMetadata =
@@ -119,11 +120,13 @@ class GenericRepositoryTest : AbstractGenericRepositoryTest() {
                 tidspunkt = soknadMetadata.tidspunkt.copy(sendtInn = LocalDateTime.now().truncatedTo(ChronoUnit.MILLIS)),
             )
         soknadMetadataRepository.save(oppdatertMetadata)
-        soknadMetadataRepository.findByIdOrNull(oppdatertMetadata.soknadId)!!
+        soknadMetadataRepository
+            .findByIdOrNull(oppdatertMetadata.soknadId)!!
             .also { assertThat(it).isEqualTo(oppdatertMetadata) }
 
         soknadMetadataRepository.deleteById(soknadMetadata.soknadId)
-        soknadMetadataRepository.findByIdOrNull(soknadMetadata.soknadId)
+        soknadMetadataRepository
+            .findByIdOrNull(soknadMetadata.soknadId)
             .also { assertThat(it).isNull() }
     }
 
@@ -137,7 +140,10 @@ class GenericRepositoryTest : AbstractGenericRepositoryTest() {
             okonomiRepository.addInntekt(soknad.id, InntektType.BARNEBIDRAG_MOTTAR, "Beskrivelse", null)
         }
 
-        okonomiRepository.findByIdOrNull(soknad.id)!!.inntekter.find { it.type == InntektType.BARNEBIDRAG_MOTTAR }!!
+        okonomiRepository
+            .findByIdOrNull(soknad.id)!!
+            .inntekter
+            .find { it.type == InntektType.BARNEBIDRAG_MOTTAR }!!
             .also { assertThat(it.beskrivelse).isEqualTo("Beskrivelse") }
     }
 
@@ -151,7 +157,10 @@ class GenericRepositoryTest : AbstractGenericRepositoryTest() {
             okonomiRepository.addUtgift(soknad.id, UtgiftType.UTGIFTER_ANDRE_UTGIFTER, "Beskrivelse", null)
         }
 
-        okonomiRepository.findByIdOrNull(soknad.id)!!.utgifter.find { it.type == UtgiftType.UTGIFTER_ANDRE_UTGIFTER }!!
+        okonomiRepository
+            .findByIdOrNull(soknad.id)!!
+            .utgifter
+            .find { it.type == UtgiftType.UTGIFTER_ANDRE_UTGIFTER }!!
             .also { assertThat(it.beskrivelse).isEqualTo("Beskrivelse") }
     }
 
@@ -165,7 +174,10 @@ class GenericRepositoryTest : AbstractGenericRepositoryTest() {
             okonomiRepository.addFormue(soknad.id, FormueType.FORMUE_BRUKSKONTO, "Beskrivelse", null)
         }
 
-        okonomiRepository.findByIdOrNull(soknad.id)!!.formuer.find { it.type == FormueType.FORMUE_BRUKSKONTO }!!
+        okonomiRepository
+            .findByIdOrNull(soknad.id)!!
+            .formuer
+            .find { it.type == FormueType.FORMUE_BRUKSKONTO }!!
             .also { assertThat(it.beskrivelse).isEqualTo("Beskrivelse") }
     }
 
@@ -191,7 +203,10 @@ class GenericRepositoryTest : AbstractGenericRepositoryTest() {
             )
         }
 
-        okonomiRepository.findByIdOrNull(soknad.id)!!.bekreftelser.find { it.type == BekreftelseType.BEKREFTELSE_VERDI }!!
+        okonomiRepository
+            .findByIdOrNull(soknad.id)!!
+            .bekreftelser
+            .find { it.type == BekreftelseType.BEKREFTELSE_VERDI }!!
             .also {
                 assertThat(it.tidspunkt).isNotEqualTo(tidspunkt)
                 assertThat(it.tidspunkt.isAfter(tidspunkt)).isTrue()

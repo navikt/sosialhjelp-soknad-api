@@ -37,9 +37,7 @@ class BydelFordelingService {
     private fun isInHusnummerFordeling(
         husnummerfordeling: List<Husnummerfordeling>,
         husnummer: String?,
-    ): Boolean {
-        return husnummerfordeling.any { isInRangeHusnummer(it, husnummer) }
-    }
+    ): Boolean = husnummerfordeling.any { isInRangeHusnummer(it, husnummer) }
 
     private fun isInRangeHusnummer(
         husnummerfordeling: Husnummerfordeling,

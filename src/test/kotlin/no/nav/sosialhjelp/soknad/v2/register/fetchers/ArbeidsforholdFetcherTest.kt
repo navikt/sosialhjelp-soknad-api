@@ -166,17 +166,16 @@ class ArbeidsforholdFetcherTest : AbstractRegisterDataTest() {
 
     private fun createAnswerForOrganisasjonClient(
         arbeidsforhold: List<ArbeidsforholdDto>,
-    ): List<OrganisasjonNoekkelinfoDto> {
-        return arbeidsforhold
+    ): List<OrganisasjonNoekkelinfoDto> =
+        arbeidsforhold
             .map {
-                it.arbeidssted?.identer
+                it.arbeidssted
+                    ?.identer
                     ?.find { identType -> identType.type == IdentInfoType.ORGANISASJONSNUMMER }
                     ?.ident
-            }
-            .map {
+            }.map {
                 val answer = defaultResponseFromOrganisasjonClient(it!!)
                 every { organisasjonClient.hentOrganisasjonNoekkelinfo(it) } returns answer
                 answer
             }
-    }
 }

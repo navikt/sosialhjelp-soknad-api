@@ -36,15 +36,15 @@ class SendSoknadClientRetryTest {
             .also { TokenUtils.setNewSubjectHandler(it) }
 
         server =
-            HttpServer.create()
+            HttpServer
+                .create()
                 .port(0)
                 .route { routes ->
                     routes.post("/digisos/api/v2/soknader/{kommunenummer}/{soknadId}") { req, res ->
                         val kallNr = antallKall.incrementAndGet()
                         req.receive().then().then(Mono.defer { svar(kallNr, res) })
                     }
-                }
-                .bindNow()
+                }.bindNow()
     }
 
     @AfterEach
@@ -64,7 +64,8 @@ class SendSoknadClientRetryTest {
 
         assertThat(antallKall.get()).isEqualTo(2)
         assertThat(response).isInstanceOf(SendSoknadResponse.FiksError::class.java)
-        (response as SendSoknadResponse.FiksError).errorMessage.message!!
+        (response as SendSoknadResponse.FiksError)
+            .errorMessage.message!!
             .also { assertThat(FiksUtils.isAlleredeMottatt(it, soknadId)).isEqualTo(digisosId) }
     }
 
@@ -78,7 +79,8 @@ class SendSoknadClientRetryTest {
 
         assertThat(antallKall.get()).isEqualTo(2)
         assertThat(response).isInstanceOf(SendSoknadResponse.FiksError::class.java)
-        (response as SendSoknadResponse.FiksError).errorMessage.message!!
+        (response as SendSoknadResponse.FiksError)
+            .errorMessage.message!!
             .also { assertThat(FiksUtils.isMottakPabegynt(it, soknadId)).isTrue() }
     }
 

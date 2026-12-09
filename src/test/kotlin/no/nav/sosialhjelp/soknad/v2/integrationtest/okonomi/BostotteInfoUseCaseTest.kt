@@ -76,13 +76,10 @@ class BostotteInfoUseCaseTest : AbstractIntegrationTest() {
         doGet(
             uri = getUrl(soknad.id),
             responseBodyClass = BoutgifterDto::class.java,
-        )
-            .also { dto -> assertThat(dto.skalViseInfoVedBekreftelse == vise).isTrue() }
+        ).also { dto -> assertThat(dto.skalViseInfoVedBekreftelse == vise).isTrue() }
     }
 
     companion object {
-        private fun getUrl(soknadId: UUID): String {
-            return "/soknad/$soknadId/utgifter/boutgifter"
-        }
+        private fun getUrl(soknadId: UUID): String = "/soknad/$soknadId/utgifter/boutgifter"
     }
 }

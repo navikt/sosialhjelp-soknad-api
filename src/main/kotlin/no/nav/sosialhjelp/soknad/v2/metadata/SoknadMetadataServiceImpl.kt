@@ -55,18 +55,17 @@ interface SoknadMetadataJobService {
 @Transactional
 class SoknadMetadataServiceImpl(
     private val metadataRepository: SoknadMetadataRepository,
-) : SoknadMetadataService, SoknadMetadataJobService {
+) : SoknadMetadataService,
+    SoknadMetadataJobService {
     fun createSoknadMetadata(
         soknadId: UUID,
         isKort: Boolean,
-    ): SoknadMetadata {
-        return SoknadMetadata(
+    ): SoknadMetadata =
+        SoknadMetadata(
             soknadId = soknadId,
             personId = TokenUtils.getUserIdFromToken(),
             soknadType = if (isKort) SoknadType.KORT else SoknadType.STANDARD,
-        )
-            .let { metadataRepository.save(it) }
-    }
+        ).let { metadataRepository.save(it) }
 
     @Transactional(readOnly = true)
     override fun getMetadataForSoknad(soknadId: UUID): SoknadMetadata = findMetadataOrError(soknadId)
@@ -75,9 +74,7 @@ class SoknadMetadataServiceImpl(
     fun getMetadatasForIds(soknadIds: List<UUID>): List<SoknadMetadata> = metadataRepository.findAllById(soknadIds)
 
     @Transactional(readOnly = true)
-    override fun getAllMetadataForPerson(personId: String): List<SoknadMetadata> {
-        return metadataRepository.findByPersonId(personId)
-    }
+    override fun getAllMetadataForPerson(personId: String): List<SoknadMetadata> = metadataRepository.findByPersonId(personId)
 
     fun setInnsendingstidspunkt(
         soknadId: UUID,
@@ -104,8 +101,7 @@ class SoknadMetadataServiceImpl(
                     digisosId = digisosId,
                     tidspunkt = tidspunkt.copy(sendtInn = innsendingsTidspunkt, sistEndret = innsendingsTidspunkt),
                 )
-            }
-            .also { metadataRepository.save(it) }
+            }.also { metadataRepository.save(it) }
     }
 
     fun updateSendingFeilet(soknadId: UUID) {
@@ -123,7 +119,8 @@ class SoknadMetadataServiceImpl(
         personId: String,
         minusDays: LocalDateTime,
     ): Int =
-        metadataRepository.findByPersonId(personId)
+        metadataRepository
+            .findByPersonId(personId)
             .filter {
                 it.status in
                     listOf(
@@ -131,8 +128,7 @@ class SoknadMetadataServiceImpl(
                         SoknadStatus.MOTTATT_FSL,
                         SoknadStatus.MANUELT_KVITTERT_UT,
                     )
-            }
-            .count { metadata ->
+            }.count { metadata ->
                 metadata.tidspunkt.sendtInn?.isAfter(minusDays)
                     ?: error("SoknadMetadata skal ha tidspunkt for sendt inn")
             }
@@ -167,17 +163,15 @@ class SoknadMetadataServiceImpl(
     }
 
     @Transactional(readOnly = true)
-    override fun findOlderThan(timestamp: LocalDateTime): List<UUID> {
-        return metadataRepository.findSoknadIdsOlderThan(timestamp)
-    }
+    override fun findOlderThan(timestamp: LocalDateTime): List<UUID> = metadataRepository.findSoknadIdsOlderThan(timestamp)
 
     override fun deleteAll(soknadIds: List<UUID>) {
         metadataRepository.deleteAllById(soknadIds)
     }
 
     @Transactional(readOnly = true)
-    fun getSoknadSendtInfo(soknadId: UUID): SoknadSendtInfo {
-        return findMetadataOrError(soknadId)
+    fun getSoknadSendtInfo(soknadId: UUID): SoknadSendtInfo =
+        findMetadataOrError(soknadId)
             .let {
                 SoknadSendtInfo(
                     digisosId = it.digisosId ?: error("DigisosId finnes ikke"),
@@ -186,11 +180,9 @@ class SoknadMetadataServiceImpl(
                     innsendingTidspunkt = it.tidspunkt.sendtInn ?: error("Innsendingstidspunkt finnes ikke"),
                 )
             }
-    }
 
     @Transactional(readOnly = true)
-    override fun findMetadataForStatus(status: SoknadStatus): List<SoknadMetadata> =
-        metadataRepository.findMetadataByStatus(listOf(status))
+    override fun findMetadataForStatus(status: SoknadStatus): List<SoknadMetadata> = metadataRepository.findMetadataByStatus(listOf(status))
 
     @Transactional
     override fun saveMetadatas(metadatas: List<SoknadMetadata>) {
@@ -198,8 +190,7 @@ class SoknadMetadataServiceImpl(
     }
 
     @Transactional(readOnly = true)
-    override fun findMetadataForStatus(status: List<SoknadStatus>): List<SoknadMetadata> =
-        metadataRepository.findMetadataByStatus(status)
+    override fun findMetadataForStatus(status: List<SoknadStatus>): List<SoknadMetadata> = metadataRepository.findMetadataByStatus(status)
 
     @Transactional(readOnly = true)
     override fun findMetadataForPersonSendtInnAfter(
@@ -208,20 +199,16 @@ class SoknadMetadataServiceImpl(
     ): List<SoknadMetadata> = metadataRepository.findInnsendteSoknaderForPersonAfter(personId, date)
 
     @Transactional(readOnly = true)
-    override fun findOldSoknaderStatusSendt(): List<SoknadMetadata> =
-        findMetadataForStatus(SoknadStatus.SENDT).filter { it.sendtInnIsOlderThanWorkingDays(GAMMEL_SOKNAD_ARBEIDSDAGER) }
+    override fun findOldSoknaderStatusSendt(): List<SoknadMetadata> = findMetadataForStatus(SoknadStatus.SENDT).filter { it.sendtInnIsOlderThanWorkingDays(GAMMEL_SOKNAD_ARBEIDSDAGER) }
 
-    private fun findMetadataOrError(soknadId: UUID): SoknadMetadata {
-        return metadataRepository.findByIdOrNull(soknadId) ?: throw SoknadFinnesIkkeException(soknadId)
-    }
+    private fun findMetadataOrError(soknadId: UUID): SoknadMetadata = metadataRepository.findByIdOrNull(soknadId) ?: throw SoknadFinnesIkkeException(soknadId)
 
     companion object {
         private val logger by logger()
     }
 }
 
-private fun SoknadMetadata.sendtInnIsOlderThanWorkingDays(days: Int): Boolean =
-    tidspunkt.sendtInn?.isBefore(nowWithMillis().subtractWorkingDays(days)) ?: error("Metadata mangler 'sendt_inn'")
+private fun SoknadMetadata.sendtInnIsOlderThanWorkingDays(days: Int): Boolean = tidspunkt.sendtInn?.isBefore(nowWithMillis().subtractWorkingDays(days)) ?: error("Metadata mangler 'sendt_inn'")
 
 private fun LocalDateTime.subtractWorkingDays(days: Int): LocalDateTime =
     generateSequence(minusDays(1)) { it.minusDays(1) }

@@ -45,19 +45,19 @@ class SjekkStatusSendtJob(
                 }
             }
 
-            metadataJobService.findOldSoknaderStatusSendt()
+            metadataJobService
+                .findOldSoknaderStatusSendt()
                 .also { metricsService.setAntallGamleSoknaderStatusSendt(it.size) }
         }
     }
 
     // finnes digisosSak.digisosSoker.metadata - så finnes også innsynsfilen
-    private fun SoknadMetadata.hasInnsynsfil(): Boolean? {
-        return runCatching { fiksReadClient.getDigisosSakMedSporingsId(getDigisosId()).digisosSoker?.metadata != null }
+    private fun SoknadMetadata.hasInnsynsfil(): Boolean? =
+        runCatching { fiksReadClient.getDigisosSakMedSporingsId(getDigisosId()).digisosSoker?.metadata != null }
             .getOrElse { e ->
                 logger.error("Feil ved henting av DigisosSak fra Fiks. digisosId=$digisosId", e)
                 null
             }
-    }
 
     private fun SoknadMetadata.markAsMottatt() {
         runCatching { metadataJobService.updateSoknadStatus(soknadId, SoknadStatus.MOTTATT_FSL) }

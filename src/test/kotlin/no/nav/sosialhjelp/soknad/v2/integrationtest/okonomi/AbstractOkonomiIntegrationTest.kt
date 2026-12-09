@@ -50,11 +50,10 @@ abstract class AbstractOkonomiIntegrationTest : AbstractIntegrationTest() {
     protected fun doPutInputAndReturnDto(
         type: DokumentasjonType,
         input: AbstractOkonomiInput,
-    ): OkonomiskeOpplysningerDto {
-        return doPut(
+    ): OkonomiskeOpplysningerDto =
+        doPut(
             uri = OkonomiskeOpplysningerIntegrationTest.getUrl(soknad.id) + "?type=$type",
             requestBody = input,
             responseBodyClass = OkonomiskeOpplysningerDto::class.java,
         )
-    }
 }

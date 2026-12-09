@@ -100,7 +100,8 @@ class BostotteIntegrationTest : AbstractOkonomiIntegrationTest() {
             }
 
         okonomiService.getBostotteSaker(soknad.id).also { assertThat(it).isEmpty() }
-        okonomiService.getInntekter(soknad.id)
+        okonomiService
+            .getInntekter(soknad.id)
             .find { it.type == InntektType.UTBETALING_HUSBANKEN }!!
             .also { assertThat(it.inntektDetaljer.detaljer).isEmpty() }
     }
@@ -130,7 +131,8 @@ class BostotteIntegrationTest : AbstractOkonomiIntegrationTest() {
                 assertThat(dto.utbetalinger).hasSize(createUtbetalinger().size)
             }
 
-        integrasjonStatusService.hasFetchHusbankenFailed(soknad.id)
+        integrasjonStatusService
+            .hasFetchHusbankenFailed(soknad.id)
             .also { assertThat(it).isFalse() }
 
         verify(exactly = 1) { husbankenClient.getBostotte(any(), any()) }
@@ -141,9 +143,11 @@ class BostotteIntegrationTest : AbstractOkonomiIntegrationTest() {
         postBostotte(false)
 
         okonomiService.getInntekter(soknad.id).also { assertThat(it).isEmpty() }
-        okonomiService.getBekreftelser(soknad.id)
+        okonomiService
+            .getBekreftelser(soknad.id)
             .also { bekreftelser ->
-                assertThat(bekreftelser.toList()).hasSize(1)
+                assertThat(bekreftelser.toList())
+                    .hasSize(1)
                     .anyMatch { it.type == BekreftelseType.BOSTOTTE && !it.verdi }
             }
     }
@@ -191,9 +195,11 @@ class BostotteIntegrationTest : AbstractOkonomiIntegrationTest() {
         okonomiService.getBostotteSaker(soknad.id).also { assertThat(it).hasSize(2) }
 
         postBostotte(false)
-        okonomiService.getBekreftelser(soknad.id)
+        okonomiService
+            .getBekreftelser(soknad.id)
             .also { bekreftelser ->
-                assertThat(bekreftelser.toList()).hasSize(1)
+                assertThat(bekreftelser.toList())
+                    .hasSize(1)
                     .anyMatch { it.type == BekreftelseType.BOSTOTTE && !it.verdi }
             }
         okonomiService.getInntekter(soknad.id).also { assertThat(it).isEmpty() }
@@ -229,7 +235,8 @@ class BostotteIntegrationTest : AbstractOkonomiIntegrationTest() {
                 responseBodyClass = BostotteDto::class.java,
             )
         assertThat(dto.utbetalinger).hasSize(1)
-        dto.utbetalinger.first()
+        dto.utbetalinger
+            .first()
             .let {
                 assertThat(it.netto).isEqualTo(belop)
                 assertThat(it.utbetalingsdato).isNotNull()
@@ -254,7 +261,8 @@ class BostotteIntegrationTest : AbstractOkonomiIntegrationTest() {
                 responseBodyClass = BostotteDto::class.java,
             )
         assertThat(dto.utbetalinger).hasSize(1)
-        dto.utbetalinger.first()
+        dto.utbetalinger
+            .first()
             .let {
                 assertThat(it.netto).isNull()
                 assertThat(it.utbetalingsdato).isNull()
@@ -281,9 +289,13 @@ class BostotteIntegrationTest : AbstractOkonomiIntegrationTest() {
 
         val json = jsonInternalSoknadGenerator.createJsonInternalSoknad(soknad.id)
 
-        with(json.soknad!!.data.okonomi.opplysninger.utbetaling) {
+        with(
+            json.soknad!!
+                .data.okonomi.opplysninger.utbetaling,
+        ) {
             assertThat(this).hasSize(1)
-            this.first()
+            this
+                .first()
                 .let {
                     assertThat(it.kilde).isEqualTo(JsonKilde.SYSTEM)
                     assertThat(it.belop == null).isTrue()
@@ -311,9 +323,13 @@ class BostotteIntegrationTest : AbstractOkonomiIntegrationTest() {
 
         val json = jsonInternalSoknadGenerator.createJsonInternalSoknad(soknad.id)
 
-        with(json.soknad!!.data.okonomi.opplysninger.utbetaling) {
+        with(
+            json.soknad!!
+                .data.okonomi.opplysninger.utbetaling,
+        ) {
             assertThat(this).hasSize(1)
-            this.first()
+            this
+                .first()
                 .let {
                     assertThat(it.kilde).isEqualTo(JsonKilde.BRUKER)
                     assertThat(it.netto == null).isTrue()
@@ -332,12 +348,15 @@ class BostotteIntegrationTest : AbstractOkonomiIntegrationTest() {
 
         postBostotte(hasBostotte = true, true)
 
-        dokRepository.findBySoknadIdAndType(soknad.id, InntektType.UTBETALING_HUSBANKEN)
+        dokRepository
+            .findBySoknadIdAndType(soknad.id, InntektType.UTBETALING_HUSBANKEN)
             .also { assertThat(it).isNotNull }
-        okonomiService.getInntekter(soknad.id)
+        okonomiService
+            .getInntekter(soknad.id)
             .find { it.type == InntektType.UTBETALING_HUSBANKEN }
             .also { assertThat(it).isNotNull }
-        integrasjonStatusService.hasFetchHusbankenFailed(soknad.id)
+        integrasjonStatusService
+            .hasFetchHusbankenFailed(soknad.id)
             .also { assertThat(it).isTrue() }
 
         doGet(
@@ -356,7 +375,8 @@ class BostotteIntegrationTest : AbstractOkonomiIntegrationTest() {
 
         postBostotte(hasBostotte = true, hasSamtykke = true)
 
-        integrasjonStatusService.hasFetchHusbankenFailed(soknad.id)
+        integrasjonStatusService
+            .hasFetchHusbankenFailed(soknad.id)
             .also { assertThat(it).isTrue() }
 
         doGet(
@@ -368,22 +388,23 @@ class BostotteIntegrationTest : AbstractOkonomiIntegrationTest() {
     private fun postBostotte(
         hasBostotte: Boolean?,
         hasSamtykke: Boolean? = null,
-    ): BostotteDto {
-        return doPost(
+    ): BostotteDto =
+        doPost(
             uri = bostottUrl(soknad.id),
             requestBody = BostotteInput(hasBostotte, hasSamtykke),
             responseBodyClass = BostotteDto::class.java,
         )
-    }
 
     private fun assertInntektOgDokumentasjon(hasSamtykke: Boolean?) {
-        okonomiService.getInntekter(soknad.id)
+        okonomiService
+            .getInntekter(soknad.id)
             .also { inntekter ->
                 assertThat(inntekter.toList())
                     .hasSize(1)
                     .allMatch { it.type == InntektType.UTBETALING_HUSBANKEN }
             }
-        okonomiService.getBekreftelser(soknad.id)
+        okonomiService
+            .getBekreftelser(soknad.id)
             .also { bekreftelser ->
                 assertThat(bekreftelser.toList())
                     .anyMatch { it.type == BekreftelseType.BOSTOTTE }
@@ -488,8 +509,7 @@ private fun EierRepository.createEier(id: UUID) {
         statsborgerskap = "NOR",
         nordiskBorger = true,
         navn = Navn(fornavn = "Fornavn", mellomnavn = "", etternavn = "Etternavn"),
-    )
-        .also { save(it) }
+    ).also { save(it) }
 }
 
 private fun KontaktRepository.createAdresser(id: UUID) {
@@ -508,6 +528,5 @@ private fun KontaktRepository.createAdresser(id: UUID) {
                 orgnummer = "12345678",
                 kommunenavn = "Ett eller annet sted",
             ),
-    )
-        .also { save(it) }
+    ).also { save(it) }
 }

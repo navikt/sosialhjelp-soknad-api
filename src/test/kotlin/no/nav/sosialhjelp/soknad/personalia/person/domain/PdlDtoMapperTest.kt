@@ -42,8 +42,18 @@ internal class PdlDtoMapperTest {
         private const val BARN_ROLLE = "BARN"
         private const val MOR_ROLLE = "MOR"
 
-        private val FOEDSELSDATO_BARN = LocalDate.now().withMonth(1).withDayOfMonth(1).minusYears(2)
-        private val FOEDSELSDATO_BARN_MYNDIG = LocalDate.now().withMonth(1).withDayOfMonth(1).minusYears(19)
+        private val FOEDSELSDATO_BARN =
+            LocalDate
+                .now()
+                .withMonth(1)
+                .withDayOfMonth(1)
+                .minusYears(2)
+        private val FOEDSELSDATO_BARN_MYNDIG =
+            LocalDate
+                .now()
+                .withMonth(1)
+                .withDayOfMonth(1)
+                .minusYears(19)
 
         private val FOEDSELSDATO_SOKER = LocalDate.now().minusYears(20)
 
@@ -256,11 +266,10 @@ internal class PdlDtoMapperTest {
         assertThat(person.oppholdsadresse).isNull()
     }
 
-    private fun createFoedselsdatoDtoList(): List<FoedselsdatoDto> {
-        return listOf(
+    private fun createFoedselsdatoDtoList(): List<FoedselsdatoDto> =
+        listOf(
             FoedselsdatoDto(FOEDSELSDATO_SOKER, FOEDSELSDATO_SOKER.year),
         )
-    }
 
     @Test
     fun personMedOppholdsadresseLikBostedsadresseSkalFiltreresVekk() {

@@ -178,6 +178,7 @@ object Personalia {
                 pdf.skrivTekstMedInnrykk("${gateAdresse.gatenavn} ${gateAdresse.husnummer}${gateAdresse.husbokstav}", INNRYKK_4)
                 pdf.skrivTekstMedInnrykk("${gateAdresse.postnummer} ${gateAdresse.poststed}", INNRYKK_4)
             }
+
             JsonAdresse.Type.MATRIKKELADRESSE -> {
                 val matrikkelAdresse = jsonAdresse as JsonMatrikkelAdresse
                 pdf.skrivTekstMedInnrykk(
@@ -191,6 +192,7 @@ object Personalia {
                     INNRYKK_2,
                 )
             }
+
             JsonAdresse.Type.POSTBOKS -> {
                 val postboksAdresse = jsonAdresse as JsonPostboksAdresse
                 pdf.skrivTekstMedInnrykk(
@@ -200,11 +202,15 @@ object Personalia {
                     INNRYKK_2,
                 )
             }
+
             JsonAdresse.Type.USTRUKTURERT -> {
                 val ustrukturertAdresse = jsonAdresse as JsonUstrukturertAdresse
                 pdf.skrivTekstMedInnrykk(java.lang.String.join(" ", ustrukturertAdresse.adresse), INNRYKK_2)
             }
-            else -> return
+
+            else -> {
+                return
+            }
         }
     }
 
@@ -222,8 +228,8 @@ object Personalia {
     private fun jsonMatrikkelAdresseToString(
         pdfUtils: PdfUtils,
         matrikkelAdresse: JsonMatrikkelAdresse,
-    ): String {
-        return buildString {
+    ): String =
+        buildString {
             append(pdfUtils.getTekst("kontakt.system.adresse.bruksnummer.label"))
             append(": ")
             append(matrikkelAdresse.bruksnummer)
@@ -237,13 +243,12 @@ object Personalia {
             append(matrikkelAdresse.kommunenummer)
             append(".")
         }
-    }
 
     private fun jsonPostboksAdresseToString(
         pdfUtils: PdfUtils,
         postboksAdresse: JsonPostboksAdresse,
-    ): String {
-        return buildString {
+    ): String =
+        buildString {
             append(pdfUtils.getTekst("kontakt.system.adresse.postboks.label"))
             append(": ")
             append(postboksAdresse.postboks)
@@ -252,9 +257,6 @@ object Personalia {
             append(" ")
             append(postboksAdresse.poststed)
         }
-    }
 
-    private fun jsonUstrukturertAdresseToString(ustrukturertAdresse: JsonUstrukturertAdresse): String {
-        return ustrukturertAdresse.adresse.joinToString(separator = " ", prefix = " ") { it }
-    }
+    private fun jsonUstrukturertAdresseToString(ustrukturertAdresse: JsonUstrukturertAdresse): String = ustrukturertAdresse.adresse.joinToString(separator = " ", prefix = " ") { it }
 }

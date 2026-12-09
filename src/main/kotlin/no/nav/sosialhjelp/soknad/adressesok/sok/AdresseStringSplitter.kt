@@ -7,8 +7,8 @@ object AdresseStringSplitter {
     fun toSokedata(
         kodeverkService: KodeverkService?,
         adresse: String?,
-    ): Sokedata? {
-        return if (isAddressTooShortOrNull(adresse)) {
+    ): Sokedata? =
+        if (isAddressTooShortOrNull(adresse)) {
             Sokedata(adresse = adresse)
         } else {
             firstNonNull(
@@ -16,7 +16,6 @@ object AdresseStringSplitter {
                 Sokedata(adresse = adresse),
             )
         }
-    }
 
     private fun fullstendigGateadresseMatch(
         kodeverkService: KodeverkService?,
@@ -40,19 +39,14 @@ object AdresseStringSplitter {
     private fun getKommunenummer(
         kodeverkService: KodeverkService?,
         kommunenavn: String?,
-    ): String? {
-        return if (kommunenavn != null && kommunenavn.trim { it <= ' ' }.isNotEmpty() && kodeverkService != null) {
+    ): String? =
+        if (kommunenavn != null && kommunenavn.trim { it <= ' ' }.isNotEmpty() && kodeverkService != null) {
             kodeverkService.gjettKommunenummer(kommunenavn)
         } else {
             null
         }
-    }
 
-    private fun firstNonNull(vararg elems: Sokedata?): Sokedata? {
-        return elems.firstOrNull { it != null }
-    }
+    private fun firstNonNull(vararg elems: Sokedata?): Sokedata? = elems.firstOrNull { it != null }
 
-    fun isAddressTooShortOrNull(address: String?): Boolean {
-        return address == null || address.trim { it <= ' ' }.length < 2
-    }
+    fun isAddressTooShortOrNull(address: String?): Boolean = address == null || address.trim { it <= ' ' }.length < 2
 }

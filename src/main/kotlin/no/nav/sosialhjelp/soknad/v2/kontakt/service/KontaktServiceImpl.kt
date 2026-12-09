@@ -43,7 +43,8 @@ interface TelefonService {
 @Service
 class KontaktServiceImpl(
     private val kontaktRepository: KontaktRepository,
-) : AdresseService, TelefonService {
+) : AdresseService,
+    TelefonService {
     @Transactional(readOnly = true)
     override fun findTelefonInfo(soknadId: UUID) = kontaktRepository.findByIdOrNull(soknadId)?.telefonnummer
 
@@ -61,9 +62,7 @@ class KontaktServiceImpl(
     override fun findAdresser(soknadId: UUID) = findOrCreate(soknadId).adresser
 
     @Transactional
-    override fun findMottaker(soknadId: UUID): NavEnhet? {
-        return kontaktRepository.findByIdOrNull(soknadId)?.mottaker
-    }
+    override fun findMottaker(soknadId: UUID): NavEnhet? = kontaktRepository.findByIdOrNull(soknadId)?.mottaker
 
     @Transactional
     override fun updateAdresse(
@@ -82,20 +81,20 @@ class KontaktServiceImpl(
                         ),
                     mottaker = mottaker,
                 )
-            }
-            .also { kontaktRepository.save(it) }
+            }.also { kontaktRepository.save(it) }
     }
 
     override fun updateKommunenavnMottaker(
         soknadId: UUID,
         kommunenavn: String,
-    ): String {
-        return kontaktRepository.findByIdOrNull(soknadId)
+    ): String =
+        kontaktRepository
+            .findByIdOrNull(soknadId)
             ?.run { copy(mottaker = mottaker?.copy(kommunenavn = kommunenavn)) }
             ?.let { kontaktRepository.save(it) }
-            ?.mottaker?.kommunenavn
+            ?.mottaker
+            ?.kommunenavn
             ?: error("Kunne ikke oppdatere mottakers kommunenavn")
-    }
 
     private fun validateTelefonnummer(telefonnummerBruker: String?): String? {
         if (telefonnummerBruker.isNullOrBlank()) return null

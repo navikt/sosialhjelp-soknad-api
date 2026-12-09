@@ -139,14 +139,11 @@ internal class SosialhjelpPdfGeneratorTest {
             .hasCauseInstanceOf(IllegalArgumentException::class.java)
     }
 
-    private fun JsonInternalSoknad.withInnsendingstidspunkt(timestamp: String = TimestampUtil.convertToOffsettDateTimeUTCString(nowWithMillis())) =
-        copy(soknad = requireNotNull(soknad).copy(innsendingstidspunkt = timestamp))
+    private fun JsonInternalSoknad.withInnsendingstidspunkt(timestamp: String = TimestampUtil.convertToOffsettDateTimeUTCString(nowWithMillis())) = copy(soknad = requireNotNull(soknad).copy(innsendingstidspunkt = timestamp))
 
-    private fun JsonInternalSoknad.withHvaSokesOm(hvaSokesOm: String) =
-        copy(soknad = requireNotNull(soknad).let { soknad -> soknad.copy(data = soknad.data.copy(begrunnelse = soknad.data.begrunnelse.copy(hvaSokesOm = hvaSokesOm))) })
+    private fun JsonInternalSoknad.withHvaSokesOm(hvaSokesOm: String) = copy(soknad = requireNotNull(soknad).let { soknad -> soknad.copy(data = soknad.data.copy(begrunnelse = soknad.data.begrunnelse.copy(hvaSokesOm = hvaSokesOm))) })
 
-    private fun JsonInternalSoknad.withFamilie(familie: JsonFamilie) =
-        copy(soknad = requireNotNull(soknad).let { soknad -> soknad.copy(data = soknad.data.copy(familie = familie)) })
+    private fun JsonInternalSoknad.withFamilie(familie: JsonFamilie) = copy(soknad = requireNotNull(soknad).let { soknad -> soknad.copy(data = soknad.data.copy(familie = familie)) })
 
     private val jsonInternalSoknadWithMandatoryFields: JsonInternalSoknad
         get() =

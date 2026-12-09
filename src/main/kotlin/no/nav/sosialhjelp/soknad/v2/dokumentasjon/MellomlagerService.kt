@@ -30,15 +30,15 @@ class FiksDokumentService(
     private val mellomlagringClient: MellomlagringClient,
 ) : MellomlagerService {
     override fun getAllDokumenterMetadata(soknadId: UUID): List<MellomlagretDokument> =
-        mellomlagringClient.hentDokumenterMetadata(soknadId.toString())
+        mellomlagringClient
+            .hentDokumenterMetadata(soknadId.toString())
             ?.toMellomlagretDokumentList()
             ?: emptyList()
 
     override fun getDokumentMetadata(
         soknadId: UUID,
         dokumentId: UUID,
-    ): MellomlagretDokument? =
-        getAllDokumenterMetadata(soknadId).find { it.filId == dokumentId.toString() }
+    ): MellomlagretDokument? = getAllDokumenterMetadata(soknadId).find { it.filId == dokumentId.toString() }
 
     override fun getDokument(
         soknadId: UUID,
@@ -58,8 +58,7 @@ class FiksDokumentService(
     }
 }
 
-private fun MellomlagringDto.toMellomlagretDokumentList(): List<MellomlagretDokument> =
-    mellomlagringMetadataList?.map { it.toMellomlagretDokument() } ?: emptyList()
+private fun MellomlagringDto.toMellomlagretDokumentList(): List<MellomlagretDokument> = mellomlagringMetadataList?.map { it.toMellomlagretDokument() } ?: emptyList()
 
 private fun MellomlagringDokumentInfo.toMellomlagretDokument(data: ByteArray? = null) =
     MellomlagretDokument(

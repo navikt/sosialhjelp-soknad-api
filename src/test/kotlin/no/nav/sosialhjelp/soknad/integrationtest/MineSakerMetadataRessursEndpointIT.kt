@@ -75,8 +75,7 @@ class MineSakerMetadataRessursEndpointIT {
             .header(
                 HttpHeaders.AUTHORIZATION,
                 BEARER + issueToken(mockOAuth2Server, BRUKER, issuer = IdentityProvider.IDPORTEN.value).serialize(),
-            )
-            .exchange()
+            ).exchange()
             .expectStatus()
             .isUnauthorized
             .expectHeader()

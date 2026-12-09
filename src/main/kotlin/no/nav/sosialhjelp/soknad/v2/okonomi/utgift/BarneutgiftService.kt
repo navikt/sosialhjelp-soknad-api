@@ -24,12 +24,13 @@ interface BarneutgiftService {
 class BarneutgiftServiceImpl(
     private val okonomiService: OkonomiService,
 ) : BarneutgiftService {
-    override fun getBarneutgifter(soknadId: UUID): Set<Utgift>? {
-        return okonomiService.getBekreftelser(soknadId).find { it.type == BekreftelseType.BEKREFTELSE_BARNEUTGIFTER }
+    override fun getBarneutgifter(soknadId: UUID): Set<Utgift>? =
+        okonomiService
+            .getBekreftelser(soknadId)
+            .find { it.type == BekreftelseType.BEKREFTELSE_BARNEUTGIFTER }
             ?.let {
                 okonomiService.getUtgifter(soknadId).filter { barneutgiftTypes.contains(it.type) }.toSet()
             }
-    }
 
     override fun removeBarneutgifter(soknadId: UUID) {
         okonomiService.updateBekreftelse(soknadId, BekreftelseType.BEKREFTELSE_BARNEUTGIFTER, verdi = false)

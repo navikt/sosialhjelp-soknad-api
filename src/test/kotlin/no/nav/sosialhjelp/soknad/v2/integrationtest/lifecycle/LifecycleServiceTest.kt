@@ -23,8 +23,7 @@ class LifecycleServiceTest {
 
         assertThatThrownBy {
             lifecycleService.startSoknad(false)
-        }
-            .isInstanceOf(SoknadLifecycleException::class.java)
+        }.isInstanceOf(SoknadLifecycleException::class.java)
             .hasCauseInstanceOf(RuntimeException::class.java)
     }
 
@@ -36,8 +35,7 @@ class LifecycleServiceTest {
 
         assertThatThrownBy {
             lifecycleService.sendSoknad(UUID.randomUUID())
-        }
-            .isInstanceOf(InnsendingFeiletException::class.java)
+        }.isInstanceOf(InnsendingFeiletException::class.java)
             .hasCauseInstanceOf(FiksException::class.java)
     }
 
@@ -48,8 +46,7 @@ class LifecycleServiceTest {
 
         assertThatThrownBy {
             lifecycleService.cancelSoknad(UUID.randomUUID(), null)
-        }
-            .isInstanceOf(SoknadLifecycleException::class.java)
+        }.isInstanceOf(SoknadLifecycleException::class.java)
             .hasCauseInstanceOf(IllegalStateException::class.java)
     }
 

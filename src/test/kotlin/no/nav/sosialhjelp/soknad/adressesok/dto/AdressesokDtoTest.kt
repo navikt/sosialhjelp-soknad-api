@@ -26,7 +26,20 @@ internal class AdressesokDtoTest {
 
         assertThat(response).isNotNull
         assertThat(response.data?.sokAdresse?.hits).hasSize(1)
-        assertThat(response.data?.sokAdresse?.hits?.get(0)?.score).isZero
-        assertThat(response.data?.sokAdresse?.hits?.get(0)?.vegadresse?.adressenavn).isEqualTo("Heggsnipvegen")
+        assertThat(
+            response.data
+                ?.sokAdresse
+                ?.hits
+                ?.get(0)
+                ?.score,
+        ).isZero
+        assertThat(
+            response.data
+                ?.sokAdresse
+                ?.hits
+                ?.get(0)
+                ?.vegadresse
+                ?.adressenavn,
+        ).isEqualTo("Heggsnipvegen")
     }
 }

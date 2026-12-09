@@ -14,7 +14,9 @@ import java.time.temporal.ChronoUnit
 import java.util.UUID
 
 @Repository
-interface SoknadMetadataRepository : UpsertRepository<SoknadMetadata>, ListCrudRepository<SoknadMetadata, UUID> {
+interface SoknadMetadataRepository :
+    UpsertRepository<SoknadMetadata>,
+    ListCrudRepository<SoknadMetadata, UUID> {
     @Query("select soknad_id from soknad_metadata where opprettet < :timestamp")
     fun findSoknadIdsOlderThan(timestamp: LocalDateTime): List<UUID>
 

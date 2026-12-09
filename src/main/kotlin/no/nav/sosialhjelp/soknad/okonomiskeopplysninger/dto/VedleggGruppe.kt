@@ -15,7 +15,5 @@ enum class VedleggGruppe(
     Utgifter("utgifter"),
     ;
 
-    override fun toString(): String {
-        return stringName
-    }
+    override fun toString(): String = stringName
 }

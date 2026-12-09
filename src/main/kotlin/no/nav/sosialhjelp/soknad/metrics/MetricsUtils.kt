@@ -3,9 +3,7 @@ package no.nav.sosialhjelp.soknad.metrics
 import kotlin.math.roundToInt
 
 object MetricsUtils {
-    fun navKontorTilMetricNavn(mottaker: String?): String {
-        return mottaker?.replace("NAV", "")?.replace(",", "") ?: ""
-    }
+    fun navKontorTilMetricNavn(mottaker: String?): String = mottaker?.replace("NAV", "")?.replace(",", "") ?: ""
 
     fun getProsent(
         partial: Int,

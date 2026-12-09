@@ -40,14 +40,13 @@ class BarneutgiftIntegrationTest : AbstractIntegrationTest() {
         doGet(
             uri = getUrl(),
             responseBodyClass = BarneutgifterDto::class.java,
-        )
-            .also {
-                assertThat(it.hasForsorgerplikt).isTrue()
-                assertThat(it.hasBekreftelse).isTrue()
-                assertThat(it.hasBarnehage).isTrue()
-                assertThat(it.hasSfo).isTrue()
-                assertThat(it.hasAnnenUtgiftBarn).isFalse()
-            }
+        ).also {
+            assertThat(it.hasForsorgerplikt).isTrue()
+            assertThat(it.hasBekreftelse).isTrue()
+            assertThat(it.hasBarnehage).isTrue()
+            assertThat(it.hasSfo).isTrue()
+            assertThat(it.hasAnnenUtgiftBarn).isFalse()
+        }
     }
 
     @Test
@@ -57,11 +56,10 @@ class BarneutgiftIntegrationTest : AbstractIntegrationTest() {
         doGet(
             uri = getUrl(),
             responseBodyClass = BarneutgifterDto::class.java,
-        )
-            .also {
-                assertThat(it.hasForsorgerplikt).isTrue()
-                assertThat(it.hasBekreftelse).isNull()
-            }
+        ).also {
+            assertThat(it.hasForsorgerplikt).isTrue()
+            assertThat(it.hasBekreftelse).isNull()
+        }
     }
 
     @Test
@@ -75,13 +73,16 @@ class BarneutgiftIntegrationTest : AbstractIntegrationTest() {
         )
 
         withContext(Dispatchers.IO) {
-            assertThat(okonomiService.getBekreftelser(soknad.id).toList()).hasSize(1)
+            assertThat(okonomiService.getBekreftelser(soknad.id).toList())
+                .hasSize(1)
                 .allMatch { it.type == BekreftelseType.BEKREFTELSE_BARNEUTGIFTER }
-            assertThat(okonomiService.getUtgifter(soknad.id).toList()).hasSize(2)
+            assertThat(okonomiService.getUtgifter(soknad.id).toList())
+                .hasSize(2)
                 .anyMatch { it.type == UtgiftType.UTGIFTER_BARNEHAGE }
                 .anyMatch { it.type == UtgiftType.UTGIFTER_SFO }
 
-            assertThat(dokRepository.findAllBySoknadId(soknad.id)).hasSize(2)
+            assertThat(dokRepository.findAllBySoknadId(soknad.id))
+                .hasSize(2)
                 .anyMatch { it.type == UtgiftType.UTGIFTER_BARNEHAGE }
                 .anyMatch { it.type == UtgiftType.UTGIFTER_SFO }
         }
@@ -92,11 +93,10 @@ class BarneutgiftIntegrationTest : AbstractIntegrationTest() {
         doGet(
             uri = getUrl(),
             responseBodyClass = BarneutgifterDto::class.java,
-        )
-            .also {
-                assertThat(it.hasForsorgerplikt).isFalse()
-                assertThat(it.hasBekreftelse).isNull()
-            }
+        ).also {
+            assertThat(it.hasForsorgerplikt).isFalse()
+            assertThat(it.hasBekreftelse).isNull()
+        }
     }
 
     @Test
@@ -106,11 +106,10 @@ class BarneutgiftIntegrationTest : AbstractIntegrationTest() {
         doGet(
             uri = getUrl(),
             responseBodyClass = BarneutgifterDto::class.java,
-        )
-            .also {
-                assertThat(it.hasForsorgerplikt).isFalse()
-                assertThat(it.hasBekreftelse).isNull()
-            }
+        ).also {
+            assertThat(it.hasForsorgerplikt).isFalse()
+            assertThat(it.hasBekreftelse).isNull()
+        }
     }
 
     @Test
@@ -151,9 +150,7 @@ class BarneutgiftIntegrationTest : AbstractIntegrationTest() {
 
     private lateinit var soknad: Soknad
 
-    private fun getUrl(): String {
-        return "/soknad/${soknad.id}/utgifter/barneutgifter"
-    }
+    private fun getUrl(): String = "/soknad/${soknad.id}/utgifter/barneutgifter"
 
     @BeforeEach
     fun setup() {

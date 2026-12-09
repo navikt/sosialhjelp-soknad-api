@@ -44,19 +44,22 @@ class NavUtbetalingerClientImpl(
             .onSuccess { logger.info("Hentet ${it?.size} utbetalinger fra utbetaldata tjeneste") }
             .getOrElse {
                 when (it) {
-                    is CancellationException -> throw it
+                    is CancellationException -> {
+                        throw it
+                    }
+
                     else -> {
                         logger.error("Hente utbetalinger fra Nav feilet", it)
                         null
                     }
                 }
-            }
-            ?.let { UtbetalDataDto(it, false) }
+            }?.let { UtbetalDataDto(it, false) }
     }
 
     private suspend fun doRequest(request: NavUtbetalingerRequest): List<Utbetaling>? =
         withContext(Dispatchers.IO) {
-            webClient.post()
+            webClient
+                .post()
                 .uri("$utbetalDataUrl/utbetaldata/api/v2/hent-utbetalingsinformasjon/ekstern")
                 .header(HttpHeaders.AUTHORIZATION, BEARER + getTokenX(currentUserContext().userToken))
                 .body(BodyInserters.fromValue(request))
@@ -66,8 +69,7 @@ class NavUtbetalingerClientImpl(
                 .awaitSingleOrNull()
         }
 
-    private suspend fun getTokenX(userToken: String) =
-        texasService.exchangeToken(userToken, TOKENX, target = utbetalDataAudience)
+    private suspend fun getTokenX(userToken: String) = texasService.exchangeToken(userToken, TOKENX, target = utbetalDataAudience)
 
     companion object {
         private val logger by logger()

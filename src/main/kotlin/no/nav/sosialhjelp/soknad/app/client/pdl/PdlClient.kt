@@ -14,14 +14,16 @@ abstract class PdlClient(
     private val baseurl: String,
 ) {
     private val pdlWebClient: WebClient =
-        webClientBuilder.configureWebClientBuilder(createNavFssServiceHttpClient())
+        webClientBuilder
+            .configureWebClientBuilder(createNavFssServiceHttpClient())
             .codecs { it.defaultCodecs().jacksonJsonDecoder(JacksonJsonDecoder(soknadJacksonMapper)) }
             .defaultHeader(HEADER_BEHANDLINGSNUMMER, BEHANDLINGSNUMMER_SOKNAD)
             .build()
 
     protected val baseRequest: WebClient.RequestBodySpec
         get() =
-            pdlWebClient.post()
+            pdlWebClient
+                .post()
                 .uri(baseurl)
                 .accept(MediaType.APPLICATION_JSON)
 

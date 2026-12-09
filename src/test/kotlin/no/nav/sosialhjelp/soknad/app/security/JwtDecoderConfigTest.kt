@@ -23,7 +23,8 @@ class JwtDecoderConfigTest {
             assertThrows<BadJwtException> { decoder.decode(wrongIssuer.serialize()) }
 
             val wrongIssuerClaims =
-                Jwt.withTokenValue("test-token")
+                Jwt
+                    .withTokenValue("test-token")
                     .header("alg", "RS256")
                     .claim("iss", server.issuerUrl("tokenx").toString())
                     .build()

@@ -69,7 +69,10 @@ interface BegrunnelseService {
 class SoknadServiceImpl(
     private val soknadRepository: SoknadRepository,
     private val metadataService: SoknadMetadataServiceImpl,
-) : SoknadService, BegrunnelseService, SoknadJobService, PersonIdService {
+) : SoknadService,
+    BegrunnelseService,
+    SoknadJobService,
+    PersonIdService {
     @Transactional(readOnly = true)
     override fun findOrError(soknadId: UUID): Soknad =
         soknadRepository.findByIdOrNull(soknadId)
@@ -82,8 +85,7 @@ class SoknadServiceImpl(
         Soknad(
             id = soknadId,
             eierPersonId = eierId,
-        )
-            .let { soknadRepository.save(it).id }
+        ).let { soknadRepository.save(it).id }
 
     override fun deleteSoknad(soknadId: UUID) {
         soknadRepository
@@ -138,14 +140,10 @@ class SoknadServiceImpl(
     override fun findSoknadIdsOlderThanWithStatus(
         timestamp: LocalDateTime,
         status: SoknadStatus,
-    ): List<UUID> {
-        return soknadRepository.findSoknadIdsOlderThanWithStatus(timestamp, status)
-    }
+    ): List<UUID> = soknadRepository.findSoknadIdsOlderThanWithStatus(timestamp, status)
 
     @Transactional(readOnly = true)
-    override fun findSoknadIdsWithStatus(status: SoknadStatus): List<UUID> {
-        return soknadRepository.findIdsWithStatus(status)
-    }
+    override fun findSoknadIdsWithStatus(status: SoknadStatus): List<UUID> = soknadRepository.findIdsWithStatus(status)
 
     override fun deleteSoknadById(id: UUID) {
         soknadRepository.deleteById(id)
@@ -185,8 +183,7 @@ class SoknadServiceImpl(
                                 annet = annet,
                             ),
                     ),
-            )
-            .let { soknadRepository.save(it) }
+            ).let { soknadRepository.save(it) }
             .begrunnelse
 
     override fun findPersonId(soknadId: UUID): String = findOrError(soknadId).eierPersonId
