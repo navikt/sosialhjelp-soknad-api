@@ -2,7 +2,9 @@ package no.nav.sosialhjelp.soknad.inntekt.skattbarinntekt
 
 import kotlinx.coroutines.reactor.awaitSingleOrNull
 import no.nav.sosialhjelp.soknad.app.Constants.BEARER
+import no.nav.sosialhjelp.soknad.app.LoggingUtils.logger
 import no.nav.sosialhjelp.soknad.app.LoggingUtils.maskerFnr
+import no.nav.sosialhjelp.soknad.app.MiljoUtils
 import no.nav.sosialhjelp.soknad.app.client.config.configureWebClientBuilder
 import no.nav.sosialhjelp.soknad.app.client.config.createDefaultHttpClient
 import no.nav.sosialhjelp.soknad.app.security.texas.IdentityProvider
@@ -17,10 +19,9 @@ import org.springframework.stereotype.Component
 import org.springframework.web.reactive.function.client.WebClient
 import org.springframework.web.reactive.function.client.WebClientResponseException
 import org.springframework.web.reactive.function.client.bodyToMono
+import tools.jackson.module.kotlin.jacksonObjectMapper
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
-import no.nav.sosialhjelp.soknad.app.LoggingUtils.logger
-import tools.jackson.module.kotlin.jacksonObjectMapper
 
 @Component
 class SkatteetatenClient(
@@ -50,9 +51,10 @@ class SkatteetatenClient(
             .bodyToMono<SkattbarInntekt>()
             .awaitSingleOrNull()
             ?.also {
-                logger.info("*** INNTEKT FRA SKATT *** : ${jacksonObjectMapper().writeValueAsString(it)}")
-            }
-            ?.let { SkattbarInntektResponse.Success(it) }
+                if (MiljoUtils.isNonProduction()) {
+                    logger.info("*** INNTEKT FRA SKATT *** : ${jacksonObjectMapper().writeValueAsString(it)}")
+                }
+            }?.let { SkattbarInntektResponse.Success(it) }
             ?: error("Respons fra Skatteetaten er null?")
 
     private fun handleError(e: Throwable): SkattbarInntektResponse =
