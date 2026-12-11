@@ -35,6 +35,3 @@ slack:
   channel-id: ${SLACK_CHANNEL_ID:}
   adminpanel-url: ${SLACK_ADMINPANEL_URL:https://www.ansatt.nav.no/sosialhjelp/adminpanel/ikke-mottatte-soknader}
   api-base-url: https://slack.com/api
-
-sjekk-status-sendt:
-  cron: ${SJEKK_STATUS_SENDT_CRON:0 0 */1 * * MON-FRI}

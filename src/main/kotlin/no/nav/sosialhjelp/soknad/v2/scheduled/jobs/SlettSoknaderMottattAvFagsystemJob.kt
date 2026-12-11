@@ -33,22 +33,26 @@ class SlettSoknaderMottattAvFagsystemJob(
         metadatas
             .mapNotNull { metadata -> metadata.getDigisosId() }
             .let { digisosIdsSendt -> digisosApiService.getDigisosIdsStatusMottatt(digisosIdsSendt) }
-            .let { digisosIdsMottatt -> metadatas.filter { digisosIdsMottatt.contains(it.digisosId) } }
-            .also { mottatteMetadatas -> handleMottatteSoknader(mottatteMetadatas) }
+            .let { digisosIdsMottatt -> metadatas.findSoknadIdsForDigisosIds(digisosIdsMottatt) }
+            .also { mottatteIds -> handleMottatteIds(mottatteIds) }
     }
 
     // Kastes det exception her...
     // ... vil det stoppe opp oppdateringen for mange andre objekter også
     private fun SoknadMetadata.getDigisosId(): UUID? = digisosId.also { if (digisosId == null) logger.error("DigisosId er null for $soknadId") }
 
-    private fun handleMottatteSoknader(mottatteMetadatas: List<SoknadMetadata>) {
-        if (mottatteMetadatas.isNotEmpty()) {
-            val mottatteIds = mottatteMetadatas.map { it.soknadId }
+    private fun List<SoknadMetadata>.findSoknadIdsForDigisosIds(digisosIds: List<UUID>): List<UUID> =
+        this
+            .filter { digisosIds.contains(it.digisosId) }
+            .map { it.soknadId }
+
+    private fun handleMottatteIds(mottatteIds: List<UUID>) {
+        if (mottatteIds.isNotEmpty()) {
             soknadJobService.deleteSoknaderByIds(mottatteIds)
             logger.info("Slettet ${mottatteIds.size} med status MOTTATT hos FIKS")
-            mottatteMetadatas.forEach { metadata ->
-                metadataJobService.updateSoknadStatus(metadata.soknadId, MOTTATT_FSL)
-                varslingService.varsleLost(metadata, "Mottatt av fagsystem")
+            mottatteIds.forEach { soknadId ->
+                metadataJobService.updateSoknadStatus(soknadId, MOTTATT_FSL)
+                varslingService.varsleSakAvklart(soknadId, "Mottatt av fagsystem")
             }
         }
     }

@@ -32,12 +32,12 @@ class AdminControllerTest {
         val metadata = createMetadata(SoknadStatus.SENDT)
         every { soknadMetadataService.getMetadataForSoknad(metadata.soknadId) } returns metadata
         every { soknadMetadataService.updateSoknadStatus(metadata.soknadId, SoknadStatus.MANUELT_KVITTERT_UT) } just Runs
-        every { varslingService.varsleLost(metadata, "Kvittert ut manuelt i adminpanel") } just Runs
+        every { varslingService.varsleSakAvklart(metadata.soknadId, "Kvittert ut manuelt i adminpanel") } just Runs
 
         adminController.resolveApplication(metadata.soknadId)
 
         verify(exactly = 1) { soknadMetadataService.updateSoknadStatus(metadata.soknadId, SoknadStatus.MANUELT_KVITTERT_UT) }
-        verify(exactly = 1) { varslingService.varsleLost(metadata, "Kvittert ut manuelt i adminpanel") }
+        verify(exactly = 1) { varslingService.varsleSakAvklart(metadata.soknadId, "Kvittert ut manuelt i adminpanel") }
     }
 
     @Test
@@ -48,7 +48,7 @@ class AdminControllerTest {
         adminController.resolveApplication(metadata.soknadId)
 
         verify(exactly = 0) { soknadMetadataService.updateSoknadStatus(any(), any()) }
-        verify(exactly = 0) { varslingService.varsleLost(any(), any()) }
+        verify(exactly = 0) { varslingService.varsleSakAvklart(any(), any()) }
     }
 
     @Test
@@ -59,7 +59,7 @@ class AdminControllerTest {
         adminController.resolveApplication(metadata.soknadId)
 
         verify(exactly = 0) { soknadMetadataService.updateSoknadStatus(any(), any()) }
-        verify(exactly = 0) { varslingService.varsleLost(any(), any()) }
+        verify(exactly = 0) { varslingService.varsleSakAvklart(any(), any()) }
     }
 
     private fun createMetadata(status: SoknadStatus): SoknadMetadata =
@@ -70,6 +70,5 @@ class AdminControllerTest {
             tidspunkt = Tidspunkt(sendtInn = LocalDateTime.now().minusDays(3)),
             mottakerKommunenummer = "0301",
             digisosId = UUID.randomUUID(),
-            slackMessageTs = "1712345678.000100",
         )
 }

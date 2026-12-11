@@ -62,7 +62,7 @@ class SjekkStatusSendtJobTest : AbstractJobTest() {
         every { fiksReadClient.getDigisosSakMedSporingsId(any()) } returns
             mockk<DigisosSak> { every { digisosSoker } returns null }
         every { varslingService.varsleNyIkkeMottatt(any()) } just Runs
-        every { varslingService.varsleLost(any(), any()) } just Runs
+        every { varslingService.varsleSakAvklart(any(), any()) } just Runs
         every { metadataService.updateSoknadStatus(any(), any()) } answers { callOriginal() }
         metadataRepository.deleteAll()
         mockkObject(TimestampUtil)
@@ -146,7 +146,7 @@ class SjekkStatusSendtJobTest : AbstractJobTest() {
         assertThat(metadataRepository.findByIdOrNull(utenDigisosSoker.soknadId)?.status).isEqualTo(SoknadStatus.SENDT)
         verify(exactly = 1) { metadataService.updateSoknadStatus(medInnsynsfil.soknadId, SoknadStatus.MOTTATT_FSL) }
         verify(exactly = 1) { metadataService.updateSoknadStatus(any(), any()) }
-        verify(exactly = 1) { varslingService.varsleLost(medInnsynsfil, "Mottatt av fagsystem (innsynsfil)") }
+        verify(exactly = 1) { varslingService.varsleSakAvklart(medInnsynsfil.soknadId, "Mottatt av fagsystem (innsynsfil)") }
         verify(exactly = 1) { varslingService.varsleNyIkkeMottatt(utenDigisosSoker) }
         assertThat(capturedOutput.captured).isEqualTo(1)
     }
@@ -198,7 +198,7 @@ class SjekkStatusSendtJobTest : AbstractJobTest() {
         assertThat(metadataRepository.findByIdOrNull(mottattSoknad.soknadId)?.status).isEqualTo(SoknadStatus.MOTTATT_FSL)
         verify(exactly = 0) { metadataService.updateSoknadStatus(feiletSoknad.soknadId, any()) }
         verify(exactly = 0) { varslingService.varsleNyIkkeMottatt(feiletSoknad) }
-        verify(exactly = 1) { varslingService.varsleLost(mottattSoknad, "Mottatt av fagsystem (innsynsfil)") }
+        verify(exactly = 1) { varslingService.varsleSakAvklart(mottattSoknad.soknadId, "Mottatt av fagsystem (innsynsfil)") }
         assertThat(capturedOutput.captured).isEqualTo(1)
     }
 
@@ -237,8 +237,8 @@ class SjekkStatusSendtJobTest : AbstractJobTest() {
 
         assertThat(metadataRepository.findByIdOrNull(feiletSoknad.soknadId)?.status).isEqualTo(SoknadStatus.SENDT)
         assertThat(metadataRepository.findByIdOrNull(mottattSoknad.soknadId)?.status).isEqualTo(SoknadStatus.MOTTATT_FSL)
-        verify(exactly = 0) { varslingService.varsleLost(feiletSoknad, any()) }
-        verify(exactly = 1) { varslingService.varsleLost(mottattSoknad, "Mottatt av fagsystem (innsynsfil)") }
+        verify(exactly = 0) { varslingService.varsleSakAvklart(feiletSoknad.soknadId, any()) }
+        verify(exactly = 1) { varslingService.varsleSakAvklart(mottattSoknad.soknadId, "Mottatt av fagsystem (innsynsfil)") }
         assertThat(capturedOutput.captured).isEqualTo(1)
 
         every { metadataService.updateSoknadStatus(feiletSoknad.soknadId, SoknadStatus.MOTTATT_FSL) } answers { callOriginal() }

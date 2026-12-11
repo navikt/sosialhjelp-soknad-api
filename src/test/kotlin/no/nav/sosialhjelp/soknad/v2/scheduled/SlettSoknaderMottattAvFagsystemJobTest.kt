@@ -34,7 +34,7 @@ class SlettSoknaderMottattAvFagsystemJobTest : AbstractJobTest() {
 
     @BeforeEach
     fun setUp() {
-        every { varslingService.varsleLost(any(), any()) } just Runs
+        every { varslingService.varsleSakAvklart(any(), any()) } just Runs
         metadataRepository.deleteAll()
         soknadRepository.deleteAll()
     }
@@ -59,7 +59,7 @@ class SlettSoknaderMottattAvFagsystemJobTest : AbstractJobTest() {
 
             assertThat(soknadRepository.findByIdOrNull(soknadId)).isNull()
             assertThat(metadataRepository.findByIdOrNull(soknadId)!!.status).isEqualTo(SoknadStatus.MOTTATT_FSL)
-            verify(exactly = 1) { varslingService.varsleLost(match { it.soknadId == soknadId }, "Mottatt av fagsystem") }
+            verify(exactly = 1) { varslingService.varsleSakAvklart(soknadId, "Mottatt av fagsystem") }
         }
 
     @Test

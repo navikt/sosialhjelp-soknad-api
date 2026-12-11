@@ -7,7 +7,6 @@ import io.mockk.mockk
 import io.mockk.slot
 import io.mockk.verify
 import no.nav.sosialhjelp.soknad.v2.metadata.SoknadMetadata
-import no.nav.sosialhjelp.soknad.v2.metadata.SoknadMetadataService
 import no.nav.sosialhjelp.soknad.v2.metadata.SoknadStatus
 import no.nav.sosialhjelp.soknad.v2.metadata.SoknadType
 import no.nav.sosialhjelp.soknad.v2.metadata.Tidspunkt
@@ -15,11 +14,12 @@ import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import java.time.LocalDateTime
+import java.util.Optional
 import java.util.UUID
 
 class IkkeMottattSoknadVarslingServiceTest {
     private lateinit var slackClient: SlackClient
-    private lateinit var soknadMetadataService: SoknadMetadataService
+    private lateinit var slackVarselRepository: SlackVarselRepository
     private lateinit var varslingService: IkkeMottattSoknadVarslingService
 
     private val adminpanelUrl = "https://www.ansatt.nav.no/sosialhjelp/adminpanel/ikke-mottatte-soknader"
@@ -27,20 +27,24 @@ class IkkeMottattSoknadVarslingServiceTest {
     @BeforeEach
     fun setUp() {
         slackClient = mockk()
-        soknadMetadataService = mockk()
-        varslingService = IkkeMottattSoknadVarslingService(slackClient, soknadMetadataService, adminpanelUrl)
+        slackVarselRepository = mockk()
+        varslingService = IkkeMottattSoknadVarslingService(slackClient, slackVarselRepository, adminpanelUrl)
     }
 
     @Test
     fun `varsleNyIkkeMottatt poster melding uten personopplysninger og lagrer meldingstidspunkt`() {
-        val metadata = createMetadata(slackMessageTs = null)
+        val metadata = createMetadata()
         val meldingSlot = slot<String>()
+        val varselSlot = slot<SlackVarsel>()
+        every { slackVarselRepository.existsById(metadata.soknadId) } returns false
         every { slackClient.postMessage(capture(meldingSlot), null) } returns "1712345678.000100"
-        every { soknadMetadataService.updateSlackMessageTs(metadata.soknadId, "1712345678.000100") } just Runs
+        every { slackVarselRepository.save(capture(varselSlot)) } answers { firstArg() }
 
         varslingService.varsleNyIkkeMottatt(metadata)
 
-        verify(exactly = 1) { soknadMetadataService.updateSlackMessageTs(metadata.soknadId, "1712345678.000100") }
+        verify(exactly = 1) { slackVarselRepository.save(any()) }
+        assertThat(varselSlot.captured.soknadId).isEqualTo(metadata.soknadId)
+        assertThat(varselSlot.captured.messageTimestamp).isEqualTo("1712345678.000100")
         val melding = meldingSlot.captured
         assertThat(melding).contains(metadata.digisosId.toString())
         assertThat(melding).contains(metadata.soknadId.toString())
@@ -52,79 +56,87 @@ class IkkeMottattSoknadVarslingServiceTest {
     }
 
     @Test
-    fun `varsleNyIkkeMottatt sender ikke duplikat hvis slackMessageTs allerede er satt`() {
-        val metadata = createMetadata(slackMessageTs = "1712345678.000100")
+    fun `varsleNyIkkeMottatt sender ikke duplikat hvis varsel allerede er lagret`() {
+        val metadata = createMetadata()
+        every { slackVarselRepository.existsById(metadata.soknadId) } returns true
 
         varslingService.varsleNyIkkeMottatt(metadata)
 
         verify(exactly = 0) { slackClient.postMessage(any(), any()) }
-        verify(exactly = 0) { soknadMetadataService.updateSlackMessageTs(any(), any()) }
+        verify(exactly = 0) { slackVarselRepository.save(any()) }
     }
 
     @Test
-    fun `varsleNyIkkeMottatt lagrer ikke ts hvis Slack returnerer null`() {
-        val metadata = createMetadata(slackMessageTs = null)
+    fun `varsleNyIkkeMottatt lagrer ikke varsel hvis Slack returnerer null`() {
+        val metadata = createMetadata()
+        every { slackVarselRepository.existsById(metadata.soknadId) } returns false
         every { slackClient.postMessage(any(), null) } returns null
 
         varslingService.varsleNyIkkeMottatt(metadata)
 
-        verify(exactly = 0) { soknadMetadataService.updateSlackMessageTs(any(), any()) }
+        verify(exactly = 0) { slackVarselRepository.save(any()) }
     }
 
     @Test
     fun `varsleNyIkkeMottatt kaster ikke exception ved feil fra Slack`() {
-        val metadata = createMetadata(slackMessageTs = null)
+        val metadata = createMetadata()
+        every { slackVarselRepository.existsById(metadata.soknadId) } returns false
         every { slackClient.postMessage(any(), null) } throws RuntimeException("Slack nede")
 
         varslingService.varsleNyIkkeMottatt(metadata)
 
-        verify(exactly = 0) { soknadMetadataService.updateSlackMessageTs(any(), any()) }
+        verify(exactly = 0) { slackVarselRepository.save(any()) }
     }
 
     @Test
-    fun `varsleLost legger pa reaksjon og svarer i trad`() {
-        val metadata = createMetadata(slackMessageTs = "1712345678.000100")
+    fun `varsleSakAvklart legger pa reaksjon og svarer i trad`() {
+        val soknadId = UUID.randomUUID()
+        every { slackVarselRepository.findById(soknadId) } returns
+            Optional.of(SlackVarsel(soknadId = soknadId, messageTimestamp = "1712345678.000100"))
         every { slackClient.addReaction("1712345678.000100", "white_check_mark") } just Runs
         every {
             slackClient.postMessage(
                 ":white_check_mark: Sak løst: Kvittert ut manuelt i adminpanel",
-                threadTs = "1712345678.000100",
+                threadTimestamp = "1712345678.000100",
             )
         } returns "1712345678.000200"
 
-        varslingService.varsleLost(metadata, "Kvittert ut manuelt i adminpanel")
+        varslingService.varsleSakAvklart(soknadId, "Kvittert ut manuelt i adminpanel")
 
         verify(exactly = 1) { slackClient.addReaction("1712345678.000100", "white_check_mark") }
         verify(exactly = 1) {
             slackClient.postMessage(
                 ":white_check_mark: Sak løst: Kvittert ut manuelt i adminpanel",
-                threadTs = "1712345678.000100",
+                threadTimestamp = "1712345678.000100",
             )
         }
     }
 
     @Test
-    fun `varsleLost gjor ingenting nar slackMessageTs er null`() {
-        val metadata = createMetadata(slackMessageTs = null)
+    fun `varsleSakAvklart gjor ingenting nar soknad ikke er varslet`() {
+        val soknadId = UUID.randomUUID()
+        every { slackVarselRepository.findById(soknadId) } returns Optional.empty()
 
-        varslingService.varsleLost(metadata, "Mottatt av fagsystem")
+        varslingService.varsleSakAvklart(soknadId, "Mottatt av fagsystem")
 
         verify(exactly = 0) { slackClient.addReaction(any(), any()) }
         verify(exactly = 0) { slackClient.postMessage(any(), any()) }
     }
 
     @Test
-    fun `varsleLost poster trad-svar selv om addReaction feiler`() {
-        val metadata = createMetadata(slackMessageTs = "1712345678.000100")
+    fun `varsleSakAvklart poster trad-svar selv om addReaction feiler`() {
+        val soknadId = UUID.randomUUID()
+        every { slackVarselRepository.findById(soknadId) } returns
+            Optional.of(SlackVarsel(soknadId = soknadId, messageTimestamp = "1712345678.000100"))
         every { slackClient.addReaction(any(), any()) } throws RuntimeException("Slack feil")
-        every { slackClient.postMessage(any(), threadTs = "1712345678.000100") } returns "1712345678.000200"
+        every { slackClient.postMessage(any(), threadTimestamp = "1712345678.000100") } returns "1712345678.000200"
 
-        varslingService.varsleLost(metadata, "Mottatt av fagsystem")
+        varslingService.varsleSakAvklart(soknadId, "Mottatt av fagsystem")
 
-        verify(exactly = 1) { slackClient.postMessage(any(), threadTs = "1712345678.000100") }
+        verify(exactly = 1) { slackClient.postMessage(any(), threadTimestamp = "1712345678.000100") }
     }
 
-    private fun createMetadata(slackMessageTs: String?): SoknadMetadata =
+    private fun createMetadata(): SoknadMetadata =
         SoknadMetadata(
             soknadId = UUID.randomUUID(),
             personId = "12345678901",
@@ -138,6 +150,5 @@ class IkkeMottattSoknadVarslingServiceTest {
             mottakerKommunenummer = "0301",
             digisosId = UUID.randomUUID(),
             soknadType = SoknadType.STANDARD,
-            slackMessageTs = slackMessageTs,
         )
 }

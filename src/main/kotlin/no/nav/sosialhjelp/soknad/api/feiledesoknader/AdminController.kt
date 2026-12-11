@@ -38,7 +38,7 @@ class AdminController(
             return
         }
         soknadMetadataService.updateSoknadStatus(soknadId, SoknadStatus.MANUELT_KVITTERT_UT)
-        varslingService.varsleLost(metadata, "Kvittert ut manuelt i adminpanel")
+        varslingService.varsleSakAvklart(soknadId, "Kvittert ut manuelt i adminpanel")
     }
 
     companion object {

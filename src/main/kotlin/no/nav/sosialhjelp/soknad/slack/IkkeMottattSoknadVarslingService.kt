@@ -2,48 +2,54 @@ package no.nav.sosialhjelp.soknad.slack
 
 import no.nav.sosialhjelp.soknad.app.LoggingUtils.logger
 import no.nav.sosialhjelp.soknad.v2.metadata.SoknadMetadata
-import no.nav.sosialhjelp.soknad.v2.metadata.SoknadMetadataService
 import org.springframework.beans.factory.annotation.Value
+import org.springframework.data.repository.findByIdOrNull
 import org.springframework.stereotype.Service
 import java.time.format.DateTimeFormatter
+import java.util.UUID
 
 @Service
 class IkkeMottattSoknadVarslingService(
     private val slackClient: SlackClient,
-    private val soknadMetadataService: SoknadMetadataService,
-    @param:Value("\${slack.adminpanel-url:https://www.ansatt.nav.no/sosialhjelp/adminpanel/ikke-mottatte-soknader}")
+    private val slackVarselRepository: SlackVarselRepository,
+    @param:Value("\${slack.adminpanel-url}")
     private val adminpanelUrl: String,
 ) {
     fun varsleNyIkkeMottatt(metadata: SoknadMetadata) {
-        if (metadata.slackMessageTs != null) return
+        if (slackVarselRepository.existsById(metadata.soknadId)) return
 
         runCatching {
             val melding = lagIkkeMottattMelding(metadata)
-            val ts = slackClient.postMessage(melding)
-            if (!ts.isNullOrBlank()) {
-                soknadMetadataService.updateSlackMessageTs(metadata.soknadId, ts)
+            val timestamp = slackClient.postMessage(melding)
+            if (!timestamp.isNullOrBlank()) {
+                slackVarselRepository.save(
+                    SlackVarsel(
+                        soknadId = metadata.soknadId,
+                        messageTimestamp = timestamp,
+                    ),
+                )
             }
         }.onFailure { e ->
             log.error("Feil ved Slack-varsling for ikke-mottatt soknadId=${metadata.soknadId}", e)
         }
     }
 
-    fun varsleLost(
-        metadata: SoknadMetadata,
+    fun varsleSakAvklart(
+        soknadId: UUID,
         aarsak: String,
     ) {
-        val slackMessageTs = metadata.slackMessageTs ?: return
+        val messageTimestamp = slackVarselRepository.findByIdOrNull(soknadId)?.messageTimestamp ?: return
 
         runCatching {
-            slackClient.addReaction(slackMessageTs, RESOLVED_EMOJI)
+            slackClient.addReaction(messageTimestamp, RESOLVED_EMOJI)
         }.onFailure { e ->
-            log.error("Feil ved legging til Slack-reaksjon for soknadId=${metadata.soknadId}", e)
+            log.error("Feil ved legging til Slack-reaksjon for soknadId=$soknadId", e)
         }
 
         runCatching {
-            slackClient.postMessage(":white_check_mark: Sak løst: $aarsak", threadTs = slackMessageTs)
+            slackClient.postMessage(":white_check_mark: Sak løst: $aarsak", threadTimestamp = messageTimestamp)
         }.onFailure { e ->
-            log.error("Feil ved posting av tråd-svar i Slack for soknadId=${metadata.soknadId}", e)
+            log.error("Feil ved posting av tråd-svar i Slack for soknadId=$soknadId", e)
         }
     }
 

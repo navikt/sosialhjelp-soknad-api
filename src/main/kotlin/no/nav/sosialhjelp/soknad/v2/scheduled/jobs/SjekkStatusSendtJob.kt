@@ -23,7 +23,7 @@ class SjekkStatusSendtJob(
     private val varslingService: IkkeMottattSoknadVarslingService,
 ) : AbstractJob(leaderElection, JOB_NAME, logger) {
     // TODO Hver 4 time
-    @Scheduled(cron = "\${sjekk-status-sendt.cron:0 0 */1 * * MON-FRI}")
+    @Scheduled(cron = "0 0 */1 * * MON-FRI")
     fun doCheckSoknaderStatusSendt() {
         doInJob {
             val soknaderTooOld = metadataJobService.findOldSoknaderStatusSendt()
@@ -67,7 +67,7 @@ class SjekkStatusSendtJob(
 
     private fun SoknadMetadata.markAsMottatt() {
         runCatching { metadataJobService.updateSoknadStatus(soknadId, SoknadStatus.MOTTATT_FSL) }
-            .onSuccess { varslingService.varsleLost(this, "Mottatt av fagsystem (innsynsfil)") }
+            .onSuccess { varslingService.varsleSakAvklart(soknadId, "Mottatt av fagsystem (innsynsfil)") }
             .onFailure { e -> logger.error("Feil ved oppdatering av soknadId=$soknadId til status MOTTATT_FSL", e) }
     }
 

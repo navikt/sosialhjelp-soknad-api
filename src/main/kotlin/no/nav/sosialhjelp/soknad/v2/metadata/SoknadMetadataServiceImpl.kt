@@ -38,11 +38,6 @@ interface SoknadMetadataService {
     fun findOldSoknaderStatusSendt(): List<SoknadMetadata>
 
     fun getMetadataForSoknad(soknadId: UUID): SoknadMetadata
-
-    fun updateSlackMessageTs(
-        soknadId: UUID,
-        slackMessageTs: String,
-    )
 }
 
 interface SoknadMetadataJobService {
@@ -153,13 +148,6 @@ class SoknadMetadataServiceImpl(
         findMetadataOrError(soknadId)
             .run { copy(status = soknadStatus, tidspunkt = tidspunkt.copy(sistEndret = nowWithMillis())) }
             .also { metadataRepository.save(it) }
-    }
-
-    override fun updateSlackMessageTs(
-        soknadId: UUID,
-        slackMessageTs: String,
-    ) {
-        metadataRepository.updateSlackMessageTs(soknadId, slackMessageTs)
     }
 
     @Transactional(readOnly = true)

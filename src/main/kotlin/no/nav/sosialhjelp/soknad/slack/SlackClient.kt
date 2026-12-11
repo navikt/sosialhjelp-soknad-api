@@ -16,9 +16,9 @@ import java.time.Duration
 
 @Component
 class SlackClient(
-    @param:Value("\${slack.bot-token:}") private val botToken: String,
-    @param:Value("\${slack.channel-id:}") private val channelId: String,
-    @param:Value("\${slack.api-base-url:https://slack.com/api}") private val baseUrl: String,
+    @param:Value("\${slack.bot-token}") private val botToken: String,
+    @param:Value("\${slack.channel-id}") private val channelId: String,
+    @param:Value("\${slack.api-base-url}") private val baseUrl: String,
     webClientBuilder: WebClient.Builder,
 ) {
     private val isEnabled: Boolean = botToken.isNotBlank() && channelId.isNotBlank()
@@ -35,10 +35,10 @@ class SlackClient(
 
     fun postMessage(
         text: String,
-        threadTs: String? = null,
+        threadTimestamp: String? = null,
     ): String? {
         if (!isEnabled) {
-            log.debug("Hopper over chat.postMessage: Slack-varsling er deaktivert (mangler SLACK_BOT_TOKEN eller SLACK_CHANNEL_ID)")
+            log.warn("Hopper over chat.postMessage: Slack-varsling er deaktivert (mangler SLACK_BOT_TOKEN eller SLACK_CHANNEL_ID)")
             return null
         }
 
@@ -51,7 +51,7 @@ class SlackClient(
                     SlackPostMessageRequest(
                         channel = channelId,
                         text = text,
-                        threadTs = threadTs,
+                        threadTs = threadTimestamp,
                     ),
                 ).retrieve()
                 .bodyToMono<SlackPostMessageResponse>()
@@ -70,7 +70,7 @@ class SlackClient(
         emojiName: String,
     ) {
         if (!isEnabled) {
-            log.debug("Hopper over reactions.add: Slack-varsling er deaktivert (mangler SLACK_BOT_TOKEN eller SLACK_CHANNEL_ID)")
+            log.warn("Hopper over reactions.add: Slack-varsling er deaktivert (mangler SLACK_BOT_TOKEN eller SLACK_CHANNEL_ID)")
             return
         }
 

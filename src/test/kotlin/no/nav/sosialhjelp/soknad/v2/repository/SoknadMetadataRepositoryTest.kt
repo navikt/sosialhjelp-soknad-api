@@ -88,17 +88,4 @@ class SoknadMetadataRepositoryTest {
         assertThat(soknadRepository.findByIdOrNull(metadata.soknadId)).isNull()
         assertThat(kontaktRepository.findByIdOrNull(metadata.soknadId)).isNull()
     }
-
-    @Test
-    fun `Oppdatere slackMessageTs uten a endre status eller sistEndret`() {
-        val metadata = metadataRepository.save(opprettSoknadMetadata(status = SoknadStatus.SENDT, innsendtDato = nowWithMillis()))
-        val originalSistEndret = metadata.tidspunkt.sistEndret
-
-        metadataRepository.updateSlackMessageTs(metadata.soknadId, "1712345678.000100")
-
-        val updated = metadataRepository.findByIdOrNull(metadata.soknadId)!!
-        assertThat(updated.slackMessageTs).isEqualTo("1712345678.000100")
-        assertThat(updated.status).isEqualTo(SoknadStatus.SENDT)
-        assertThat(updated.tidspunkt.sistEndret).isEqualTo(originalSistEndret)
-    }
 }

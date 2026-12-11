@@ -64,9 +64,9 @@ class SlackClientTest {
                 .setBody("""{"ok": true, "ts": "1712345678.000200"}"""),
         )
 
-        val ts = slackClient.postMessage("Svar i tråd", threadTs = "1712345678.000100")
+        val timestamp = slackClient.postMessage("Svar i tråd", threadTimestamp = "1712345678.000100")
 
-        assertThat(ts).isEqualTo("1712345678.000200")
+        assertThat(timestamp).isEqualTo("1712345678.000200")
         val body = mockWebServer.takeRequest().body.readUtf8()
         assertThat(body).contains(""""thread_ts":"1712345678.000100"""")
     }
