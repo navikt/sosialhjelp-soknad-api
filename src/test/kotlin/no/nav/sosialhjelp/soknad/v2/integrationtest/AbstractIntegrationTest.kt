@@ -157,6 +157,22 @@ abstract class AbstractIntegrationTest(
             .returnResult()
             .responseBody!!
 
+    protected fun <T : Any> doGetList(
+        uri: String,
+        responseBodyClass: Class<T>,
+    ): List<T> =
+        webTestClient
+            .get()
+            .uri(uri)
+            .header("Authorization", "Bearer ${token.serialize()}")
+            .accept(MediaType.APPLICATION_JSON)
+            .exchange()
+            .expectStatus()
+            .isOk
+            .expectBodyList(responseBodyClass)
+            .returnResult()
+            .responseBody!!
+
     protected fun doGetFullResponse(
         uri: String,
     ): ResponseSpec =
@@ -181,6 +197,25 @@ abstract class AbstractIntegrationTest(
             .expectStatus()
             .isOk
             .expectBody(responseBodyClass)
+            .returnResult()
+            .responseBody!!
+
+    protected fun <T : Any> doPostList(
+        uri: String,
+        requestBody: Any,
+        responseBodyClass: Class<T>,
+    ): List<T> =
+        webTestClient
+            .post()
+            .uri(uri)
+            .header("Authorization", "Bearer ${token.serialize()}")
+            .contentType(MediaType.APPLICATION_JSON)
+            .accept(MediaType.APPLICATION_JSON)
+            .body(BodyInserters.fromValue(requestBody))
+            .exchange()
+            .expectStatus()
+            .isOk
+            .expectBodyList(responseBodyClass)
             .returnResult()
             .responseBody!!
 

@@ -43,6 +43,11 @@ class InformasjonRessurs(
         @RequestParam("sokestreng") sokestreng: String?,
     ): List<AdresseForslag> = adresseSokService.sokEtterAdresser(sokestreng)
 
+    @PostMapping("/adressesok")
+    fun adresseSokPost(
+        @RequestBody input: AdresseSokInput,
+    ): List<AdresseForslag> = adresseSokService.sokEtterAdresser(input.sokestreng)
+
     @PostMapping("/actions/logg")
     fun loggFraKlient(
         @RequestBody logg: Logg,
@@ -139,4 +144,8 @@ data class PabegyntSoknad(
     val soknadId: UUID,
     @get:JsonProperty("isKort")
     val isKort: Boolean,
+)
+
+data class AdresseSokInput(
+    val sokestreng: String?,
 )

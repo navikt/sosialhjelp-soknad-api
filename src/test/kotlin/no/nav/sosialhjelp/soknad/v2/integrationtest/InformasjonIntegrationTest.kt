@@ -1,5 +1,14 @@
 package no.nav.sosialhjelp.soknad.v2.integrationtest
 
+import com.ninjasquad.springmockk.MockkBean
+import io.mockk.every
+import no.nav.sosialhjelp.soknad.adressesok.AdressesokClient
+import no.nav.sosialhjelp.soknad.adressesok.domain.AdresseForslag
+import no.nav.sosialhjelp.soknad.adressesok.domain.AdresseForslagType
+import no.nav.sosialhjelp.soknad.adressesok.dto.AdressesokHitDto
+import no.nav.sosialhjelp.soknad.adressesok.dto.AdressesokResultDto
+import no.nav.sosialhjelp.soknad.adressesok.dto.VegadresseDto
+import no.nav.sosialhjelp.soknad.api.informasjon.AdresseSokInput
 import no.nav.sosialhjelp.soknad.api.informasjon.SessionResponse
 import no.nav.sosialhjelp.soknad.v2.metadata.SoknadStatus
 import no.nav.sosialhjelp.soknad.v2.metadata.SoknadStatus.INNSENDING_FEILET
@@ -15,6 +24,9 @@ import java.time.LocalDateTime
 import java.util.UUID
 
 class InformasjonIntegrationTest : AbstractIntegrationTest() {
+    @MockkBean
+    private lateinit var adressesokClient: AdressesokClient
+
     @BeforeEach
     fun setUp() {
         metadataRepository.deleteAll()
@@ -45,6 +57,67 @@ class InformasjonIntegrationTest : AbstractIntegrationTest() {
     }
 
     @Test
+    fun `Skal returnere riktige adresser for både GET og POST`() {
+        val vegadresse =
+            VegadresseDto(
+                matrikkelId = "matrikkelId",
+                husnummer = 1,
+                husbokstav = "B",
+                adressenavn = "Testveien",
+                kommunenavn = "Oslo",
+                kommunenummer = "0301",
+                postnummer = "0123",
+                poststed = "Oslo",
+                bydelsnummer = "030101",
+            )
+        every { adressesokClient.getAdressesokResult(any()) } returns
+            AdressesokResultDto(
+                hits =
+                    listOf(
+                        AdressesokHitDto(vegadresse, 1F),
+                        AdressesokHitDto(vegadresse.copy(husnummer = 2, husbokstav = null, bydelsnummer = null), 1F),
+                    ),
+                pageNumber = 1,
+                totalPages = 1,
+                totalHits = 2,
+            )
+
+        val forventetAdresse =
+            AdresseForslag(
+                adresse = "Testveien",
+                husnummer = "1",
+                husbokstav = "B",
+                kommunenummer = "0301",
+                kommunenavn = "Oslo",
+                postnummer = "0123",
+                poststed = "Oslo",
+                geografiskTilknytning = "030101",
+                bydelsnummer = "030101",
+                type = AdresseForslagType.GATEADRESSE,
+            )
+        val forventedeAdresser =
+            listOf(
+                forventetAdresse,
+                forventetAdresse.copy(husnummer = "2", husbokstav = null, geografiskTilknytning = "0301", bydelsnummer = null),
+            )
+
+        val getResponse =
+            doGetList(
+                uri = "$ADRESSESOK_URL?sokestreng=Testveien",
+                responseBodyClass = AdresseForslag::class.java,
+            )
+        val postResponse =
+            doPostList(
+                uri = ADRESSESOK_URL,
+                requestBody = AdresseSokInput(sokestreng = "Testveien"),
+                responseBodyClass = AdresseForslag::class.java,
+            )
+
+        assertThat(getResponse).containsExactlyElementsOf(forventedeAdresser)
+        assertThat(postResponse).containsExactlyElementsOf(forventedeAdresser)
+    }
+
+    @Test
     fun `Finnes det soknader som er for gamle skal disse slettes og ikke returneres`() {
         val soknadId1 = createMetadataAndSoknad(nowMinusDays(10), INNSENDING_FEILET, personId = USER_ID)
         val soknadId2 = createMetadataAndSoknad(nowMinusDays(10), OPPRETTET, personId = USER_ID)
@@ -71,6 +144,7 @@ class InformasjonIntegrationTest : AbstractIntegrationTest() {
 
     companion object {
         private const val URL = "/informasjon/session"
+        private const val ADRESSESOK_URL = "/informasjon/adressesok"
     }
 
     private fun createMetadataAndSoknad(
