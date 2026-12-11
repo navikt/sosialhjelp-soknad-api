@@ -1,12 +1,15 @@
 package no.nav.sosialhjelp.soknad.v2.scheduled
 
 import com.ninjasquad.springmockk.MockkBean
+import io.mockk.Runs
 import io.mockk.every
+import io.mockk.just
 import io.mockk.verify
 import kotlinx.coroutines.test.runTest
 import no.nav.sosialhjelp.soknad.innsending.digisosapi.FiksReadClient
 import no.nav.sosialhjelp.soknad.innsending.digisosapi.FiksSoknadStatus
 import no.nav.sosialhjelp.soknad.innsending.digisosapi.FiksSoknadStatusListe
+import no.nav.sosialhjelp.soknad.slack.IkkeMottattSoknadVarslingService
 import no.nav.sosialhjelp.soknad.v2.metadata.SoknadStatus
 import no.nav.sosialhjelp.soknad.v2.opprettSoknad
 import no.nav.sosialhjelp.soknad.v2.opprettSoknadMetadata
@@ -23,11 +26,15 @@ class SlettSoknaderMottattAvFagsystemJobTest : AbstractJobTest() {
     @MockkBean
     private lateinit var fiksReadClient: FiksReadClient
 
+    @MockkBean
+    private lateinit var varslingService: IkkeMottattSoknadVarslingService
+
     @Autowired
     private lateinit var slettMottatteSoknaderJob: SlettSoknaderMottattAvFagsystemJob
 
     @BeforeEach
     fun setUp() {
+        every { varslingService.varsleSakAvklart(any(), any()) } just Runs
         metadataRepository.deleteAll()
         soknadRepository.deleteAll()
     }
@@ -52,6 +59,7 @@ class SlettSoknaderMottattAvFagsystemJobTest : AbstractJobTest() {
 
             assertThat(soknadRepository.findByIdOrNull(soknadId)).isNull()
             assertThat(metadataRepository.findByIdOrNull(soknadId)!!.status).isEqualTo(SoknadStatus.MOTTATT_FSL)
+            verify(exactly = 1) { varslingService.varsleSakAvklart(soknadId, "Mottatt av fagsystem") }
         }
 
     @Test

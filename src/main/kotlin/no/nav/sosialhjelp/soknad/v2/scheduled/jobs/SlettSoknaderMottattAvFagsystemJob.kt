@@ -2,6 +2,7 @@ package no.nav.sosialhjelp.soknad.v2.scheduled.jobs
 
 import no.nav.sosialhjelp.soknad.app.LoggingUtils.logger
 import no.nav.sosialhjelp.soknad.innsending.digisosapi.DigisosApiJobService
+import no.nav.sosialhjelp.soknad.slack.IkkeMottattSoknadVarslingService
 import no.nav.sosialhjelp.soknad.v2.metadata.SoknadMetadata
 import no.nav.sosialhjelp.soknad.v2.metadata.SoknadMetadataService
 import no.nav.sosialhjelp.soknad.v2.metadata.SoknadStatus.MOTTATT_FSL
@@ -21,6 +22,7 @@ class SlettSoknaderMottattAvFagsystemJob(
     private val metadataJobService: SoknadMetadataService,
     private val soknadJobService: SoknadJobService,
     private val digisosApiService: DigisosApiJobService,
+    private val varslingService: IkkeMottattSoknadVarslingService,
 ) : AbstractJob(leaderElection, "Slette mottatte soknader", logger) {
     @Scheduled(cron = "0 */10 * * * *")
     fun slettSoknaderSomErMottattAvFagsystem() = doInJob { findAndDeleteMottatteSoknader() }
@@ -32,7 +34,7 @@ class SlettSoknaderMottattAvFagsystemJob(
             .mapNotNull { metadata -> metadata.getDigisosId() }
             .let { digisosIdsSendt -> digisosApiService.getDigisosIdsStatusMottatt(digisosIdsSendt) }
             .let { digisosIdsMottatt -> metadatas.findSoknadIdsForDigisosIds(digisosIdsMottatt) }
-            .also { soknadIdsMottatt -> handleMottatteIds(soknadIdsMottatt) }
+            .also { mottatteIds -> handleMottatteIds(mottatteIds) }
     }
 
     // Kastes det exception her...
@@ -48,7 +50,10 @@ class SlettSoknaderMottattAvFagsystemJob(
         if (mottatteIds.isNotEmpty()) {
             soknadJobService.deleteSoknaderByIds(mottatteIds)
             logger.info("Slettet ${mottatteIds.size} med status MOTTATT hos FIKS")
-            mottatteIds.forEach { metadataJobService.updateSoknadStatus(it, MOTTATT_FSL) }
+            mottatteIds.forEach { soknadId ->
+                metadataJobService.updateSoknadStatus(soknadId, MOTTATT_FSL)
+                varslingService.varsleSakAvklart(soknadId, "Mottatt av fagsystem")
+            }
         }
     }
 
