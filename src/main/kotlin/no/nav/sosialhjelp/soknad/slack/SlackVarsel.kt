@@ -2,12 +2,12 @@ package no.nav.sosialhjelp.soknad.slack
 
 import no.nav.sosialhjelp.soknad.v2.config.repository.DomainRoot
 import no.nav.sosialhjelp.soknad.v2.config.repository.UpsertRepository
+import no.nav.sosialhjelp.soknad.v2.json.generate.TimestampUtil.nowWithMillis
 import org.springframework.data.annotation.Id
 import org.springframework.data.relational.core.mapping.Table
 import org.springframework.data.repository.ListCrudRepository
 import org.springframework.stereotype.Repository
 import java.time.LocalDateTime
-import java.time.temporal.ChronoUnit
 import java.util.UUID
 
 @Repository
@@ -19,7 +19,7 @@ interface SlackVarselRepository :
 data class SlackVarsel(
     @Id val soknadId: UUID,
     val messageTimestamp: String,
-    val opprettet: LocalDateTime = LocalDateTime.now().truncatedTo(ChronoUnit.MILLIS),
+    val opprettet: LocalDateTime = nowWithMillis(),
 ) : DomainRoot {
     override fun getDbId() = soknadId
 }

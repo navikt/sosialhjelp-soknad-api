@@ -166,7 +166,5 @@ spec:
       value: "http://sosialhjelp-upload-dev"
     - name: SOSIALHJELP_UPLOAD_AUDIENCE
       value: "dev-gcp:teamdigisos:sosialhjelp-upload-dev"
-    - name: SLACK_CHANNEL_ID
-      value: "C0CP57G12UA"
     - name: SLACK_ADMINPANEL_URL
       value: "https://www.ansatt.dev.nav.no/sosialhjelp/adminpanel/ikke-mottatte-soknader"

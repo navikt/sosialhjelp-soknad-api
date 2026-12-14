@@ -164,5 +164,3 @@ spec:
       value: "http://sosialhjelp-upload"
     - name: SOSIALHJELP_UPLOAD_AUDIENCE
       value: "prod-gcp:teamdigisos:sosialhjelp-upload"
-    - name: SLACK_CHANNEL_ID
-      value: "C0CPYN48B9N"
