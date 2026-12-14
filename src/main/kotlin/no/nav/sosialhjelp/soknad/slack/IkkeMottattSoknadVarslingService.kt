@@ -16,9 +16,8 @@ class IkkeMottattSoknadVarslingService(
     private val adminpanelUrl: String,
 ) {
     fun varsleNyIkkeMottatt(metadata: SoknadMetadata) {
-        if (slackVarselRepository.existsById(metadata.soknadId)) return
-
         runCatching {
+            if (slackVarselRepository.existsById(metadata.soknadId)) return
             val melding = lagIkkeMottattMelding(metadata)
             val timestamp = slackClient.postMessage(melding)
             if (!timestamp.isNullOrBlank()) {
@@ -38,7 +37,10 @@ class IkkeMottattSoknadVarslingService(
         soknadId: UUID,
         aarsak: String,
     ) {
-        val messageTimestamp = slackVarselRepository.findByIdOrNull(soknadId)?.messageTimestamp ?: return
+        val messageTimestamp =
+            runCatching { slackVarselRepository.findByIdOrNull(soknadId)?.messageTimestamp }
+                .onFailure { e -> log.error("Feil ved henting av Slack-varsel for soknadId=$soknadId", e) }
+                .getOrNull() ?: return
 
         runCatching {
             slackClient.addReaction(messageTimestamp, RESOLVED_EMOJI)

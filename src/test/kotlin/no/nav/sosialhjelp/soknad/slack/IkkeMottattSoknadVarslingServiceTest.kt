@@ -136,6 +136,19 @@ class IkkeMottattSoknadVarslingServiceTest {
         verify(exactly = 1) { slackClient.postMessage(any(), threadTimestamp = "1712345678.000100") }
     }
 
+    @Test
+    fun `varsleNyIkkeMottatt og varsleSakAvklart kaster ikke exception ved databasefeil`() {
+        val metadata = createMetadata()
+        every { slackVarselRepository.existsById(metadata.soknadId) } throws RuntimeException("DB nede")
+        every { slackVarselRepository.findById(metadata.soknadId) } throws RuntimeException("DB nede")
+
+        varslingService.varsleNyIkkeMottatt(metadata)
+        varslingService.varsleSakAvklart(metadata.soknadId, "Mottatt av fagsystem")
+
+        verify(exactly = 0) { slackClient.postMessage(any(), any()) }
+        verify(exactly = 0) { slackClient.addReaction(any(), any()) }
+    }
+
     private fun createMetadata(): SoknadMetadata =
         SoknadMetadata(
             soknadId = UUID.randomUUID(),
