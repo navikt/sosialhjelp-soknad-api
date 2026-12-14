@@ -1,5 +1,5 @@
 {
-  "description": "Skriv månedlige oppsummeringer av KI-nyheter for utviklere på norsk med fungerende kildelenker",
+  "description": "Månedlige oppsummeringer av KI-nyheter (AI news) for utviklere, med kildelenker som virker. Bruk når du skriver nyhetssaker eller vil vite hva som er nytt i Copilot, coding agents og skills.",
   "domain": "general",
   "tags": ["ai", "news", "research", "monthly-summary"],
   "references": [
