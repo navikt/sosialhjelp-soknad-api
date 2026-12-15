@@ -18,7 +18,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - name: Build kotlin, and run tests/lint
-        uses: navikt/sosialhjelp-ci/actions/build-kotlin@v21
+        uses: navikt/sosialhjelp-ci/actions/build-kotlin@9005b15502fd483ff69b731bed79b83a513212a5
         with:
           lint: false
-          java-version: '21'
+          java-version: '25'

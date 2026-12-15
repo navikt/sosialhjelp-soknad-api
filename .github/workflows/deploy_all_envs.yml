@@ -18,8 +18,10 @@ jobs:
     outputs:
       image: ${{ steps.build-image.outputs.image }}
     steps:
-      - uses: navikt/sosialhjelp-ci/actions/build-for-deploy-kotlin@v21
+      - uses: navikt/sosialhjelp-ci/actions/build-for-deploy-kotlin@9005b15502fd483ff69b731bed79b83a513212a5 # Java version input
         id: build-image
+        with:
+          java-version: '25'
         env:
           ORG_GRADLE_PROJECT_githubUser: x-access-token
           ORG_GRADLE_PROJECT_githubPassword: ${{ secrets.GITHUB_TOKEN }}

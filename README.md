@@ -16,7 +16,7 @@ Interne henvendelser kan sendes via Slack i kanalen #team_digisos.
 ## Teknologi:
 
 * Java/Kotlin
-* JDK 21
+* JDK 25
 * Gradle
 * Spring Boot
 * PostgreSQL db
@@ -24,7 +24,7 @@ Interne henvendelser kan sendes via Slack i kanalen #team_digisos.
 
 ### Krav
 
-* Java (JDK) 21
+* Java (JDK) 25
 
 ### Kjøring lokalt mot mock-alt
 
