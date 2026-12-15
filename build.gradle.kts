@@ -22,8 +22,8 @@ buildscript {
 }
 
 java {
-    sourceCompatibility = JavaVersion.VERSION_21
-    targetCompatibility = JavaVersion.VERSION_21
+    sourceCompatibility = JavaVersion.VERSION_25
+    targetCompatibility = JavaVersion.VERSION_25
 }
 
 spotless {
@@ -161,8 +161,12 @@ group = "no.nav.sosialhjelp"
 version = "18.1.0-SNAPSHOT"
 description = "sosialhjelp-soknad-api"
 
+kotlin {
+    jvmToolchain(25)
+}
+
 tasks.withType<KotlinCompile> {
-    compilerOptions.jvmTarget.set(JvmTarget.JVM_21)
+    compilerOptions.jvmTarget.set(JvmTarget.JVM_25)
 }
 
 tasks.withType<Test> {
