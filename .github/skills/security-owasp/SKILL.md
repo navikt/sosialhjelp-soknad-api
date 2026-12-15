@@ -1,6 +1,6 @@
 ---
 name: security-owasp
-description: OWASP Top 10:2025 kodenivå-mønstre for Kotlin, Go, Java og Node.js — tilgangskontroll, forsyningskjede, injeksjon og feilhåndtering
+description: Bruk når du skriver eller sjekker Kotlin-, Go-, Java- eller Node.js-kode mot OWASP Top 10:2025 (tilgangskontroll, injeksjon, supply chain, feilhåndtering). Ikke for pakkeoppgradering (npm audit, Dependabot) eller sjekk av diff før merge.
 license: MIT
 metadata:
   domain: auth
@@ -46,7 +46,7 @@ func fetchExternal(targetURL string) error {
 
 - Deny by default — require explicit grants, not explicit denials
 - Resource-level checks — not just "is authenticated" but "owns this resource"
-- M2M tokens — validate `azp` claim against `AZURE_APP_PRE_AUTHORIZED_APPS`
+- M2M tokens — detect with `idtyp == "app"`; restrict endpoints to specific callers with `permissions.roles` and the `roles` claim (Entra ID already limits token issuance to inbound `accessPolicy` apps; use `azp` only for per-caller decisions compared with an exact client ID)
 - SSRF — validate outbound URLs; use Nais `accessPolicy.outbound` as defense-in-depth
 
 ## A02: Security Misconfiguration
@@ -220,7 +220,7 @@ fun process(data: String): Result {
 ## Quick Reference Checklist
 
 - [ ] **A01** — Resource-level access checks on every endpoint (not just auth)
-- [ ] **A01** — M2M tokens validate `azp` against pre-authorized apps
+- [ ] **A01** — M2M endpoints restricted to specific callers check `idtyp == "app"` and `roles` (from `permissions.roles`)
 - [ ] **A01** — Outbound URLs validated; Nais egress policy configured
 - [ ] **A02** — CORS restricted to known origins
 - [ ] **A02** — Debug endpoints not on public ingress
