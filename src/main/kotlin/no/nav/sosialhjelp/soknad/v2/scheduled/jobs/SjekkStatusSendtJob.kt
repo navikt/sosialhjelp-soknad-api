@@ -22,8 +22,8 @@ class SjekkStatusSendtJob(
     private val fiksReadClient: FiksReadClient,
     private val varslingService: IkkeMottattSoknadVarslingService,
 ) : AbstractJob(leaderElection, JOB_NAME, logger) {
-    // TODO Hver 4 time
-    @Scheduled(cron = "0 0 */1 * * MON-FRI")
+    // TODO Hver 4 time (MIDLERTIDIG 5 min for preprod-testing — sett tilbake til "0 0 */1 * * MON-FRI" før merge)
+    @Scheduled(cron = "0 */5 * * * *")
     fun doCheckSoknaderStatusSendt() {
         doInJob {
             val soknaderTooOld = metadataJobService.findOldSoknaderStatusSendt()
