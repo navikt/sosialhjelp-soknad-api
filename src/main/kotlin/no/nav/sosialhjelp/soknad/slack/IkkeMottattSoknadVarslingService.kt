@@ -62,7 +62,6 @@ class IkkeMottattSoknadVarslingService(
             appendLine("• *Kommunenummer:* ${metadata.mottakerKommunenummer ?: "Ukjent"}")
             appendLine("• *Innsendt:* $innsendt")
             appendLine("• *Søknadstype:* ${metadata.soknadType}")
-            appendLine("• *DigisosId:* `${metadata.digisosId}`")
             appendLine("• *SoknadId:* `${metadata.soknadId}`")
             append("<$adminpanelUrl|Åpne i adminpanel>")
         }

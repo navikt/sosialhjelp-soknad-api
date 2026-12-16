@@ -46,13 +46,13 @@ class IkkeMottattSoknadVarslingServiceTest {
         assertThat(varselSlot.captured.soknadId).isEqualTo(metadata.soknadId)
         assertThat(varselSlot.captured.messageTimestamp).isEqualTo("1712345678.000100")
         val melding = meldingSlot.captured
-        assertThat(melding).contains(metadata.digisosId.toString())
         assertThat(melding).contains(metadata.soknadId.toString())
         assertThat(melding).contains("0301")
         assertThat(melding).contains("STANDARD")
         assertThat(melding).contains("01.04.2026 12:30")
         assertThat(melding).contains(adminpanelUrl)
         assertThat(melding).doesNotContain(metadata.personId)
+        assertThat(melding).doesNotContain(metadata.digisosId.toString())
     }
 
     @Test
