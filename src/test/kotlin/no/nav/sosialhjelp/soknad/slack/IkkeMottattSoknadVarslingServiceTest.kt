@@ -32,7 +32,7 @@ class IkkeMottattSoknadVarslingServiceTest {
     }
 
     @Test
-    fun `varsleNyIkkeMottatt poster melding uten personopplysninger og lagrer meldingstidspunkt`() {
+    fun `varsleNyIkkeMottatt poster melding uten personopplysninger og lagrer meldings-id`() {
         val metadata = createMetadata()
         val meldingSlot = slot<String>()
         val varselSlot = slot<SlackVarsel>()
@@ -44,7 +44,7 @@ class IkkeMottattSoknadVarslingServiceTest {
 
         verify(exactly = 1) { slackVarselRepository.save(any()) }
         assertThat(varselSlot.captured.soknadId).isEqualTo(metadata.soknadId)
-        assertThat(varselSlot.captured.messageTimestamp).isEqualTo("1712345678.000100")
+        assertThat(varselSlot.captured.messageId).isEqualTo("1712345678.000100")
         val melding = meldingSlot.captured
         assertThat(melding).contains(metadata.soknadId.toString())
         assertThat(melding).contains("0301")
@@ -92,7 +92,7 @@ class IkkeMottattSoknadVarslingServiceTest {
     fun `varsleSakAvklart legger pa reaksjon og svarer i trad`() {
         val soknadId = UUID.randomUUID()
         every { slackVarselRepository.findById(soknadId) } returns
-            Optional.of(SlackVarsel(soknadId = soknadId, messageTimestamp = "1712345678.000100"))
+            Optional.of(SlackVarsel(soknadId = soknadId, messageId = "1712345678.000100"))
         every { slackClient.addReaction("1712345678.000100", "white_check_mark") } just Runs
         every {
             slackClient.postMessage(
@@ -127,7 +127,7 @@ class IkkeMottattSoknadVarslingServiceTest {
     fun `varsleSakAvklart poster trad-svar selv om addReaction feiler`() {
         val soknadId = UUID.randomUUID()
         every { slackVarselRepository.findById(soknadId) } returns
-            Optional.of(SlackVarsel(soknadId = soknadId, messageTimestamp = "1712345678.000100"))
+            Optional.of(SlackVarsel(soknadId = soknadId, messageId = "1712345678.000100"))
         every { slackClient.addReaction(any(), any()) } throws RuntimeException("Slack feil")
         every { slackClient.postMessage(any(), threadTimestamp = "1712345678.000100") } returns "1712345678.000200"
 

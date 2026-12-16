@@ -18,7 +18,8 @@ interface SlackVarselRepository :
 @Table("slack_varsel")
 data class SlackVarsel(
     @Id val soknadId: UUID,
-    val messageTimestamp: String,
+    // Slacks unike meldings-ID ("ts", f.eks. "1712345678.000100") som kreves eksakt som streng for reaksjoner og trådsvar
+    val messageId: String,
     val opprettet: LocalDateTime = nowWithMillis(),
 ) : DomainRoot {
     override fun getDbId() = soknadId

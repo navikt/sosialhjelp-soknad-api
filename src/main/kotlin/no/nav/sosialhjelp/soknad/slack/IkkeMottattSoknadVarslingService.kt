@@ -19,12 +19,12 @@ class IkkeMottattSoknadVarslingService(
         runCatching {
             if (slackVarselRepository.existsById(metadata.soknadId)) return
             val melding = lagIkkeMottattMelding(metadata)
-            val timestamp = slackClient.postMessage(melding)
-            if (!timestamp.isNullOrBlank()) {
+            val messageId = slackClient.postMessage(melding)
+            if (!messageId.isNullOrBlank()) {
                 slackVarselRepository.save(
                     SlackVarsel(
                         soknadId = metadata.soknadId,
-                        messageTimestamp = timestamp,
+                        messageId = messageId,
                     ),
                 )
             }
@@ -37,19 +37,19 @@ class IkkeMottattSoknadVarslingService(
         soknadId: UUID,
         aarsak: String,
     ) {
-        val messageTimestamp =
-            runCatching { slackVarselRepository.findByIdOrNull(soknadId)?.messageTimestamp }
+        val messageId =
+            runCatching { slackVarselRepository.findByIdOrNull(soknadId)?.messageId }
                 .onFailure { e -> log.error("Feil ved henting av Slack-varsel for soknadId=$soknadId", e) }
                 .getOrNull() ?: return
 
         runCatching {
-            slackClient.addReaction(messageTimestamp, RESOLVED_EMOJI)
+            slackClient.addReaction(messageId, RESOLVED_EMOJI)
         }.onFailure { e ->
             log.error("Feil ved legging til Slack-reaksjon for soknadId=$soknadId", e)
         }
 
         runCatching {
-            slackClient.postMessage(":white_check_mark: Sak løst: $aarsak", threadTimestamp = messageTimestamp)
+            slackClient.postMessage(":white_check_mark: Sak løst: $aarsak", threadTimestamp = messageId)
         }.onFailure { e ->
             log.error("Feil ved posting av tråd-svar i Slack for soknadId=$soknadId", e)
         }

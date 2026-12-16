@@ -25,7 +25,7 @@ class SlackVarselRepositoryTest {
     @Test
     fun `Lagre og hente SlackVarsel for soknadId`() {
         val metadata = metadataRepository.save(opprettSoknadMetadata())
-        val varsel = SlackVarsel(soknadId = metadata.soknadId, messageTimestamp = "1712345678.000100")
+        val varsel = SlackVarsel(soknadId = metadata.soknadId, messageId = "1712345678.000100")
 
         slackVarselRepository.save(varsel)
 
@@ -33,13 +33,13 @@ class SlackVarselRepositoryTest {
         val lagret = slackVarselRepository.findByIdOrNull(metadata.soknadId)
         assertThat(lagret).isNotNull
         assertThat(lagret!!.soknadId).isEqualTo(metadata.soknadId)
-        assertThat(lagret.messageTimestamp).isEqualTo("1712345678.000100")
+        assertThat(lagret.messageId).isEqualTo("1712345678.000100")
     }
 
     @Test
     fun `Sletting av SoknadMetadata sletter tilhorende SlackVarsel`() {
         val metadata = metadataRepository.save(opprettSoknadMetadata())
-        slackVarselRepository.save(SlackVarsel(soknadId = metadata.soknadId, messageTimestamp = "1712345678.000100"))
+        slackVarselRepository.save(SlackVarsel(soknadId = metadata.soknadId, messageId = "1712345678.000100"))
         assertThat(slackVarselRepository.existsById(metadata.soknadId)).isTrue()
 
         metadataRepository.deleteById(metadata.soknadId)
