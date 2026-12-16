@@ -19,8 +19,9 @@ jobs:
     permissions:
       id-token: write
       contents: write
-    uses: navikt/sosialhjelp-ci/.github/workflows/deploy_app.yml@v21
+    uses: navikt/sosialhjelp-ci/.github/workflows/deploy_app.yml@9005b15502fd483ff69b731bed79b83a513212a5 # Java version input
     with:
+      java-version: '25'
       cluster-name: dev-gcp
       resource-name: ${{ inputs.config-file-name }}
     secrets: inherit
