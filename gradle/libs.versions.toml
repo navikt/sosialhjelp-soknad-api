@@ -1,11 +1,11 @@
 [versions]
 commons_text = "1.15.0"
 coroutines = "1.11.0"
-fasterxml_jackson = "2.23.0"
+fasterxml_jackson = "2.23.1"
 fiks_kryptering = "2.5.0"
 filformat = "1.20261029.69"
 flyway = "13.13.0"
-jackson = "3.3.0"
+jackson = "3.3.1"
 jakarta_servlet = "6.1.0"
 java_jwt = "4.6.2"
 jsonassert = "1.5.3"
