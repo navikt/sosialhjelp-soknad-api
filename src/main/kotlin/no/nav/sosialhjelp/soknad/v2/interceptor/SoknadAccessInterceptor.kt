@@ -2,6 +2,7 @@ package no.nav.sosialhjelp.soknad.v2.interceptor
 
 import jakarta.servlet.http.HttpServletRequest
 import jakarta.servlet.http.HttpServletResponse
+import no.nav.sosialhjelp.soknad.api.feiledesoknader.AdminController.Companion.ADMIN_BASE_PATH
 import no.nav.sosialhjelp.soknad.app.config.SoknadApiHandlerInterceptor
 import no.nav.sosialhjelp.soknad.app.exceptions.AuthorizationException
 import no.nav.sosialhjelp.soknad.v2.metadata.SoknadMetadataServiceImpl
@@ -23,6 +24,7 @@ class SoknadAccessInterceptor(
         handler: Any,
     ): Boolean {
         if (request.method == "OPTIONS") return true
+        if (request.isAdminPath()) return true
 
         getSoknadId(request)
             ?.convertStringToUUID()
@@ -61,6 +63,8 @@ class SoknadAccessInterceptor(
         private val OPEN_STATUS = listOf(SoknadStatus.OPPRETTET, SoknadStatus.INNSENDING_FEILET)
     }
 }
+
+private fun HttpServletRequest.isAdminPath(): Boolean = servletPath == ADMIN_BASE_PATH || servletPath.startsWith("$ADMIN_BASE_PATH/")
 
 private fun getSoknadId(request: HttpServletRequest): String? {
     val pathVariables = request.getAttribute(HandlerMapping.URI_TEMPLATE_VARIABLES_ATTRIBUTE) as? Map<*, *>

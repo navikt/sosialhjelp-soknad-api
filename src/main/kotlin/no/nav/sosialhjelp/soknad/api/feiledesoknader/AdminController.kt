@@ -1,6 +1,7 @@
 package no.nav.sosialhjelp.soknad.api.feiledesoknader
 
 import no.nav.sosialhjelp.soknad.api.feiledesoknader.AdminController.Companion.ADMIN_BASE_PATH
+import no.nav.sosialhjelp.soknad.slack.IkkeMottattSoknadVarslingService
 import no.nav.sosialhjelp.soknad.v2.json.generate.TimestampUtil.nowWithMillis
 import no.nav.sosialhjelp.soknad.v2.metadata.SoknadMetadata
 import no.nav.sosialhjelp.soknad.v2.metadata.SoknadMetadataService
@@ -19,6 +20,7 @@ import java.util.UUID
 @RequestMapping(ADMIN_BASE_PATH, produces = [MediaType.APPLICATION_JSON_VALUE])
 class AdminController(
     private val soknadMetadataService: SoknadMetadataService,
+    private val varslingService: IkkeMottattSoknadVarslingService,
 ) {
     @GetMapping(UNRESOLVED_PATH)
     fun hentIkkeMottattSoknader(): List<IkkeMottattSoknadDto> =
@@ -31,7 +33,12 @@ class AdminController(
     fun resolveApplication(
         @PathVariable soknadId: UUID,
     ) {
+        val metadata = soknadMetadataService.getMetadataForSoknad(soknadId)
+        if (metadata.status in listOf(SoknadStatus.MANUELT_KVITTERT_UT, SoknadStatus.MOTTATT_FSL)) {
+            return
+        }
         soknadMetadataService.updateSoknadStatus(soknadId, SoknadStatus.MANUELT_KVITTERT_UT)
+        varslingService.varsleSakAvklart(soknadId, "Kvittert ut manuelt i adminpanel")
     }
 
     companion object {

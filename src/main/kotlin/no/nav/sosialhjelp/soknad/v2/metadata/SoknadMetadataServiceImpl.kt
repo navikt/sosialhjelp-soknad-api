@@ -36,6 +36,8 @@ interface SoknadMetadataService {
     ): List<SoknadMetadata>
 
     fun findOldSoknaderStatusSendt(): List<SoknadMetadata>
+
+    fun getMetadataForSoknad(soknadId: UUID): SoknadMetadata
 }
 
 interface SoknadMetadataJobService {
@@ -61,7 +63,7 @@ class SoknadMetadataServiceImpl(
         ).let { metadataRepository.save(it) }
 
     @Transactional(readOnly = true)
-    fun getMetadataForSoknad(soknadId: UUID): SoknadMetadata = findMetadataOrError(soknadId)
+    override fun getMetadataForSoknad(soknadId: UUID): SoknadMetadata = findMetadataOrError(soknadId)
 
     @Transactional(readOnly = true)
     fun getMetadatasForIds(soknadIds: List<UUID>): List<SoknadMetadata> = metadataRepository.findAllById(soknadIds)

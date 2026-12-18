@@ -29,3 +29,9 @@ springdoc:
 
 idporten:
   audience: ${IDPORTEN_CLIENT_ID}
+
+slack:
+  bot-token: ${SLACK_BOT_TOKEN:}
+  channel-id: ${SLACK_CHANNEL_ID:}
+  adminpanel-url: ${SLACK_ADMINPANEL_URL:https://www.ansatt.nav.no/sosialhjelp/adminpanel/ikke-mottatte-soknader}
+  api-base-url: https://slack.com/api

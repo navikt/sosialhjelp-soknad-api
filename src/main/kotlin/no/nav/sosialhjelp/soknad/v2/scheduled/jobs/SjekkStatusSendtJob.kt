@@ -3,6 +3,7 @@ package no.nav.sosialhjelp.soknad.v2.scheduled.jobs
 import no.nav.sosialhjelp.soknad.app.LoggingUtils.logger
 import no.nav.sosialhjelp.soknad.innsending.digisosapi.FiksReadClient
 import no.nav.sosialhjelp.soknad.metrics.SoknadMottattMetricsService
+import no.nav.sosialhjelp.soknad.slack.IkkeMottattSoknadVarslingService
 import no.nav.sosialhjelp.soknad.v2.metadata.GAMMEL_SOKNAD_ARBEIDSDAGER
 import no.nav.sosialhjelp.soknad.v2.metadata.SoknadMetadata
 import no.nav.sosialhjelp.soknad.v2.metadata.SoknadMetadataService
@@ -11,6 +12,7 @@ import no.nav.sosialhjelp.soknad.v2.scheduled.AbstractJob
 import no.nav.sosialhjelp.soknad.v2.scheduled.LeaderElection
 import org.springframework.scheduling.annotation.Scheduled
 import org.springframework.stereotype.Component
+import org.springframework.web.reactive.function.client.WebClientResponseException
 
 @Component
 class SjekkStatusSendtJob(
@@ -18,6 +20,7 @@ class SjekkStatusSendtJob(
     private val metadataJobService: SoknadMetadataService,
     private val metricsService: SoknadMottattMetricsService,
     private val fiksReadClient: FiksReadClient,
+    private val varslingService: IkkeMottattSoknadVarslingService,
 ) : AbstractJob(leaderElection, JOB_NAME, logger) {
     // TODO Hver 4 time
     @Scheduled(cron = "0 0 */1 * * MON-FRI")
@@ -28,13 +31,19 @@ class SjekkStatusSendtJob(
             if (soknaderTooOld.isNotEmpty()) {
                 logger.info("Fant ${soknaderTooOld.size} soknader med status SENDT som er eldre enn $GAMMEL_SOKNAD_ARBEIDSDAGER arbeidsdager. Sjekker om de har innsynsfil.")
 
-                val soknaderHasInnsynsfil = soknaderTooOld.filter { it.hasInnsynsfil() }
-                logger.info("Fant ${soknaderHasInnsynsfil.size} soknader med status SENDT som har innsynsfil. Oppdaterer status til MOTTATT_FSL.")
-                soknaderHasInnsynsfil.forEach { it.markAsMottatt() }
+                val innsynsfilStatus = soknaderTooOld.associateWith { it.hasInnsynsfil() }
+                val soknaderHasInnsynsfil = innsynsfilStatus.filterValues { it == true }.keys
+                val soknaderUtenInnsynsfil = innsynsfilStatus.filterValues { it == false }.keys
 
-                soknaderTooOld
-                    .minus(soknaderHasInnsynsfil.toSet())
-                    .also { logger.info("Fant ${it.size} soknader med status SENDT som ikke har innsynsfil. Oppdaterer metrics.") }
+                if (soknaderHasInnsynsfil.isNotEmpty()) {
+                    logger.info("Fant ${soknaderHasInnsynsfil.size} soknader med status SENDT som har innsynsfil. Markerer som MOTTATT_FSL.")
+                    soknaderHasInnsynsfil.forEach { it.markAsMottatt() }
+                }
+
+                if (soknaderUtenInnsynsfil.isNotEmpty()) {
+                    logger.info("Fant ${soknaderUtenInnsynsfil.size} soknader med status SENDT som ikke har innsynsfil. Sjekk Slack-varsling for mer informasjon.")
+                    soknaderUtenInnsynsfil.forEach { varslingService.varsleNyIkkeMottatt(it) }
+                }
             }
 
             metadataJobService
@@ -44,15 +53,21 @@ class SjekkStatusSendtJob(
     }
 
     // finnes digisosSak.digisosSoker.metadata - så finnes også innsynsfilen
-    private fun SoknadMetadata.hasInnsynsfil(): Boolean =
+    private fun SoknadMetadata.hasInnsynsfil(): Boolean? =
         runCatching { fiksReadClient.getDigisosSakMedSporingsId(getDigisosId()).digisosSoker?.metadata != null }
             .getOrElse { e ->
-                logger.error("Feil ved henting av DigisosSak fra Fiks. digisosId=$digisosId", e)
-                false
+                if (e.cause is WebClientResponseException.NotFound) {
+                    logger.warn("DigisosSak ikke funnet hos Fiks (404). Behandler som manglende innsynsfil. digisosId=$digisosId")
+                    false
+                } else {
+                    logger.error("Feil ved henting av DigisosSak fra Fiks. digisosId=$digisosId", e)
+                    null
+                }
             }
 
     private fun SoknadMetadata.markAsMottatt() {
         runCatching { metadataJobService.updateSoknadStatus(soknadId, SoknadStatus.MOTTATT_FSL) }
+            .onSuccess { varslingService.varsleSakAvklart(soknadId, "Mottatt av fagsystem (innsynsfil)") }
             .onFailure { e -> logger.error("Feil ved oppdatering av soknadId=$soknadId til status MOTTATT_FSL", e) }
     }
 

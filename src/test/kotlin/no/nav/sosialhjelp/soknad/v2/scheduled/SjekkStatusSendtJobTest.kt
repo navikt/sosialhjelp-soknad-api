@@ -13,8 +13,10 @@ import io.mockk.unmockkObject
 import io.mockk.verify
 import no.nav.sosialhjelp.api.fiks.DigisosSak
 import no.nav.sosialhjelp.api.fiks.exceptions.FiksException
+import no.nav.sosialhjelp.soknad.app.exceptions.IkkeFunnetException
 import no.nav.sosialhjelp.soknad.innsending.digisosapi.FiksReadClient
 import no.nav.sosialhjelp.soknad.metrics.SoknadMottattMetricsService
+import no.nav.sosialhjelp.soknad.slack.IkkeMottattSoknadVarslingService
 import no.nav.sosialhjelp.soknad.v2.json.generate.TimestampUtil
 import no.nav.sosialhjelp.soknad.v2.metadata.SoknadMetadata
 import no.nav.sosialhjelp.soknad.v2.metadata.SoknadMetadataServiceImpl
@@ -28,6 +30,9 @@ import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.dao.DataAccessResourceFailureException
 import org.springframework.data.repository.findByIdOrNull
+import org.springframework.http.HttpHeaders
+import org.springframework.http.HttpStatus
+import org.springframework.web.reactive.function.client.WebClientResponseException
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -43,6 +48,9 @@ class SjekkStatusSendtJobTest : AbstractJobTest() {
     @MockkBean
     private lateinit var fiksReadClient: FiksReadClient
 
+    @MockkBean
+    private lateinit var varslingService: IkkeMottattSoknadVarslingService
+
     @MockkSpyBean
     private lateinit var metadataService: SoknadMetadataServiceImpl
 
@@ -53,6 +61,8 @@ class SjekkStatusSendtJobTest : AbstractJobTest() {
         every { metricsService.setAntallGamleSoknaderStatusSendt(capture(capturedOutput)) } just Runs
         every { fiksReadClient.getDigisosSakMedSporingsId(any()) } returns
             mockk<DigisosSak> { every { digisosSoker } returns null }
+        every { varslingService.varsleNyIkkeMottatt(any()) } just Runs
+        every { varslingService.varsleSakAvklart(any(), any()) } just Runs
         every { metadataService.updateSoknadStatus(any(), any()) } answers { callOriginal() }
         metadataRepository.deleteAll()
         mockkObject(TimestampUtil)
@@ -136,6 +146,8 @@ class SjekkStatusSendtJobTest : AbstractJobTest() {
         assertThat(metadataRepository.findByIdOrNull(utenDigisosSoker.soknadId)?.status).isEqualTo(SoknadStatus.SENDT)
         verify(exactly = 1) { metadataService.updateSoknadStatus(medInnsynsfil.soknadId, SoknadStatus.MOTTATT_FSL) }
         verify(exactly = 1) { metadataService.updateSoknadStatus(any(), any()) }
+        verify(exactly = 1) { varslingService.varsleSakAvklart(medInnsynsfil.soknadId, "Mottatt av fagsystem (innsynsfil)") }
+        verify(exactly = 1) { varslingService.varsleNyIkkeMottatt(utenDigisosSoker) }
         assertThat(capturedOutput.captured).isEqualTo(1)
     }
 
@@ -185,7 +197,29 @@ class SjekkStatusSendtJobTest : AbstractJobTest() {
         assertThat(metadataRepository.findByIdOrNull(feiletSoknad.soknadId)?.status).isEqualTo(SoknadStatus.SENDT)
         assertThat(metadataRepository.findByIdOrNull(mottattSoknad.soknadId)?.status).isEqualTo(SoknadStatus.MOTTATT_FSL)
         verify(exactly = 0) { metadataService.updateSoknadStatus(feiletSoknad.soknadId, any()) }
+        verify(exactly = 0) { varslingService.varsleNyIkkeMottatt(feiletSoknad) }
+        verify(exactly = 1) { varslingService.varsleSakAvklart(mottattSoknad.soknadId, "Mottatt av fagsystem (innsynsfil)") }
         assertThat(capturedOutput.captured).isEqualTo(1)
+    }
+
+    @Test
+    fun `Skal varsle Slack nar Fiks svarer 404 Not Found og hoppe over ved 403 Forbidden`() {
+        val monday = findPreviousDayOfWeek(DayOfWeek.MONDAY, 12)
+        val ikkeFunnetSoknad = createSoknadSendtAtDay(monday)
+        val forbiddenSoknad = createSoknadSendtAtDay(monday)
+        val notFoundCause = WebClientResponseException.create(HttpStatus.NOT_FOUND.value(), "Not Found", HttpHeaders.EMPTY, ByteArray(0), null)
+        val forbiddenCause = WebClientResponseException.create(HttpStatus.FORBIDDEN.value(), "Forbidden", HttpHeaders.EMPTY, ByteArray(0), null)
+
+        every { fiksReadClient.getDigisosSakMedSporingsId(checkNotNull(ikkeFunnetSoknad.digisosId)) } throws
+            IkkeFunnetException("Hente digisosSak feilet: 404", notFoundCause)
+        every { fiksReadClient.getDigisosSakMedSporingsId(checkNotNull(forbiddenSoknad.digisosId)) } throws
+            IkkeFunnetException("Hente digisosSak feilet: 403", forbiddenCause)
+        every { TimestampUtil.nowWithMillis() } returns setTimestampForJob(monday.plusDays(2), 13)
+
+        sjekkStatusSendtJob.doCheckSoknaderStatusSendt()
+
+        verify(exactly = 1) { varslingService.varsleNyIkkeMottatt(match { it.soknadId == ikkeFunnetSoknad.soknadId }) }
+        verify(exactly = 0) { varslingService.varsleNyIkkeMottatt(match { it.soknadId == forbiddenSoknad.soknadId }) }
     }
 
     @Test
@@ -203,6 +237,8 @@ class SjekkStatusSendtJobTest : AbstractJobTest() {
 
         assertThat(metadataRepository.findByIdOrNull(feiletSoknad.soknadId)?.status).isEqualTo(SoknadStatus.SENDT)
         assertThat(metadataRepository.findByIdOrNull(mottattSoknad.soknadId)?.status).isEqualTo(SoknadStatus.MOTTATT_FSL)
+        verify(exactly = 0) { varslingService.varsleSakAvklart(feiletSoknad.soknadId, any()) }
+        verify(exactly = 1) { varslingService.varsleSakAvklart(mottattSoknad.soknadId, "Mottatt av fagsystem (innsynsfil)") }
         assertThat(capturedOutput.captured).isEqualTo(1)
 
         every { metadataService.updateSoknadStatus(feiletSoknad.soknadId, SoknadStatus.MOTTATT_FSL) } answers { callOriginal() }
