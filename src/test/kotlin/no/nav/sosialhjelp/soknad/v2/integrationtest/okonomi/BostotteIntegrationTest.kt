@@ -40,21 +40,54 @@ import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.http.HttpHeaders
+import org.springframework.jdbc.core.JdbcTemplate
+import org.springframework.transaction.support.TransactionTemplate
 import org.springframework.web.reactive.function.client.WebClientResponseException
 import java.math.BigDecimal
 import java.time.LocalDate
 import java.util.UUID
+import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
 import no.nav.sosialhjelp.soknad.inntekt.husbanken.dto.BostotteDto as HusbankenDto
 
 class BostotteIntegrationTest : AbstractOkonomiIntegrationTest() {
     @Autowired
     private lateinit var okonomiService: OkonomiService
 
+    @Autowired
+    private lateinit var jdbcTemplate: JdbcTemplate
+
+    @Autowired
+    private lateinit var transactionTemplate: TransactionTemplate
+
     @MockkBean
     private lateinit var husbankenClient: HusbankenClient
 
     @Autowired
     private lateinit var jsonInternalSoknadGenerator: JsonInternalSoknadGenerator
+
+    @Test
+    fun `Bostottesaker kan byttes ut mens en inntektsrad er last av en annen transaksjon`() {
+        opprettBostotteData()
+        val opprinneligSak = okonomiService.getBostotteSaker(soknad.id).single()
+        val inntekter = okonomiService.getInntekter(soknad.id)
+        val saker = listOf(opprinneligSak.copy(dato = today, vedtaksstatus = Vedtaksstatus.INNVILGET), opprinneligSak)
+
+        Executors.newSingleThreadExecutor().use { executor ->
+            transactionTemplate.executeWithoutResult {
+                jdbcTemplate.queryForObject(
+                    "SELECT type FROM inntekt WHERE okonomi = ? AND type = ? FOR NO KEY UPDATE",
+                    String::class.java,
+                    soknad.id,
+                    InntektType.UTBETALING_HUSBANKEN.name,
+                )
+                executor.submit { okonomiService.addBostotteSaker(soknad.id, saker) }.get(5, TimeUnit.SECONDS)
+            }
+        }
+
+        assertThat(okonomiService.getBostotteSaker(soknad.id)).containsExactlyElementsOf(saker)
+        assertThat(okonomiService.getInntekter(soknad.id)).isEqualTo(inntekter)
+    }
 
     @Test
     fun `Get skal returnere lagrede data`() {

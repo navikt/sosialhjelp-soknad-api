@@ -1,6 +1,7 @@
 package no.nav.sosialhjelp.soknad.v2.okonomi
 
 import no.nav.sosialhjelp.soknad.app.exceptions.SosialhjelpSoknadApiException
+import no.nav.sosialhjelp.soknad.v2.config.repository.withSafePersistenceErrors
 import no.nav.sosialhjelp.soknad.v2.dokumentasjon.DokumentasjonService
 import org.springframework.data.repository.findByIdOrNull
 import org.springframework.stereotype.Service
@@ -39,7 +40,7 @@ class OkonomiService(
         verdi: Boolean,
         tidspunkt: LocalDateTime = LocalDateTime.now(),
     ) {
-        findOrCreateOkonomi(soknadId)
+        opprettOkonomiHvisMangler(soknadId)
         okonomiRepository.deleteBekreftelse(soknadId, type)
         okonomiRepository.addBekreftelse(soknadId, type, tidspunkt, verdi)
     }
@@ -57,9 +58,10 @@ class OkonomiService(
         soknadId: UUID,
         saker: List<BostotteSak>,
     ) {
-        findOrCreateOkonomi(soknadId)
-            .run { copy(bostotteSaker = saker) }
-            .also { okonomiRepository.save(it) }
+        endreBostotteSaker(soknadId, opprettOkonomi = true) {
+            okonomiRepository.deleteBostotteSaker(soknadId)
+            saker.forEachIndexed { posisjon, sak -> insertBostotteSak(soknadId, posisjon, sak) }
+        }
     }
 
     @Transactional
@@ -67,17 +69,16 @@ class OkonomiService(
         soknadId: UUID,
         sak: BostotteSak,
     ) {
-        findOrCreateOkonomi(soknadId)
-            .run { copy(bostotteSaker = bostotteSaker.plus(sak)) }
-            .also { okonomiRepository.save(it) }
+        endreBostotteSaker(soknadId, opprettOkonomi = true) {
+            insertBostotteSak(soknadId, okonomiRepository.nesteBostottePosisjon(soknadId), sak)
+        }
     }
 
     @Transactional
     fun removeBostotteSaker(soknadId: UUID) {
-        okonomiRepository
-            .findByIdOrNull(soknadId)
-            ?.run { copy(bostotteSaker = emptyList()) }
-            ?.also { okonomiRepository.save(it) }
+        endreBostotteSaker(soknadId, opprettOkonomi = false) {
+            okonomiRepository.deleteBostotteSaker(soknadId)
+        }
     }
 
     @Transactional
@@ -98,7 +99,7 @@ class OkonomiService(
         soknadId: UUID,
         opplysning: OkonomiOpplysning,
     ) {
-        findOrCreateOkonomi(soknadId)
+        opprettOkonomiHvisMangler(soknadId)
         when (opplysning) {
             is Formue -> {
                 okonomiRepository.deleteFormue(soknadId, opplysning.type)
@@ -160,7 +161,28 @@ class OkonomiService(
         if (type.dokumentasjonForventet) dokumentasjonService.fjernForventetDokumentasjon(soknadId, type)
     }
 
-    private fun findOrCreateOkonomi(soknadId: UUID) = findOkonomi(soknadId) ?: okonomiRepository.save(Okonomi(soknadId))
+    private fun opprettOkonomiHvisMangler(soknadId: UUID) = withSafePersistenceErrors(Okonomi(soknadId)) { okonomiRepository.opprettHvisMangler(soknadId) }
+
+    private fun endreBostotteSaker(
+        soknadId: UUID,
+        opprettOkonomi: Boolean,
+        endre: () -> Unit,
+    ) {
+        withSafePersistenceErrors(Okonomi(soknadId)) {
+            if (opprettOkonomi) okonomiRepository.opprettHvisMangler(soknadId)
+            if (okonomiRepository.lasForEndringAvBostotteSaker(soknadId) != null) {
+                endre()
+            } else {
+                check(!opprettOkonomi) { "Økonomiraden mangler etter opprettelse" }
+            }
+        }
+    }
+
+    private fun insertBostotteSak(
+        soknadId: UUID,
+        posisjon: Int,
+        sak: BostotteSak,
+    ) = okonomiRepository.insertBostotteSak(soknadId, posisjon, sak.dato, sak.status, sak.beskrivelse, sak.vedtaksstatus)
 
     private fun findOkonomi(soknadId: UUID): Okonomi? = okonomiRepository.findByIdOrNull(soknadId)
 }
