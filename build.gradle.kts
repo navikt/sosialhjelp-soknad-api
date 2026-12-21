@@ -17,7 +17,7 @@ plugins {
 
 buildscript {
     dependencies {
-        classpath("org.apache.httpcomponents.client5:httpclient5:5.6.6")
+        classpath("org.apache.httpcomponents.client5:httpclient5:5.7")
     }
 }
 
