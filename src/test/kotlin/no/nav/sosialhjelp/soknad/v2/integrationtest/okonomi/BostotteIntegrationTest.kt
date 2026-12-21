@@ -40,21 +40,110 @@ import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.http.HttpHeaders
+import org.springframework.jdbc.core.JdbcTemplate
+import org.springframework.transaction.support.TransactionTemplate
 import org.springframework.web.reactive.function.client.WebClientResponseException
 import java.math.BigDecimal
 import java.time.LocalDate
 import java.util.UUID
+import java.util.concurrent.CompletableFuture
+import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
 import no.nav.sosialhjelp.soknad.inntekt.husbanken.dto.BostotteDto as HusbankenDto
 
 class BostotteIntegrationTest : AbstractOkonomiIntegrationTest() {
     @Autowired
     private lateinit var okonomiService: OkonomiService
 
+    @Autowired
+    private lateinit var jdbcTemplate: JdbcTemplate
+
+    @Autowired
+    private lateinit var transactionTemplate: TransactionTemplate
+
     @MockkBean
     private lateinit var husbankenClient: HusbankenClient
 
     @Autowired
     private lateinit var jsonInternalSoknadGenerator: JsonInternalSoknadGenerator
+
+    @Test
+    fun `Bostottesaker kan byttes ut mens en inntektsrad er last av en annen transaksjon`() {
+        opprettBostotteData()
+        val opprinneligSak = okonomiService.getBostotteSaker(soknad.id).single()
+        val inntekter = okonomiService.getInntekter(soknad.id)
+        val saker = listOf(opprinneligSak.copy(dato = today, vedtaksstatus = Vedtaksstatus.INNVILGET), opprinneligSak)
+
+        Executors.newSingleThreadExecutor().use { executor ->
+            transactionTemplate.executeWithoutResult {
+                jdbcTemplate.queryForObject(
+                    "SELECT type FROM inntekt WHERE okonomi = ? AND type = ? FOR NO KEY UPDATE",
+                    String::class.java,
+                    soknad.id,
+                    InntektType.UTBETALING_HUSBANKEN.name,
+                )
+                executor.submit { okonomiService.addBostotteSaker(soknad.id, saker) }.get(5, TimeUnit.SECONDS)
+            }
+        }
+
+        assertThat(okonomiService.getBostotteSaker(soknad.id)).containsExactlyElementsOf(saker)
+        assertThat(okonomiService.getInntekter(soknad.id)).isEqualTo(inntekter)
+    }
+
+    @Test
+    fun `To samtidige tillegg av bostottesaker skal beholde begge sakene med eksisterende okonomirad`() {
+        val opprinneligSak = BostotteSak(today.minusDays(2), BostotteStatus.UNDER_BEHANDLING, null, null)
+        okonomiService.addBostotteSak(soknad.id, opprinneligSak)
+
+        leggTilSamtidigeBostottesakerOgVerifiser(listOf(opprinneligSak))
+    }
+
+    @Test
+    fun `To samtidige tillegg av bostottesaker skal beholde begge sakene uten eksisterende okonomirad`() {
+        okonomiRepository.deleteById(soknad.id)
+        assertThat(okonomiRepository.existsById(soknad.id)).isFalse()
+
+        leggTilSamtidigeBostottesakerOgVerifiser(emptyList())
+    }
+
+    private fun leggTilSamtidigeBostottesakerOgVerifiser(eksisterendeSaker: List<BostotteSak>) {
+        val soknadId = soknad.id
+        val forsteSak = BostotteSak(today.minusDays(1), BostotteStatus.UNDER_BEHANDLING, null, null)
+        val andreSak = BostotteSak(today, BostotteStatus.VEDTATT, null, Vedtaksstatus.INNVILGET)
+
+        Executors.newSingleThreadExecutor().use { executor ->
+            val andreKall =
+                checkNotNull(
+                    transactionTemplate.execute {
+                        okonomiService.addBostotteSak(soknadId, forsteSak)
+                        val andrePid = CompletableFuture<Int>()
+                        val kall =
+                            executor.submit {
+                                transactionTemplate.executeWithoutResult {
+                                    andrePid.complete(checkNotNull(jdbcTemplate.queryForObject("SELECT pg_backend_pid()", Int::class.java)))
+                                    okonomiService.addBostotteSak(soknadId, andreSak)
+                                }
+                            }
+                        ventTilBlokkertAvGjeldendeTransaksjon(andrePid.get(10, TimeUnit.SECONDS))
+                        kall
+                    },
+                )
+            andreKall.get(10, TimeUnit.SECONDS)
+        }
+
+        assertThat(okonomiService.getBostotteSaker(soknadId)).containsExactlyElementsOf(eksisterendeSaker + forsteSak + andreSak)
+    }
+
+    private fun ventTilBlokkertAvGjeldendeTransaksjon(blokkertPid: Int) {
+        val frist = System.nanoTime() + TimeUnit.SECONDS.toNanos(10)
+        while (System.nanoTime() < frist) {
+            if (jdbcTemplate.queryForObject("SELECT pg_backend_pid() = ANY(pg_blocking_pids(?))", Boolean::class.java, blokkertPid) == true) {
+                return
+            }
+            Thread.sleep(10)
+        }
+        error("PostgreSQL bekreftet ikke at andre bostøttekall ventet på første transaksjon")
+    }
 
     @Test
     fun `Get skal returnere lagrede data`() {

@@ -2,6 +2,7 @@ package no.nav.sosialhjelp.soknad.v2.config.repository
 
 import org.postgresql.util.PSQLException
 import org.springframework.data.jdbc.core.JdbcAggregateTemplate
+import java.sql.SQLException
 import java.util.UUID
 
 /**
@@ -26,41 +27,38 @@ class UpsertRepositoryImpl<T : DomainRoot>(
     private val template: JdbcAggregateTemplate,
 ) : UpsertRepository<T> {
     override fun <S : T> save(s: S): S =
-        runCatching {
+        withSafePersistenceErrors(s) {
             when (template.existsById(s.getDbId(), s.javaClass)) {
                 true -> template.update(s)
                 false -> template.insert(s)
             }
-        }.onFailure {
-            generateErrorMessage(s, it)
-                .let { (errorString, throwable) -> throw RuntimeException(errorString, throwable) }
-        }.getOrThrow()
+        }
 
     override fun <S : T> saveAll(entities: Iterable<S>): List<S> = template.saveAll(entities).toList()
 }
 
-private fun generateErrorMessage(
+internal fun <T> withSafePersistenceErrors(
     element: DomainRoot,
-    throwable: Throwable,
-): Pair<String, Throwable?> {
-    val stringBuilder = StringBuilder()
-
-    stringBuilder.append("Update failed for element: ${element.javaClass} with id: ${element.getDbId()}\n")
-    stringBuilder.append("Caused By: ${throwable.javaClass}\n")
-
-    var rootException: Throwable? = null
-
-    // TODO dette bør være midlertidig...
-    // vi opplever en feil hvor potensielt data fra bruker havner i console loggen - dette maskerer selve error message
-    var currentCause: Throwable? = throwable
-    while (currentCause != null) {
-        if (currentCause is PSQLException) {
-            rootException = currentCause
-        } else {
-            stringBuilder.append("Caused By: ${currentCause.javaClass}\n")
-        }
-
-        currentCause = currentCause.cause
+    persist: () -> T,
+): T =
+    try {
+        persist()
+    } catch (failure: Exception) {
+        val causes = generateSequence<Throwable>(failure) { it.cause }.toList()
+        val sqlErrors = causes.filterIsInstance<SQLException>()
+        val serverError =
+            sqlErrors
+                .asSequence()
+                .flatMap { generateSequence(it) { error -> error.nextException } }
+                .filterIsInstance<PSQLException>()
+                .firstNotNullOfOrNull { it.serverErrorMessage }
+        val message =
+            buildString {
+                append("Save failed for element: ${element.javaClass.name} with id: ${element.getDbId()}")
+                append("; causes=${causes.joinToString(" -> ") { it.javaClass.name }}")
+                (serverError?.sqlState ?: sqlErrors.firstOrNull()?.sqlState)?.let { append("; sqlState=$it") }
+                serverError?.table?.let { append("; table=$it") }
+                serverError?.constraint?.let { append("; constraint=$it") }
+            }
+        throw RuntimeException(message).apply { stackTrace = failure.stackTrace }
     }
-    return Pair(stringBuilder.toString(), rootException)
-}

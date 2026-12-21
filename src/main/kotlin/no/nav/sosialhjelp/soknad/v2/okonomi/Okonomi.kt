@@ -20,6 +20,34 @@ interface OkonomiRepository :
     UpsertRepository<Okonomi>,
     ListCrudRepository<Okonomi, UUID> {
     @Modifying
+    @Query("INSERT INTO okonomi(soknad_id) VALUES (:soknadId) ON CONFLICT (soknad_id) DO NOTHING")
+    fun opprettHvisMangler(soknadId: UUID)
+
+    @Query("SELECT soknad_id FROM okonomi WHERE soknad_id = :soknadId FOR NO KEY UPDATE")
+    fun lasForEndringAvBostotteSaker(soknadId: UUID): UUID?
+
+    @Modifying
+    @Query("DELETE FROM bostotte_sak WHERE okonomi = :soknadId")
+    fun deleteBostotteSaker(soknadId: UUID)
+
+    @Query("SELECT COALESCE(MAX(okonomi_key) + 1, 0) FROM bostotte_sak WHERE okonomi = :soknadId")
+    fun nesteBostottePosisjon(soknadId: UUID): Int
+
+    @Modifying
+    @Query(
+        "INSERT INTO bostotte_sak(okonomi, okonomi_key, dato, status, beskrivelse, vedtaksstatus) " +
+            "VALUES (:soknadId, :posisjon, :dato, :status, :beskrivelse, :vedtaksstatus)",
+    )
+    fun insertBostotteSak(
+        soknadId: UUID,
+        posisjon: Int,
+        dato: LocalDate,
+        status: BostotteStatus,
+        beskrivelse: String?,
+        vedtaksstatus: Vedtaksstatus?,
+    )
+
+    @Modifying
     @Transactional
     @Query(
         "INSERT INTO bekreftelse(okonomi, type, tidspunkt, verdi) " +
