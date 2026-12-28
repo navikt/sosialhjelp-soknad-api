@@ -68,7 +68,7 @@ dependencies {
     constraints {
         implementation("org.apache.tomcat.embed:tomcat-embed-core") {
             version {
-                strictly("11.0.25")
+                strictly("11.0.29")
             }
         }
     }
