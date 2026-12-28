@@ -7,7 +7,9 @@ import no.nav.sosialhjelp.soknad.v2.livssituasjon.Bosituasjon
 import no.nav.sosialhjelp.soknad.v2.metadata.SoknadStatus
 import no.nav.sosialhjelp.soknad.v2.okonomi.BekreftelseType
 import no.nav.sosialhjelp.soknad.v2.okonomi.FormueType
+import no.nav.sosialhjelp.soknad.v2.okonomi.Inntekt
 import no.nav.sosialhjelp.soknad.v2.okonomi.InntektType
+import no.nav.sosialhjelp.soknad.v2.okonomi.Okonomi
 import no.nav.sosialhjelp.soknad.v2.okonomi.UtgiftType
 import no.nav.sosialhjelp.soknad.v2.opprettDokumentasjon
 import no.nav.sosialhjelp.soknad.v2.opprettEier
@@ -20,6 +22,7 @@ import no.nav.sosialhjelp.soknad.v2.opprettSoknadMetadata
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertDoesNotThrow
+import org.junit.jupiter.api.assertThrows
 import org.springframework.data.repository.findByIdOrNull
 import java.time.LocalDateTime
 import java.time.temporal.ChronoUnit
@@ -94,6 +97,31 @@ class GenericRepositoryTest : AbstractGenericRepositoryTest() {
             originalEntity = opprettOkonomi(soknad.id),
             updatedEntity = opprettOkonomi(soknad.id).copy(utgifter = emptySet()),
         )
+    }
+
+    @Test
+    fun `Opprettelse av eksisterende økonomirad bevarer inntekter`() {
+        val inntekt = Inntekt(InntektType.BARNEBIDRAG_MOTTAR)
+        okonomiRepository.opprettHvisMangler(soknad.id)
+        okonomiRepository.addInntekt(soknad.id, inntekt.type, null, null)
+
+        okonomiRepository.opprettHvisMangler(soknad.id)
+
+        assertThat(okonomiRepository.findByIdOrNull(soknad.id)?.inntekter).containsExactly(inntekt)
+    }
+
+    @Test
+    fun `Batchfeil viser constraint uten inntektsbeskrivelser`() {
+        val beskrivelse = "syntetisk inntektsbeskrivelse"
+        val inntekt = Inntekt(InntektType.BARNEBIDRAG_MOTTAR, beskrivelse)
+        val okonomi = Okonomi(soknad.id, inntekter = setOf(inntekt, inntekt.copy(beskrivelse = "annen $beskrivelse")))
+
+        val feil = assertThrows<RuntimeException> { okonomiRepository.save(okonomi) }
+
+        assertThat(feil.message)
+            .contains("sqlState=23505", "table=inntekt", "constraint=pk_inntekt")
+            .doesNotContain(beskrivelse)
+        assertThat(feil.cause).isNull()
     }
 
     @Test
